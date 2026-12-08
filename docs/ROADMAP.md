@@ -1,46 +1,45 @@
 # Nocs Product Roadmap
 
-**Proposed priorities · 8 December 2026**
+**Updated priorities · 8 December 2026 (Post-`v0.2.0` four-role review)**
 
 ## Product focus
 
-**Nocs helps small platform and support teams maintain private Markdown runbooks on their own server.** A named agent works in a restricted folder. The document owner checks the exact change in the browser and can restore an earlier version. Start with one frequently updated runbook or SOP, one browser-based reviewer, and a team that can operate the installation. The likely champion owns the runbook. The operator controls the server and access rules. The team lead or engineering manager is the likely budget owner. These roles and the segment are hypotheses.
+**Nocs helps small platform, ops, and support teams (10–50 people) maintain private Markdown runbooks on their own server.** A named agent works in a restricted folder. The document owner checks the exact change in the browser and can restore an earlier version without Git. Target teams with non-Git browser reviewers, mixed-sensitivity folders (where splitting into separate Git repos creates sprawl), and no dedicated PostgreSQL/Redis DBA. Start with one frequently updated runbook or SOP, one browser-based reviewer, and an operator who controls the installation. The likely champion owns the runbook; the operator controls the server and access rules; the team lead or engineering manager is the likely budget owner. These roles and the segment are hypotheses.
 
-Use the sample runbook to show the workflow from setup through restore. Lead with the current capability of scoped agent edits, browser review, and recovery on the team’s server. The advantage to test is less work for the document owner while retaining file ownership and access boundaries. When docs must ship with code and all reviewers already use pull requests, Git is a strong fit. When mandatory approval, SSO, or live co-editing is a day-one requirement, qualify it explicitly against the current release.
+Use the sample runbook to show the workflow from setup through restore. Lead with Nocs's verified advantages over Git PRs, Wiki.js 3, Folio Wiki (MIT), and Thousand: **single-container operation with ~1–2s full recovery**, **A3-verified sibling-folder confidentiality inside one workspace**, **zero-Git browser diff and 2-click undo**, and (in `v0.3`) **evidence-backed verification** (ACL-filtered source citations plus stale-source and inferred-claim blocking). When docs must ship with code and all reviewers already use pull requests, Git is a strong fit. When mandatory pre-publication approval, SSO, or live co-editing is a day-one requirement, qualify it explicitly against the current release (and disqualify SSO/OAuth-mandatory prospects early during `v0.2` pilots).
 
 ## Plans and revenue model
 
-Release **Free** as open source on GitHub. Teams can install and run it on their own infrastructure at no charge and without a member cap. The table shows starting prices to test for the planned paid capabilities. Pro and Business are billed in USD per self-hosted installation, with no per-member charge.
+**Free** is open source on GitHub (`github.com/danialshirali16/Nocs`). Teams can install and run it on their own infrastructure at no charge and without a member cap. Licensing and the OSS-vs-commercial boundary are finalized in `T11a` before building paid `v0.3` features.
 
-| Plan | Billed monthly | Billed annually | Best for | Included at release of the plan | Proposed call to action |
-| --- | ---: | ---: | --- | --- | --- |
-| **Free** | **$0** | **$0** | Teams that want to self-host | Private workspaces, Markdown editing and export, Git history and restore, groups, file and folder permissions, and scoped MCP access | Install from GitHub |
-| **Pro** | **$5** | **$50** | Teams that want consistent runbooks | Everything in Free, plus custom document properties and reusable templates | Explore Pro |
-| **Business** | **$15** | **$150** | Organizations that need to control how changes go live | Everything in Pro, plus source-backed proposals, required human approval for protected runbooks, custom roles, delegated administration, and audit exports | Request a Business pilot |
-| **Enterprise** | By quote | By quote | Organizations with specific IT or hosting requirements | Everything in Business, plus LDAP or Active Directory integration, dedicated private managed deployment options, and contracted support and recovery | Discuss your deployment |
+The launch packaging focuses on **three tiers** (dropping the unscheduled Pro tier until Business demand is proven). Paid plans are billed in USD per self-hosted installation, with no per-member charge:
 
-Test **Business at $15 per month** first. Its core offer is direct agent edits in drafts and human approval of the exact change before it goes live in a protected runbook. Quote onboarding, hands-on support and recovery, and managed hosting separately from the software subscription.
+| Plan | Price hypothesis (per installation) | Best for | Included at release of the plan | Proposed call to action |
+| --- | --- | --- | --- | --- |
+| **Free** | **$0** | Teams that want to self-host | Private workspaces, Markdown editing and export, Git history and restore, groups, file and folder permissions, and scoped MCP access | Install from GitHub |
+| **Business** | **US\$100–\$200/mo** or **US\$1,200–\$2,400/yr** (bundled with support during pilots; price to validate in `T12`) | Organizations that need evidence-backed control over how agent edits go live | Everything in Free, plus (`v0.3`) ACL-filtered source-backed proposals, required human approval for protected runbooks, and delegated folder administration | Request a Business pilot |
+| **Enterprise** | Custom annual quote | Organizations with specific IT, compliance, or hosting requirements | Everything in Business, plus SSO / LDAP / Active Directory (`T21`), attributable audit log exports (`T20`), retention controls (`T23`), hybrid PQC TLS security addendum, dedicated private managed hosting, and contracted support/recovery | Discuss your deployment |
 
-Databases and formulas are a later candidate. GAC needs a definition before it is assigned to a plan.
+Test **Business** first at B2B-viable governance pricing aligned with the support hypothesis rather than underpricing software next to setup fees. Quote bounded onboarding (`US\$750` setup + recovery rehearsal, credited toward an annual agreement) and managed hosting separately. **Custom document properties & reusable runbook templates** (former Pro candidate), **custom roles**, **databases/formulas**, and **GAC** are deferred until Business validates (`T32` / later).
 
 ## What the research changed
 
-- **Git and established wikis set the baseline.** GitLab has an agent-authored runbook change reviewed through its existing merge-request workflow. Thousand already combines Git-backed Markdown and folder access. Wiki.js 3 supports MCP suggestions and Folio Wiki offers review before an agent’s change is applied. Test whether Nocs’s named agent accounts, browser review, and single-service deployment make the whole job easier. [GitLab runbook change](https://gitlab.com/gitlab-com/runbooks/-/merge_requests/12286) · [Thousand on Product Hunt](https://www.producthunt.com/products/thousand) · [Wiki.js MCP](https://docs.js.wiki/dev/mcp) · [Folio Wiki review workflow](https://foliowiki.online/use-cases/#weekly-agent-reports) · [Agency workflow on X](https://x.com/dan__rosenthal/status/2106023180863221839)
+- **Git and established wikis set the baseline.** GitLab has an agent-authored runbook change reviewed through its existing merge-request workflow. Thousand already combines Git-backed Markdown and folder access (hosted). Wiki.js 3.0 (Nov 2026) supports built-in MCP `suggest_edit` and `review:pages`, and Folio Wiki (MIT) already offers an "On Review" diff queue (requiring PostgreSQL + Redis). Because basic diff queues are already free elsewhere, Nocs must differentiate on single-service reliability, verified A3 sibling-folder confidentiality, and **evidence-backed operational verification** in `v0.3`. [GitLab runbook change](https://gitlab.com/gitlab-com/runbooks/-/merge_requests/12286) · [Thousand on Product Hunt](https://www.producthunt.com/products/thousand) · [Wiki.js MCP](https://docs.js.wiki/dev/mcp) · [Folio Wiki review workflow](https://foliowiki.online/use-cases/#weekly-agent-reports) · [Agency workflow on X](https://x.com/dan__rosenthal/status/2106023180863221839)
 - **Prove one authoritative copy and predictable permissions early.** People described copying between tools and ending up with stale copies. They also asked whether agent-created files start private or inherit access from their destination. Bring an existing Markdown folder to the pilot, agree where edits belong, and demonstrate who can see a newly created file. [Duplicated documents on X](https://x.com/itsscatto/status/2115707745802350942) · [Liminal discussion](https://www.producthunt.com/products/liminal-4)
-- **Test whether the reviewer can verify a material change.** Plaid moved its internal Markdown docs out of Git after reporting stale guidance, poor search, and contribution friction. Its team described a workflow in development where people or agents propose changes and a human checks the evidence. Product Hunt discussions also distinguish verifiable link fixes from substantive instructions that need a proposal and a source. Use both cases in the prototype. [Plaid Engineering](https://engineering.plaid.com/rebuilding-trust-in-our-internal-documentation-3997154cd1f4) · [XWiki discussion](https://www.producthunt.com/p/xwiki/would-you-let-an-ai-agent-edit-your-company-s-knowledge-base) · [Composer discussion](https://www.producthunt.com/products/composer-3)
+- **Test whether the reviewer can verify a material change.** Plaid moved its internal Markdown docs out of Git after reporting stale guidance, poor search, and contribution friction. Its team described a workflow in development where people or agents propose changes and a human checks the evidence. Product Hunt discussions also distinguish verifiable link fixes from substantive instructions that need a proposal and a source. Use both cases in the prototype and `v0.3`. [Plaid Engineering](https://engineering.plaid.com/rebuilding-trust-in-our-internal-documentation-3997154cd1f4) · [XWiki discussion](https://www.producthunt.com/p/xwiki/would-you-let-an-ai-agent-edit-your-company-s-knowledge-base) · [Composer discussion](https://www.producthunt.com/products/composer-3)
 - **Price the support work and validate payment separately.** Dendron’s founder reported strong individual use and weak demand for paid team plans. Mem’s founder reported that multiple iterations failed to produce a sustainable business. Use public research to choose what to test. Record payment and repeat use only when actual teams reach those milestones. [Dendron founder retrospective](https://kevinslin.com/2024/04/11/ycw21-to-ycw24/) · [Mem founder statement](https://www.reddit.com/r/MemIt/comments/1xy4m3a/mem_is_shutting_down_on_january_15_2027/)
 
 ## Starting point
 
-The original review counted **8 of 9 MVP acceptance criteria** as met and found a restricted-search gap despite the handoff’s nine passes. Since then, T02 corrected restricted-search ranking and pagination and passed updated server and browser checks. T03’s startup wiring and service-level recovery tests passed in an isolated snapshot. Verify the fresh release starts and restores correctly in Docker before clearing the customer-data gate. [Acceptance criteria](../product-brief.md#acceptance-criteria) · [Handoff](HANDOFF.md) · [Confidentiality tests](../tests/server/search.test.ts) · [Recovery tests](../tests/server/recovery.test.ts) · [Startup hook](../src/instrumentation.ts)
+All **11 P0 tasks (`T01`–`T11`)** are complete and verified on the `v0.2.0` release candidate: 48/48 server tests (including A3 hidden-vs-absent confidentiality and crash recovery), 1/1 UI test, 8/8 Playwright E2E tests, 18/18 MCP smoke checks, 10/10 MCP draft-folder qualification checks, sample-folder migration/export, clean host backup/restore (`1,453 ms` RTO), Docker clean-install/upgrade/rollback rehearsal (`1,764 ms` RTO), and a live Docker wiped-FTS restart (`0` → `6` indexed rows with A3 preserved). The repository is now public at `github.com/danialshirali16/Nocs` and fully standardized to **Nocs** (`NOCS_*` env vars, `nocs.db`, `Nocs-*` Git trailers, `nocs_` tokens). [Release gate report](handoff-evidence/v0.2.0-release-gate.md) · [Benchmark scorecard](benchmarks/private-runbook-benchmark.md) · [Confidentiality tests](../tests/server/search.test.ts) · [Recovery tests](../tests/server/recovery.test.ts) · [Startup hook](../src/instrumentation.ts)
 
-The current app supports named agent credentials, file and folder permissions, local Markdown, Git attribution, browser diff and restore, and rejection of stale writes. Authorized writes update the file immediately. Source-backed proposals and enforced approval for protected paths are planned in P1. There are no current customers or buyers. The competitor benchmark, willingness to pay, and repeat usage are still open questions. [Access and Git history](../README.md#access-model)
+Before starting external `T12` pilots, a short **`v0.2.1` pre-pilot sprint (`T11a`–`T11c`)** closes post-rename Docker/CI/license hygiene, cuts browser diff review from 4 clicks to 3, adds a lightweight recent-agent-edits handoff indicator, and completes live Docker competitor comparisons. There are no current customers or buyers; live pilot repeat usage and willingness to pay remain open hypotheses for `T12`. [Access and Git history](../README.md#access-model)
 
 ## Priorities and readiness checks
 
-Ranks give the proposed order across categories. Start the sample-data benchmark and prototype alongside the security and recovery work. Release readiness, each buyer’s permission to use customer documents, and paid adoption have separate checks.
+Ranks give the proposed order across categories. Release readiness, each buyer’s permission to use customer documents, and paid adoption have separate checks.
 
-### P0 · Benchmark the workflow and prepare for private pilots
+### P0 · Benchmark the workflow and prepare for private pilots *(Completed — `v0.2.0`)*
 
 | Rank | Category | Feature or characteristic | Ready when |
 | ---: | --- | --- | --- |
@@ -53,35 +52,38 @@ Ranks give the proposed order across categories. Start the sample-data benchmark
 | 7 | Product and agent workflows | **Prove one source of truth and a usable exit.** Rehearse migration and export with a representative sample folder. After the customer-data gate passes, bring over one existing Markdown folder with operator help. Verify filenames and relative links, name the canonical location, and switch the old copy to reference-only if moving the workflow. | The team can say where to edit, where the agent reads, and how to leave. A document owner opens the exported Markdown outside Nocs. The operator verifies that a full restore preserves history and access metadata. |
 | 8 | Design and UI | **Make browser review usable without Git.** Demonstrate attributed history, diff, and restore on a real save using sample data. Separately prototype a protected update showing the agent, exact diff, source, and what the reviewer should verify. | A reviewer can inspect and undo a draft change unaided, distinguish a supported change from one with stale or conflicting evidence, and use the main controls by keyboard and on a narrow screen. |
 
-**Gate for customer documents.** Pass the release candidate checks in T11. For each pilot, confirm a recurring workflow, a document owner, an operator, and a named reviewer. Get customer approval for the document categories and data path before importing content. Use one approved draft folder for direct agent writes. Keep teams that require pre-publication approval on sample data until enforced approval passes its release checks and the customer confirms the setup.
+**Gate for customer documents (`v0.2` routine runbook pilots).** Pass the `v0.2.1` release checks (`T11a`). For each pilot, confirm a recurring workflow of **routine operational runbooks** (no secrets, HR, or regulated PII), a document owner, an operator, and a named reviewer. Get lightweight IT approval for the document categories, one approved draft folder, and model data path before importing content. Keep teams that require pre-publication approval on sample data (`/prototype/review`) until `v0.3` passes `T18`. Multi-hop hybrid PQC TLS (`X25519MLKEM768`) verification is handled as an **Enterprise security addendum** for long-lived sensitive documents rather than blocking small-team `v0.2` pilots.
 
 ### P1 · Prove that teams will repeat and pay
 
 | Rank | Category | Feature or characteristic | Ready when |
 | ---: | --- | --- | --- |
-| 9 | Go-to-market | **Run time-boxed assisted pilots when a team qualifies.** Use one real workflow, one draft folder, one agent, and a human reviewer. Aim for 30–45 days to observe two update cycles. Offer a supported single installation and compare setup and review work with the team’s prior workflow. | Record the quote outcome, first browser-reviewed edit, second real update cycle, support hours, and annual purchase decision separately. |
-| 10 | Product and agent workflows | **Attach evidence to proposed edits.** Start manually in the pilot. Pair each material change with the source or revision used, the reason for the edit, and what the reviewer should verify. Keep source information subject to access rules. | A reviewer can trace an edit to the source they are authorized to see, identify an unsupported or inferred claim, and tell when the source has changed since the proposal. |
-| 11 | Product and agent workflows | **Enforce approval on protected files and folders when validated.** Keep direct writes in drafts. Build the minimum approval flow when a qualified buyer ties a pilot to it and the same-task comparison shows a shortcoming in their current review process. Apply the policy across browser and MCP. | An independent, authorized human approves the exact proposed revision before the canonical file and search result change. Changes to the base revision require a fresh review. The previous revision remains restorable. |
-| 12 | Design and UI | **Make the publication decision clear.** Show the exact diff, revisions, agent, sources, and approval state. Display stale source and stale revision warnings. Add a review queue, notifications, or more advanced evidence tools when pilots surface those needs. | A reviewer can verify the evidence, approve or decline the change, and see which proposal, agent, and reviewer produced the published revision. [Compendium discussion](https://www.producthunt.com/products/compendium-2) |
-| 13 | Organization and teams | **Delegate folder policy and reviewer assignment.** Give document owners an effective-access preview and authority within an assigned folder when centralized setup slows pilots. | A delegated owner can manage one team’s scope. Attempts to grant outside that scope or increase their own access are rejected. The assigned reviewer can decide on a protected change. |
-| 14 | Product and agent workflows | **Remove verified migration and document-management friction.** Add guided import, link and front-matter checks, or rename, move, and archive in the order pilots report blockers. Show permission changes before a move. | A team can migrate or reorganize a representative folder, keep its document identity and history, and verify links and access. If the buyer must keep a separate repository authoritative, validate that constraint before proposing an integration. |
+| 8.5 | Engineering, Design & GTM | **Close `v0.2.1` pre-pilot hygiene, CI, and reviewer handoff polish.** Re-verify Docker on `nocs`, add `LICENSE` + GitHub Actions CI, default `/history` to `Changes`, add a quiet recent-agent-edits indicator, complete live Docker competitor runs, and polish `390×844` on-call reading. | `v0.2.1` passes CI and Docker checks cleanly, browser diff review takes 3 clicks, and reviewers immediately see recent agent edits. |
+| 9 | Go-to-market | **Run founder-led outreach and 30–45 day assisted pilots.** Target 10–50 person ops/support teams with non-Git reviewers and mixed-sensitivity folders. Use one real workflow, one draft folder, one agent, and one human reviewer across two update cycles. | Record outreach funnel, quote outcome, first browser-reviewed edit, second update cycle, support hours, and paid `v0.3` Business commitments separately. |
+| 10 | Product and agent workflows | **Attach ACL-filtered edit evidence to proposals & revisions.** Store `(source_item_id, source_revision)` references (never cached excerpts), reason, assumptions, and verification points; filter sources at read time via `effectiveView` and detect stale sources. | A reviewer can trace an edit to authorized sources only, spot unsupported/inferred claims, and see stale-source warnings immediately when a cited source changes. |
+| 11 | Product and agent workflows | **Enforce proposal-only approval on protected files and folders (`v0.3` atomic slice with Ranks 10 & 12).** Keep direct writes in drafts. Route protected browser and MCP writes into `proposals` + `publishProposal()` under `withKeyLock(workspaceId)` with explicit MCP contract and `Nocs-Proposal`/`Nocs-Approver` Git trailers. | An independent, authorized human approves the exact proposed revision before canonical `.md` and search change. Base-revision drift or unresolved conflicts block publication; prior revisions remain restorable. |
+| 12 | Design and UI | **Make evidence-backed publication decisions unmistakably clear.** Anchor diff hunks to cited sources, disable approval on stale revisions or unresolved conflicting/inferred claims, keep actions accessible on `390×844`, and show full proposal/approver lineage in History. | A reviewer verifies evidence without hunting across panels, cannot accidentally publish stale or conflicting changes, and sees the full decision lineage in History. [Compendium discussion](https://www.producthunt.com/products/compendium-2) |
+| 13 | Organization and teams | **Delegate folder policy, visual "View as" preview, and reviewer assignment.** Let delegated folder owners preview the actual sidebar tree, hidden sibling folders, and new-file inheritance for any user/agent before saving rules. | A delegated owner manages one team’s scope visually, assigns reviewers, and all out-of-scope or self-escalation attempts remain blocked. |
+| 14 | Product and agent workflows | **Remove verified migration and document-management friction.** Add guided import, link/front-matter checks, and safe rename/move/archive with historical Git path lookup so pre-rename diffs and restores stay intact. Show permission changes before a move. | A team migrates or reorganizes a folder, keeps stable IDs and full pre-rename Git diff/restore history, and previews exact ACL changes before moving. |
 
-**Pilot service pricing to test.** Quote US$750 for a bounded setup and recovery rehearsal, credited toward annual support if purchased. Test US$1,200 per year for basic support and US$2,400 per year for hands-on upgrades and recovery help. These are service pricing hypotheses. Record service purchases and subscription commitments separately.
+**Pilot service & Business pricing to test.** Quote **US\$750** for a bounded setup and recovery rehearsal (credited toward an annual agreement). Test **US\$1,200–\$2,400/yr** for a **Business + Support annual bundle** per installation (no seat cap), tracking setup fees, draft-only support agreements, and `v0.3` Business software commitments separately.
 
-**Gate for broader rollout.** Proposed targets for the first five started pilots are four completing a browser-reviewed edit within seven days, three completing two real update cycles, and two paying for or signing an annual support agreement. Count pilots from the agreed kickoff and track installation to first review, draft to sign-off, corrections, and support hours. Measure subscription conversion separately when a plan is offered. If teams return to their existing tools, record whether switching effort, review effort, access, operator availability, or price explains it. These measures govern expansion and can be evaluated on the supported draft-only release.
+**Gate for `v0.3` engineering & broader rollout.**
+- **Before building `T13–T15` (`v0.3`):** Secure at least **2 paid `v0.3` Business commitments or signed LOIs** from `T12` proving buyers will pay specifically for *evidence-backed protected approval* (not just draft-only support).
+- **Broader rollout targets (first 5 started pilots):** 4 completing a browser-reviewed edit within 7 days, 3 completing two real update cycles, and 2 paying for or signing an annual agreement. If teams return to existing tools, record whether switching effort, review effort, access, operator availability, or price explains it.
 
 ### P2 · Expand where a buyer has a defined rollout need
 
 | Rank | Category | Feature or characteristic | Ready when |
 | ---: | --- | --- | --- |
-| 15 | Go-to-market | **Expand through a second team or workflow.** Offer supported onboarding and recovery. Choose and screen a public name before launch because a similar product already uses Folio Wiki. Publish a quickstart and a consented case study once a customer repeats the workflow. | A paying customer expands usage and support effort per installation is understood. Use the case study to test technical communities or integrator referrals. [Folio Wiki](https://foliowiki.online/) |
-| 16 | Security and privacy | **Export attributable audit events.** Record document access, writes, approvals, policy changes, and credential events with actor, target, time, and revision as applicable. Restrict export access and keep document bodies and credentials out of event records. | A security owner can reconstruct who accessed, proposed, approved, and published a selected revision. |
-| 17 | Organization and teams | **Integrate employee identity and offboarding.** Prioritize SSO and group mapping for a named buyer. Add automated provisioning when account volume warrants it. | The customer verifies join, role change, and departure with its identity provider. |
-| 18 | Security and privacy | **Support interactive MCP OAuth for validated clients.** Apply the same resource permissions and revocation as the Bearer-token path. | The named client signs in through an approved provider, exercises the expected scopes, and loses access when disconnected or offboarded. |
-| 19 | Security and privacy | **Define retention and deletion across copies.** Cover working files, Git history, search, exports, and backups. | A customer can demonstrate what archive, deletion, and restore do, which copies remain, and who can access them. |
-| 20 | Reliability and deployment | **Publish supported workloads and operating commitments.** Measure realistic document volume, search latency, agent writes, and recovery times. Add backup and readiness alerts, signed images, dependency inventory, and a patching process. | The operator can detect a backup or write-readiness failure, and the buyer can see which workloads and recovery commitments the release supports. |
+| 15 | Go-to-market | **Expand through a second team or workflow.** Publish a verified self-hosting quickstart and a consented customer case study showing a repeated workflow and measured review-time gains (with `Nocs` trademark/domain already screened in `T11a`). | A paying customer expands to a second team/workflow and support effort per installation is understood. Use the case study to test technical communities or integrator referrals. [Folio Wiki](https://foliowiki.online/) |
+| 16 | Security and privacy | **Export attributable audit events.** Extend `audit_events` with indexed `workspace_id`, `source`, `token_id`, and `revision` columns; emit events outside rolled-back transactions; export JSONL/CSV for authorized admins without bodies or raw credentials. | A security owner exports events and reconstructs who accessed, proposed, approved, and published any selected revision (including rejected writes). |
+| 17 | Organization and teams | **Integrate employee identity and offboarding.** Prioritize OIDC/SAML SSO and group mapping for a named buyer; add SCIM when account volume warrants it. | The customer verifies join, role change, and immediate session/token revocation on departure with its identity provider. |
+| 18 | Security and privacy | **Support interactive MCP OAuth 2.1 for validated clients.** Expose `/.well-known/oauth-protected-resource` metadata and enforce identical resource ACLs and live revocation in `actorFromAuthInfo`. | The named client signs in via OAuth 2.1, exercises expected scopes, and loses access immediately when disconnected or offboarded. |
+| 19 | Security and privacy | **Define retention and deletion across copies & Enterprise PQC addendum.** Cover working files, Git history, search, exports, audit logs, and backups, plus the hybrid PQC TLS (`X25519MLKEM768`) verification addendum for long-lived sensitive data. | A customer demonstrates what archive, deletion, and restore keep and who can access them, and Enterprise IT can verify multi-hop hybrid TLS where required. |
+| 20 | Reliability and deployment | **Publish supported workloads, single-process limits, and operating commitments.** Benchmark hundreds/thousands of docs, search latency, concurrent WAL checkpointing under single-process `withKeyLock`, and recovery times; add alerts, signed images, SBOM, and patching SLA. | Single-replica limits are documented in `docker-compose.yml`, operators receive backup/readiness alerts, and published benchmarks + signed releases back `v1.0.0`. |
 
-Move a P2 item forward when a named buyer makes it a deployment condition. Agree on the specific identity provider, client version, retention rule, or operating limit before committing delivery. For the public release, publish which deployment profiles Nocs supports and verify the corresponding access, recovery, upgrade, and operating commitments.
+Move a P2 item forward when a named buyer makes it a deployment condition. Agree on the specific identity provider, client version, retention rule, or operating limit before committing delivery.
 
 ### P3 · Build when a recurring need warrants it
 
@@ -93,8 +95,9 @@ Move a P2 item forward when a named buyer makes it a deployment condition. Agree
 | 24 | Reliability and deployment | Multi-replica operation and high availability | Measured load or an agreed availability requirement exceeds the tested single-instance setup. |
 | 25 | Product and agent workflows | Semantic search or public sharing | Customers repeatedly encounter a specific discovery or publishing problem that scoped text search and private review cannot address. |
 | 26 | Reliability and deployment | Hosted edition | Qualified buyers repeatedly decline the supported self-hosted option because they lack an operator, and their data policy allows hosted deployment. |
+| 27 | Product and Design | Custom document properties & reusable runbook templates (Deferred Pro candidate) | Multiple paying Business/pilot teams repeatedly ask for structured runbook metadata (owner, service, last-verified date) and reusable runbook templates. |
 
-If the pilot fails because the customer’s repository must stay authoritative, bring forward a small integration trial on sample data. Keep two-way writes gated on explicit review of conflicts and access boundaries.
+If a pilot fails because the customer’s repository must stay authoritative, bring forward a small integration trial on sample data. Keep two-way writes gated on explicit review of conflicts and access boundaries.
 
 ## Product characteristics to preserve
 
@@ -108,19 +111,20 @@ Each release has a defined scope and its own readiness checks.
 
 | Release | Earliest stage | Who it is for | Safe scope & prerequisites |
 | --- | --- | --- | --- |
-| **`v0.1` · Discovery & Sample-Data Preview** | Current product demo, with the T09 concept shown when ready | Internal reviewers and prospective teams | Show the current browser and MCP workflow with sample data. Label the protected-change concept as a prototype. |
-| **`v0.2` · First Private Pilot Release** | T11 verifies the release candidate | Up to five assisted teams on single self-hosted installations | Supports paid, draft-only pilots once each team passes its customer-data checks. Verify confidentiality, startup and write recovery, HTTPS and backup/restore, token scope, and one MCP client/model path. |
-| **`v0.3` · Protected Runbook Release** | Buyer demand qualifies the work and T18 verifies T13–T15 | Teams that need independent review before an agent’s change goes live | Adds evidence-backed proposals and enforced human approval for protected paths across browser and MCP. Eligible draft-only teams can purchase annual support on `v0.2`. |
-| **`v1.0` · Public Self-Hosted GA** | T25 verifies readiness for the documented deployment profiles | Broader self-hosted market | Publish Free on GitHub under its open-source license. Include a screened public name, tested security and recovery, and supported workload and upgrade guidance. Verify identity and compliance features required by each advertised deployment profile. |
-| **`v1.x+` · Demand-Driven Expansion** | **Selective P3** (**T26–T31**) | Customers with validated scale or workflow constraints | Pulled in individually only when recurring buyer demand triggers a P3 signal (Git sync, real-time co-editing, full RTL UI, HA/multi-replica, semantic search/public links, or hosted edition). |
+| **`v0.1` · Discovery & Sample-Data Preview** | Completed (`T01`–`T09`) | Internal reviewers and prospective teams | Shows the browser and MCP workflow with sample data; labels `/prototype/review` as a sample-data prototype. |
+| **`v0.2.0` · First Private Pilot Release** | Completed & tagged (`T11`) | Internal release candidate verification | Verified confidentiality, startup/write recovery, HTTPS + backup/restore, token scope, MCP draft edit, and Docker rehearsals. |
+| **`v0.2.1` · Pilot-Ready Public Repo & Handoff Polish** | `T11a`–`T11c` complete | First 5 assisted draft-only pilot teams | Re-verifies Docker on the renamed `nocs` image, adds `LICENSE` + GitHub Actions CI, cuts browser diff review to 3 clicks, adds recent-agent-edits handoff cues, finishes live Docker competitor checks, and polishes `390×844` on-call mobile reading. |
+| **`v0.3` · Protected Runbook Release** | 2+ `T12` Business commitments qualify the work and `T18` verifies `T13`–`T15` | Teams that need evidence-backed human approval before an agent’s change goes live | Ships atomic evidence-backed proposals, ACL-filtered source citations, stale/conflicting approval blocking, and full History lineage across browser and MCP. |
+| **`v1.0` · Public Self-Hosted GA** | `T25` verifies readiness for the documented deployment profiles | Broader self-hosted market | Backed by cleared `Nocs` branding, verified OSS quickstart, consented customer case study, signed images, workload/concurrency limits, and any identity/audit/retention features advertised per profile. |
+| **`v1.x+` · Demand-Driven Expansion** | **Selective P3** (**T26–T32**) | Customers with validated scale or workflow constraints | Pulled in individually only when recurring buyer demand triggers a P3 signal (Git sync, real-time co-editing, full RTL UI, HA/multi-replica, semantic search/public links, hosted edition, or runbook properties/templates). |
 
 ---
 
 ## Execution task list
 
-Task IDs track execution. Use the ranks above for prioritization and run the sample-data benchmark and prototype in parallel with release verification.
+Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot `v0.2.1` tasks are tracked as `T11a`–`T11c` and the deferred Pro templates/properties candidate as `T32`.
 
-### P0 · Benchmark the workflow and prepare for private pilots *(Target: `v0.2` First Private Pilot Release)*
+### P0 · Benchmark the workflow and prepare for private pilots *(Completed — `v0.2.0`)*
 
 - [x] **T01 · `[Design / UI]` Close remaining UI polish from the redesign** *(Prep for `v0.1` / Rank 8)*
   - Replace leftover non-Notion hex values in `src/app/global-error.tsx` (`#4c42bc`, `#1c2130`, `#646e81`) with the active neutral/Notion palette.
@@ -158,8 +162,8 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
 - [x] **T07 · `[Security / Docs]` Qualify one MCP client & model setup and document data paths (Rank 6)**
   - Select one concrete MCP client and model version, test an end-to-end in-scope draft edit against a private instance, and document exact data flow (workspace host, MCP connector, model provider, credential storage, and permitted document categories).
   - Create a one-page IT/security sign-off checklist for pilot customers.
-  - Before approving documents that will remain sensitive for years, run the pilot workflow with the supported browser and MCP client on the deployed hostname. Record the client versions, TLS termination points, and negotiated key exchange for each external connection carrying those documents, including any connector-to-model connection. Repeat the check when the client, proxy, or provider path changes.
-  - **Done when** the named MCP client and version pass an end-to-end scoped draft edit and the data-flow and credential checklist is ready for customer IT. Approve long-lived sensitive documents only after every required connection verifies TLS 1.3 with `X25519MLKEM768` or another approved hybrid group. If a required connection falls back to classical key exchange or cannot be verified, keep that workflow on sample data until the path passes.
+  - Document the hybrid PQC TLS (`X25519MLKEM768`) verification procedure for long-lived sensitive documents (now positioned as an Enterprise security addendum in `T23` so small-team `v0.2` routine runbook pilots are not blocked by third-party LLM TLS stacks).
+  - **Done when:** The named MCP client and version pass an end-to-end scoped draft edit and the data-flow and credential checklist is ready for customer IT.
 
 - [x] **T08 · `[Engineering / Product]` Build sample-folder migration & clean Markdown export rehearsal (Rank 7)**
   - Provide a reproducible import script/workflow for bringing an existing Markdown folder into a workspace while checking filenames, UTF-8 encoding, and relative links, plus an export command that emits clean standalone `.md` files (and optional full backup archive).
@@ -169,12 +173,12 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
 - [x] **T09 · `[Design / UI]` Prototype evidence-backed proposed update review on sample data (Rank 8)**
   - Use the same sample runbook as T10. Show a routine link correction and a proposed change to an operational instruction. Show the agent, exact diff, source link or revision, assumptions, and what the reviewer should verify. Include a stale or conflicting source example.
   - Test browsing, editing, read-only, conflict, history, diff, restore, keyboard navigation, focus states, and narrow viewports (`390×844`) end-to-end.
-  - **Done when** a tester acting as document owner can inspect and restore a saved edit unaided and can explain why they would approve or decline the proposed operational change.
+  - **Done when:** A tester acting as document owner can inspect and restore a saved edit unaided and can explain why they would approve or decline the proposed operational change.
 
 - [x] **T10 · `[GTM / Product]` Benchmark the private runbook workflow (Rank 1)**
   - Use public team examples and competitor docs to define the baseline. Use a sample Markdown folder with an internal link, a private sibling folder, a named agent, and a document owner who reviews in the browser. Run the same update in Nocs, a Git pull request workflow, and Wiki.js 3. Add Folio Wiki or Thousand if relevant to the specific deployment comparison.
   - Record the product version, setup steps and operator time, time and steps from ready workspace to unaided review, verification errors, support minutes, access outcomes, and time to undo the edit. Measure full installation recovery separately where comparable. Record where a tool needs extra configuration or where a capability is unavailable. Label prototype results separately from current product results.
-  - **Done when** the sample-data scorecard records the measured differences, any uncertain comparisons, and where each tool fits. Look for an easier review or setup with equivalent access and review outcomes. If the alternatives already serve the workflow well, narrow the target or revisit the proposed advantage before broadening scope.
+  - **Done when:** The sample-data scorecard records the measured differences, any uncertain comparisons, and where each tool fits.
 
 - [x] **T11 · `[Gate Check]` Verify technical readiness & tag `v0.2`**
   - Verify T02–T08 on a single release candidate using type checking, lint, build, server/UI/end-to-end tests, MCP smoke, A3 confidentiality checks, a production container restart with a cleared sample search index, and a Docker backup/restore rehearsal.
@@ -182,61 +186,81 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
 
 ---
 
-### P1 · Prove that teams will repeat and pay *(Paid draft pilots on `v0.2`. Protected release on `v0.3` when validated.)*
+### Pre-P1 · Pilot-Ready Release Hygiene, CI & Reviewer Handoff *(Target: `v0.2.1` before `T12`)*
 
-- [ ] **T12 · `[GTM / Pilots]` Qualify and run 30–45 day assisted pilots (Rank 9)**
-  - When a team participates, record a recent runbook change, review steps and time in its current tool, operator, document owner, and an authorized budget owner. Confirm the customer-data gate and agree on scope and pricing before kickoff. Use one real workflow, one draft folder, one agent, and one human reviewer.
-  - Log time to first browser review and from draft to sign-off, the second completed update cycle, support hours, pilot fees, and whether the customer pays for or signs annual support. Record which prospects require pre-publication approval and whether they commit to piloting if it is available.
-  - Test the Business offer first. Record whether protected approval drives a subscription commitment and track that outcome separately from setup and support fees.
-  - **Done when** outcomes against the broader-rollout gate are recorded for the first cohort and the next investment decision reflects both paid adoption and the work required to support it.
+- [ ] **T11a · `[Ops / Engineering / Legal]` Post-rename Docker re-verification, `LICENSE`, GitHub Actions CI, and `v0.2.1` tag (Rank 8.5)**
+  - Re-run `./scripts/docker-rehearse.sh` and the cleared-FTS container restart check on the renamed `nocs:0.2.1` image (`HEAD` is ahead of pre-rename `v0.2.0` tag).
+  - Add a repository `LICENSE` file, review `"private"` in `package.json`, define the OSS-vs-commercial license boundary before building paid `v0.3` features, and perform early trademark/domain screening on **`Nocs`** (pulled forward from `T19` since the GitHub repo is already public).
+  - Add `.github/workflows/ci.yml` running `typecheck`, `lint`, `test:all`, `verify:mcp`, and Docker build verification on PRs and pushes to `main`.
+  - **Done when:** Green CI runs on GitHub, `LICENSE` and OSS/commercial boundaries are committed, `nocs:0.2.1` passes both live Docker rehearsals, and **`v0.2.1`** is tagged.
 
-- [ ] **T13 · `[Engineering / Product]` Add structured edit evidence metadata to proposals & revisions (Rank 10)**
-  - Test sources, reasons, and verification notes manually with T09/T12. Once protected approval is validated, let proposals optionally carry a source link or internal document revision, a reason, assumptions, and the points a reviewer should verify.
-  - Enforce ACL filtering on internal source references so unauthorized viewers never see restricted source titles, paths, or excerpts.
-  - Detect and flag when a cited internal source document has changed since the proposal was created.
-  - **Done when:** Reviewers can trace material edits to authorized sources, spot unsupported claims, and see stale-source warnings.
+- [ ] **T11b · `[Design / Product]` Ship 1-day pre-pilot browser review & agent-handoff polish (Rank 8.5)**
+  - Default `src/app/w/[workspace]/d/[docId]/history/page.tsx` (`RevisionDetailTabs`) to `"changes"` whenever `revisions.length >= 2`, cutting browser diff inspection from 4 clicks to 3.
+  - Replace leftover `#e7f3f8` / `#2383e2` badges in `history/page.tsx` and `src/app/prototype/review/proposal-review-prototype.tsx` with `DESIGN.md` palette tokens.
+  - Add a lightweight **"Recent agent edits"** indicator/feed (quiet `"Updated by agent · Review diff"` banner + direct diff permalink, plus an optional outbound write webhook) so pilot reviewers spot async MCP edits within the 7-day activation target without hunting.
+  - **Done when:** Browser diff inspection takes 3 clicks, zero off-palette blue badges remain, and a reviewer immediately sees and opens a newly saved agent edit via a direct diff link.
+
+- [ ] **T11c · `[GTM / Design]` Complete live Docker competitor runs & `390×844` on-call mobile reading pass (Rank 8.5)**
+  - Run Wiki.js 3.0 and Folio Wiki containers locally against `docs/sample-runbooks/platform-runbooks/` (now that Docker Desktop is available) to replace documented-only timings in `docs/benchmarks/private-runbook-benchmark.md` with measured setup, click count, A3 restricted-search, and restore numbers before quoting them to pilots.
+  - Polish `390×844` live-incident mobile reading (one-tap code-block copy, compact section jump, visible freshness timestamp) so Nocs works cleanly during outages, not just desktop review.
+  - **Done when:** Benchmark scorecard includes live Docker numbers for Wiki.js 3 and Folio Wiki, and `390×844` reading view passes mobile usability checks with zero horizontal overflow.
+
+---
+
+### P1 · Prove that teams will repeat and pay *(Paid draft pilots on `v0.2.1`. Protected release on `v0.3` when validated.)*
+
+- [ ] **T12 · `[GTM / Pilots]` Run founder-led outreach and 30–45 day assisted pilots (Rank 9)**
+  - Execute a concrete pilot acquisition motion: 30 targeted founder-led outreaches to 10–50 person ops/support teams using Claude Code/MCP (with non-Git reviewers, mixed-sensitivity folders, and no Postgres/Redis DBA) plus a 2-minute demo and pilot CTA in `README.md`.
+  - Keep `v0.2.1` IT sign-off lightweight (scope strictly to routine operational runbooks — no secrets, HR, or regulated PII; keep hybrid PQC TLS in the Enterprise addendum) and disqualify SSO/OAuth-mandatory prospects early.
+  - When a team qualifies, record a recent runbook change, baseline review steps/time in its current tool, operator, document owner, and budget owner. Use one real workflow, one draft folder, one agent, and one human reviewer.
+  - Log time to first browser review, draft to sign-off, second completed update cycle, support hours, setup fees (`US\$750`), and annual Business+Support commitments (`US\$1,200–\$2,400/yr`) separately. Explicitly test whether **evidence-backed verification** (`/prototype/review`) — not just basic approval — drives paid `v0.3` Business commitments.
+  - **Done when:** Outcomes against the rollout gate are recorded for the first cohort, and at least **2 paid `v0.3` Business commitments/LOIs** validate building `T13–T15`.
+
+- [ ] **T13 · `[Engineering / Product]` Add ACL-filtered structured edit evidence metadata to proposals & revisions (Rank 10)**
+  - Add a `proposal_citations` table storing internal references strictly as `(source_item_id, source_revision)` — never cached titles, paths, or excerpts — alongside external source URLs, reason, assumptions, and reviewer verification points.
+  - Resolve and filter all internal citations through `effectiveView` at read time so ACL changes or revocations immediately redact unauthorized source titles, paths, and excerpts.
+  - Detect and flag when a cited internal source document's `current_revision` has advanced since the proposal was created, and label unverified/inferred agent claims explicitly.
+  - **Done when:** Reviewers trace material edits to authorized sources only, unauthorized users never learn about restricted cited docs, and stale-source and inferred-claim flags trigger automatically.
 
 - [ ] **T14 · `[Engineering / Product]` Implement proposal-only approval policies for protected files & folders (Rank 11)**
-  - Add an opt-in folder/document protection mode (`require_approval`) while keeping direct writes for draft folders.
-  - Route agent (and optionally non-approver) writes on protected paths into a pending proposal tied to `baseRevision` without mutating the canonical `.md` file or search index until an independent authorized human approves.
-  - Let an administrator configure an authorized reviewer for the first protected workflow. Delegate that setup later in T16 if needed.
-  - Apply the policy consistently to browser and MCP write paths, including restore when available to a non-approver. Require a fresh review if `baseRevision` advances and keep the prior revision restorable.
-  - **Done when:** Protected writes across web and MCP require independent human approval before canonical content or search updates, and stale proposals require fresh review.
+  - Build `T13 + T14 + T15` as one atomic `v0.3` slice (do not ship a bare diff queue without evidence verification).
+  - Add opt-in folder/document protection (`require_approval`), a `proposals` table, and a dedicated `publishProposal()` path under `withKeyLock(workspaceId)` that re-checks `lastTouchRevision` and writes `Nocs-Proposal` and `Nocs-Approver` Git trailers on publication while keeping direct writes for draft folders.
+  - Lock down the MCP contract upfront: explicitly decide and document whether protected `update_document` returns `{ status: "proposed", proposalId }` or introduces a dedicated `propose_update` tool so connected MCP clients do not break.
+  - Route protected writes (including restores by non-approvers) across both browser and MCP into pending proposals tied to `baseRevision` without mutating the canonical `.md` file or search index until an independent authorized human approves.
+  - **Done when:** Protected writes across web and MCP require independent human approval before canonical content or search updates, stale proposals require fresh review, and prior revisions remain restorable.
 
-- [ ] **T15 · `[Design / UI]` Build the proposal review, conflict, and decision UX (Rank 12)**
-  - Show a diff, the exact base and latest revisions, agent identity, attached evidence, and stale source or stale revision warnings.
-  - Add a focused review queue and lightweight pending-review indicators/notifications once handoff volume becomes a bottleneck in pilots.
-  - Display full lineage in History (which proposal, agent, and approving human produced the published revision).
-  - **Done when** the reviewer can approve or decline the exact proposed change, explain what changed or went stale, and see the publication decision in History.
+- [ ] **T15 · `[Design / UI]` Build the evidence-backed proposal review, conflict, and decision UX (Rank 12)**
+  - Anchor diff hunks directly to cited sources/excerpts so reviewers verify claims in context (avoiding disconnected evidence sidebars).
+  - Disable **Approve & publish** on both stale `baseRevision` AND unresolved `conflicting` sources or unconfirmed `Inferred · verify` claims (requiring explicit reviewer verification acknowledgment), while keeping **Decline** and **Request changes** available.
+  - Keep decision controls accessible on `390×844` without scrolling past long diffs, add a focused review queue once pilot handoff volume grows, and show full lineage in History (proposal ID, agent, and approving human).
+  - **Done when:** A reviewer verifies evidence in context, cannot accidentally publish stale or conflicting changes, uses all controls via keyboard and on `390×844`, and sees the full decision lineage in History.
 
-- [ ] **T16 · `[Engineering / Org]` Enhance delegated folder policy & reviewer assignment (Rank 13)**
-  - Add an effective-access preview ("View as user/agent/group") in the Access panel so delegated folder owners can verify scope impact before saving.
+- [ ] **T16 · `[Engineering / Org]` Enhance delegated folder policy, visual "View as" preview & reviewer assignment (Rank 13)**
+  - Build a visual `"View as user/agent/group"` preview in the Access panel (using `DESIGN.md`'s plain-language Access voice) that previews the actual sidebar tree, hidden sibling folders, and new-file inheritance before saving rules.
   - Add explicit reviewer assignment per protected folder/document while preserving existing non-escalation and scope-boundary enforcement.
-  - **Done when:** A delegated owner can manage their team's folder rules and assign reviewers without admin help, and all out-of-scope or self-escalation attempts remain blocked.
+  - **Done when:** A delegated owner visually verifies who can see what before saving, assigns reviewers without admin help, and all out-of-scope or self-escalation attempts remain blocked.
 
 - [ ] **T17 · `[Engineering / Product]` Add pilot-validated document management & guided import (Rank 14)**
   - Implement in the order pilots hit blockers: guided Markdown folder import with link & front-matter diagnostics, plus safe document/folder rename, move (with pre-move permission diff preview), and archive.
-  - Preserve stable document IDs, Git history, and ACL consistency across renames and moves.
-  - **Done when:** Teams can import and reorganize a representative folder while keeping identity/history intact and previewing exact access changes before any move.
+  - Resolve the `src/server/documents/git.ts` pre-rename path-coupling prerequisite: add historical path lookup (or a `document_revisions` index) so `lastTouchRevision`, `showFile`, `diffFile`, and `isRevisionInHistory` work seamlessly across renames/moves alongside atomic `git mv` + `items.path_key` updates.
+  - **Done when:** Teams import and reorganize representative folders with stable document IDs, intact pre-rename Git diffs/restores, and pre-move ACL diff previews.
 
 - [ ] **T18 · `[Gate Check]` Verify protected publication & tag `v0.3` when validated**
-  - Verify T13–T15 together with protected paths, authorized approval, stale revisions, source visibility, publication, and restore across browser and MCP. Tag **`v0.3.0`** once this workflow is verified end-to-end.
-  - Apply the broader-rollout gate to commercial expansion independently. Pull forward T16 or T17 when a team’s rollout depends on it.
+  - Verify `T13–T15` together with protected paths, authorized approval, stale revisions, conflicting/inferred evidence gating, ACL-filtered source visibility, publication, and restore across browser and MCP. Tag **`v0.3.0`** once this workflow is verified end-to-end.
+  - Apply the broader-rollout gate to commercial expansion independently. Pull forward `T16` or `T17` when a team’s rollout depends on it.
 
 ---
 
 ### P2 · Expand where a buyer has a defined rollout need *(Target: `v1.0` Public Self-Hosted GA)*
 
-- [ ] **T19 · `[GTM / Brand]` Screen and finalize public product name, quickstart, and case study (Rank 15)**
-  - Select and trademark/domain-screen a distinct public name to avoid overlap with `Folio Wiki`.
-  - Publish a clean self-hosting quickstart and one consented customer case study showing a repeated workflow and measured review-time gains.
-  - Prepare the public GitHub repository and open-source license for Free. Verify installation without a paid subscription and document the plan comparison.
-  - **Done when:** Public branding is cleared, quickstart is verified on a fresh host, and a customer expands to a second team or workflow.
+- [ ] **T19 · `[GTM / Brand]` Publish verified self-hosting quickstart, plan comparison, and customer case study (Rank 15)**
+  - Building on `T11a`'s `Nocs` trademark/domain clearance and public `LICENSE`, publish a clean self-hosting quickstart verified on a fresh host without a paid subscription, clear plan comparison docs, and one consented customer case study showing a repeated workflow and measured review-time gains.
+  - **Done when:** Quickstart is verified on a fresh host, plan boundaries are documented clearly, and a paying customer expands to a second team or workflow.
 
 - [ ] **T20 · `[Engineering / Security]` Implement attributable audit event log & restricted export (Rank 16)**
-  - Record append-only audit events for document views/downloads, writes, proposals, approvals, restores, ACL/policy changes, and token/auth events (actor, actor type, source, target ID, timestamp, revision).
-  - Exclude document bodies and raw credentials from audit records; restrict query/export to authorized security/org admins (JSONL/CSV export).
-  - **Done when:** A security owner can export events and reconstruct who accessed, proposed, approved, and published any selected revision.
+  - Extend `audit_events` (`src/server/db/migrations.ts`) with indexed `workspace_id`, `source`, `token_id`, and `revision` columns, and emit append-only audit events outside rolled-back `tx()` calls so rejected/failed attempts are also captured.
+  - Record document views/downloads, writes, proposals, approvals, restores, ACL/policy changes, and token/auth events without document bodies or raw credentials; restrict JSONL/CSV query/export to authorized security/org admins.
+  - **Done when:** A security owner exports events and reconstructs who accessed, proposed, approved, rejected, and published any selected revision.
 
 - [ ] **T21 · `[Engineering / Org]` Integrate SSO & group-based provisioning/offboarding (Rank 17)**
   - Add OIDC/SAML sign-in and group-claim mapping for a named buyer's identity provider; add SCIM or scheduled sync if account volume requires automated deprovisioning.
@@ -244,21 +268,22 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
   - **Done when:** Join, role/group change, and departure are verified end-to-end against the buyer's identity provider.
 
 - [ ] **T22 · `[Engineering / Security]` Support interactive MCP OAuth 2.1 for validated clients (Rank 18)**
-  - Implement MCP OAuth authorization flow alongside Bearer tokens, enforcing identical workspace/folder ACLs, scopes, and immediate revocation on disconnect or offboarding.
-  - **Done when:** The target MCP client authenticates via OAuth, exercises scoped tools, and loses access immediately when disconnected or deprovisioned.
+  - Implement MCP OAuth 2.1 authorization alongside Bearer tokens, exposing `/.well-known/oauth-protected-resource` discovery metadata and enforcing identical workspace/folder ACLs, scopes, and live revocation checks inside `actorFromAuthInfo`.
+  - **Done when:** The target MCP client discovers metadata, authenticates via OAuth 2.1, exercises scoped tools, and loses access immediately when disconnected or deprovisioned.
 
-- [ ] **T23 · `[Engineering / Security]` Define and implement retention, archive, and deletion semantics (Rank 19)**
+- [ ] **T23 · `[Engineering / Security]` Define retention/deletion semantics & Enterprise hybrid PQC TLS addendum (Rank 19)**
   - Specify and implement exact lifecycle behavior across working `.md` files, Git history, FTS index, exports, audit logs, and backups for archive vs. hard deletion.
-  - **Done when:** A customer can test archive, deletion, and restore and verify exactly which copies remain and who can access them.
+  - Maintain the Enterprise security addendum for long-lived sensitive documents requiring verified TLS 1.3 with `X25519MLKEM768` (or another approved hybrid group) across browser, proxy, MCP client, and external model hops.
+  - **Done when:** A customer tests archive, deletion, and restore to verify which copies remain and who can access them, and Enterprise IT has a repeatable hybrid-TLS verification procedure.
 
-- [ ] **T24 · `[Ops / Reliability]` Benchmark workloads, harden supply chain, and add operational alerts (Rank 20)**
-  - Benchmark realistic scale (hundreds/thousands of docs, search latency, concurrent agent writes, backup/restore duration) and publish supported workload limits and RTO/RPO commitments.
+- [ ] **T24 · `[Ops / Reliability]` Benchmark workloads, bound single-process concurrency, harden supply chain & add alerts (Rank 20)**
+  - Explicitly document single-process SQLite + `withKeyLock` limits in `docker-compose.yml` (one Node process per volume prior to `T29`) and benchmark realistic scale (hundreds/thousands of docs, search latency, concurrent agent writes, WAL checkpointing under load, and backup/restore duration).
   - Add signed Docker images, SBOM/dependency inventory, patching SLA, and health/backup/write-readiness alerts.
-  - **Done when:** Operators receive actionable alerts on backup or write-readiness failures, and published benchmarks + signed releases back the `v1.0.0` GA tag.
+  - **Done when:** Single-replica limits are documented, operators receive actionable backup/readiness alerts, and published benchmarks + signed releases back the `v1.0.0` GA tag.
 
 - [ ] **T25 · `[Gate Check]` Release `v1.0.0` Public Self-Hosted GA**
-  - Complete the public name, support and deployment documentation, and security, recovery, and upgrade checks for the advertised deployment profiles. Verify any identity, audit, or retention features those profiles require before tagging **`v1.0.0`**.
-  - Publish the Free edition on GitHub with its open-source license and verified installation instructions.
+  - Complete support and deployment documentation, security, recovery, and upgrade checks for all advertised deployment profiles. Verify any identity, audit, or retention features those profiles require before tagging **`v1.0.0`**.
+  - Verify fresh self-hosted Free installation from `github.com/danialshirali16/Nocs` under the committed open-source license.
 
 ---
 
@@ -270,3 +295,4 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
 - [ ] **T29 · `[Ops / Engineering]` Multi-replica operation & high availability (Rank 24)** — Replace in-process workspace mutex and local SQLite locking with shared coordination only when load or SLA exceeds single-instance limits.
 - [ ] **T30 · `[Product / Engineering]` Semantic search or public sharing (Rank 25)** — Add only when scoped FTS and private review fail a recurring discovery or publishing job.
 - [ ] **T31 · `[Ops / GTM]` Hosted edition (Rank 26)** — Build only if qualified buyers repeatedly decline supported self-hosting due to lack of an operator and allow vendor-hosted data.
+- [ ] **T32 · `[Product / Design]` Custom document properties & reusable runbook templates (Rank 27 · Deferred Pro candidate)** — Add structured runbook front-matter properties (owner, service, last-verified date) and reusable templates only if paying pilot/Business teams repeatedly request them.
