@@ -322,3 +322,87 @@ test("T11c: 390x844 on-call mobile reading provides freshness pill, section jump
   )
   expect(hasOverflow).toBe(false)
 })
+
+test("Visual editor: leave dialog fits cleanly, Turn into submenus open on hover, and block drag-and-drop reorders blocks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 860 })
+  await login(page, "editor@nocs.local")
+  const q4 = dbItem("release notes/2026-q4-release.md")
+  await page.goto(`/w/product/d/${q4.id}/edit?mode=visual`)
+
+  const editor = page.getByLabel("Visual Markdown editor")
+  await expect(editor).toBeVisible()
+
+  // 1. Hovering selection formatting block-type button opens "Turn into" without clicking.
+  const firstHeading = editor.locator("h1, h2, p").first()
+  await expect(firstHeading).toBeVisible()
+  await firstHeading.click({ clickCount: 3 })
+  const selectionToolbar = page.getByRole("toolbar", { name: "Selection formatting" })
+  await expect(selectionToolbar).toBeVisible()
+  await selectionToolbar.locator("button").first().hover()
+  await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible()
+  await page.keyboard.press("Escape")
+
+  // 2. Hovering "Turn into" inside Block actions menu opens "Turn block into" without clicking.
+  const blocks = editor.locator(":scope > *")
+  const initialCount = await blocks.count()
+  expect(initialCount).toBeGreaterThanOrEqual(2)
+
+  const secondBlock = blocks.nth(1)
+  await secondBlock.hover()
+  const handle = page.getByRole("button", { name: "Block actions" })
+  await expect(handle).toBeVisible()
+  await handle.click()
+
+  const blockMenu = page.getByRole("menu", { name: "Block actions menu" })
+  await expect(blockMenu).toBeVisible()
+  await blockMenu.getByRole("menuitem", { name: "Turn into" }).hover()
+  await expect(page.getByRole("menu", { name: "Turn block into" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(blockMenu).toHaveCount(0)
+
+  // 3. Dragging the 6-dot Block actions handle reorders two blocks cleanly.
+  const firstTextBefore = (await blocks.nth(0).textContent())?.trim() ?? ""
+  const secondTextBefore = (await blocks.nth(1).textContent())?.trim() ?? ""
+  expect(firstTextBefore).not.toBe("")
+  expect(secondTextBefore).not.toBe("")
+  expect(firstTextBefore).not.toBe(secondTextBefore)
+
+  await blocks.nth(0).hover()
+  await expect(handle).toBeVisible()
+  const handleBox = await handle.boundingBox()
+  const secondBox = await blocks.nth(1).boundingBox()
+  expect(handleBox).not.toBeNull()
+  expect(secondBox).not.toBeNull()
+
+  await page.mouse.move(handleBox!.x + handleBox!.width / 2, handleBox!.y + handleBox!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(
+    handleBox!.x + handleBox!.width / 2,
+    secondBox!.y + secondBox!.height - 2,
+    { steps: 10 }
+  )
+  await expect(page.locator("[data-drop-indicator='true']")).toBeVisible()
+  await page.mouse.up()
+
+  await expect.poll(async () => (await blocks.nth(0).textContent())?.trim()).toBe(secondTextBefore)
+  await expect.poll(async () => (await blocks.nth(1).textContent())?.trim()).toBe(firstTextBefore)
+
+  // 4. Unsaved-draft leave dialog keeps all 3 buttons strictly inside AlertDialogContent bounds.
+  // Reordering above made the editor dirty; trigger the route-guard leave dialog via the breadcrumb link.
+  await page.getByRole("link", { name: "Product" }).first().click()
+  const leaveDialog = page.getByRole("alertdialog")
+  await expect(leaveDialog).toBeVisible()
+
+  const dialogBox = await leaveDialog.boundingBox()
+  expect(dialogBox).not.toBeNull()
+  for (const label of ["Discard draft and leave", "Keep editing", "Leave and keep draft"]) {
+    const btn = leaveDialog.getByRole("button", { name: label })
+    await expect(btn).toBeVisible()
+    const btnBox = await btn.boundingBox()
+    expect(btnBox).not.toBeNull()
+    expect(btnBox!.x).toBeGreaterThanOrEqual(dialogBox!.x)
+    expect(btnBox!.x + btnBox!.width).toBeLessThanOrEqual(dialogBox!.x + dialogBox!.width + 1)
+  }
+})

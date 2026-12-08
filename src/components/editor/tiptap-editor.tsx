@@ -191,6 +191,57 @@ type HoveredBlock = {
   chars: number
 }
 
+type MeasuredTopBlock = HoveredBlock & {
+  endPos: number
+  index: number
+  bottom: number
+  rectTop: number
+  rectBottom: number
+}
+
+type DragState = {
+  sourcePos: number
+  sourceEndPos: number
+  sourceTop: number
+  sourceHeight: number
+  targetPos: number
+  indicatorTop: number
+  isNoOp: boolean
+}
+
+function collectTopLevelBlocks(editor: Editor, containerRect: DOMRect): MeasuredTopBlock[] {
+  const blocks: MeasuredTopBlock[] = []
+  const domChildren = Array.from(editor.view.dom.children)
+  let index = 0
+  editor.state.doc.forEach((node, offset) => {
+    const rawDom = editor.view.nodeDOM(offset)
+    const el =
+      rawDom instanceof HTMLElement
+        ? rawDom
+        : (domChildren[index] as HTMLElement | undefined)
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      const text = node.textContent.trim()
+      blocks.push({
+        pos: offset,
+        endPos: offset + node.nodeSize,
+        nodeSize: node.nodeSize,
+        index,
+        top: rect.top - containerRect.top,
+        bottom: rect.bottom - containerRect.top,
+        height: rect.height,
+        rectTop: rect.top,
+        rectBottom: rect.bottom,
+        label: blockTypeLabel(node.type.name, node.attrs),
+        words: text ? text.split(/\s+/).length : 0,
+        chars: node.textContent.length,
+      })
+    }
+    index += 1
+  })
+  return blocks
+}
+
 function blockTypeLabel(name: string, attrs?: Record<string, unknown>): string {
   if (name === "heading") {
     const level = typeof attrs?.level === "number" ? attrs.level : 2
@@ -293,8 +344,9 @@ export const TiptapEditor = React.forwardRef<
   const [bubble, setBubble] = React.useState<BubbleState | null>(null)
   const [turnIntoOpen, setTurnIntoOpen] = React.useState(false)
 
-  // Left-gutter Notion block handle & searchable action menu
+  // Left-gutter Notion block handle, drag-and-drop & searchable action menu
   const [hoveredBlock, setHoveredBlock] = React.useState<HoveredBlock | null>(null)
+  const [dragState, setDragState] = React.useState<DragState | null>(null)
   const [blockMenu, setBlockMenu] = React.useState<{
     block: HoveredBlock
     left: number
@@ -306,6 +358,67 @@ export const TiptapEditor = React.forwardRef<
   const slashRef = React.useRef<SlashState | null>(null)
   const slashIndexRef = React.useRef(0)
   const filteredRef = React.useRef<BlockCommand[]>(SLASH_COMMANDS)
+  const dragCleanupRef = React.useRef<(() => void) | null>(null)
+  const turnIntoCloseTimerRef = React.useRef<number | null>(null)
+  const blockTurnIntoCloseTimerRef = React.useRef<number | null>(null)
+
+  const clearTurnIntoCloseTimer = React.useCallback(() => {
+    if (turnIntoCloseTimerRef.current !== null) {
+      window.clearTimeout(turnIntoCloseTimerRef.current)
+      turnIntoCloseTimerRef.current = null
+    }
+  }, [])
+
+  const openBubbleTurnInto = React.useCallback(() => {
+    clearTurnIntoCloseTimer()
+    setTurnIntoOpen(true)
+  }, [clearTurnIntoCloseTimer])
+
+  const closeBubbleTurnIntoImmediately = React.useCallback(() => {
+    clearTurnIntoCloseTimer()
+    setTurnIntoOpen(false)
+  }, [clearTurnIntoCloseTimer])
+
+  const scheduleCloseBubbleTurnInto = React.useCallback(() => {
+    clearTurnIntoCloseTimer()
+    turnIntoCloseTimerRef.current = window.setTimeout(() => {
+      turnIntoCloseTimerRef.current = null
+      setTurnIntoOpen(false)
+    }, 150)
+  }, [clearTurnIntoCloseTimer])
+
+  const clearBlockTurnIntoCloseTimer = React.useCallback(() => {
+    if (blockTurnIntoCloseTimerRef.current !== null) {
+      window.clearTimeout(blockTurnIntoCloseTimerRef.current)
+      blockTurnIntoCloseTimerRef.current = null
+    }
+  }, [])
+
+  const openBlockTurnInto = React.useCallback(() => {
+    clearBlockTurnIntoCloseTimer()
+    setBlockTurnIntoOpen(true)
+  }, [clearBlockTurnIntoCloseTimer])
+
+  const closeBlockTurnIntoImmediately = React.useCallback(() => {
+    clearBlockTurnIntoCloseTimer()
+    setBlockTurnIntoOpen(false)
+  }, [clearBlockTurnIntoCloseTimer])
+
+  const scheduleCloseBlockTurnInto = React.useCallback(() => {
+    clearBlockTurnIntoCloseTimer()
+    blockTurnIntoCloseTimerRef.current = window.setTimeout(() => {
+      blockTurnIntoCloseTimerRef.current = null
+      setBlockTurnIntoOpen(false)
+    }, 150)
+  }, [clearBlockTurnIntoCloseTimer])
+
+  React.useEffect(() => {
+    return () => {
+      clearTurnIntoCloseTimer()
+      clearBlockTurnIntoCloseTimer()
+      dragCleanupRef.current?.()
+    }
+  }, [clearTurnIntoCloseTimer, clearBlockTurnIntoCloseTimer])
 
   const filteredCommands = React.useMemo(() => {
     const q = slash?.query.trim().toLowerCase() ?? ""
@@ -459,48 +572,48 @@ export const TiptapEditor = React.forwardRef<
   })
 
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
-    if (!editor || blockMenu || !containerRef.current) return
-    const containerRect = containerRef.current.getBoundingClientRect()
-    const dom = editor.view.dom
-    const children = Array.from(dom.children)
-    if (children.length === 0) return
-
-    let matchedEl: HTMLElement | null = null
-    for (const child of children) {
-      const rect = child.getBoundingClientRect()
-      if (event.clientY >= rect.top - 4 && event.clientY <= rect.bottom + 4) {
-        matchedEl = child as HTMLElement
-        break
-      }
-    }
-    if (!matchedEl) return
-
+    if (!editor || blockMenu || dragState || !containerRef.current) return
     try {
-      const rawPos = editor.view.posAtDOM(matchedEl, 0)
-      const resolved = editor.state.doc.resolve(Math.max(1, Math.min(rawPos, editor.state.doc.content.size)))
-      const topPos = resolved.depth >= 1 ? resolved.before(1) : 0
-      const node = editor.state.doc.nodeAt(topPos)
-      if (!node) return
+      const containerRect = containerRef.current.getBoundingClientRect()
+      const blocks = collectTopLevelBlocks(editor, containerRect)
+      if (blocks.length === 0) return
 
-      const rect = matchedEl.getBoundingClientRect()
-      const text = node.textContent.trim()
-      const words = text ? text.split(/\s+/).length : 0
-      const chars = node.textContent.length
-      const top = rect.top - containerRect.top
-      const height = rect.height
+      let matched = blocks.find(
+        (b) => event.clientY >= b.rectTop - 4 && event.clientY <= b.rectBottom + 4
+      )
+      if (!matched) {
+        let bestDist = 16
+        for (const b of blocks) {
+          const dist =
+            event.clientY < b.rectTop
+              ? b.rectTop - event.clientY
+              : event.clientY > b.rectBottom
+                ? event.clientY - b.rectBottom
+                : 0
+          if (dist < bestDist) {
+            bestDist = dist
+            matched = b
+          }
+        }
+      }
+      if (!matched) return
 
+      const nextBlock: HoveredBlock = {
+        pos: matched.pos,
+        nodeSize: matched.nodeSize,
+        top: matched.top,
+        height: matched.height,
+        label: matched.label,
+        words: matched.words,
+        chars: matched.chars,
+      }
       setHoveredBlock((prev) =>
-        prev && prev.pos === topPos && Math.abs(prev.top - top) < 2
+        prev &&
+        prev.pos === nextBlock.pos &&
+        prev.nodeSize === nextBlock.nodeSize &&
+        Math.abs(prev.top - nextBlock.top) < 2
           ? prev
-          : {
-              pos: topPos,
-              nodeSize: node.nodeSize,
-              top,
-              height,
-              label: blockTypeLabel(node.type.name, node.attrs),
-              words,
-              chars,
-            }
+          : nextBlock
       )
     } catch {
       // Ignore transient DOM measurements during edits.
@@ -564,8 +677,155 @@ export const TiptapEditor = React.forwardRef<
     )
     const top = Math.min(Math.max(56, rect.top - 12), Math.max(56, window.innerHeight - 310))
     setBlockActionQuery("")
-    setBlockTurnIntoOpen(false)
+    closeBlockTurnIntoImmediately()
     setBlockMenu({ block, left, top })
+  }
+
+  function handleBlockHandlePointerDown(
+    event: React.PointerEvent<HTMLButtonElement>,
+    block: HoveredBlock
+  ) {
+    if (!editor || !containerRef.current) return
+    if (event.pointerType === "mouse" && event.button !== 0) return
+    event.preventDefault()
+
+    const triggerEl = event.currentTarget
+    const startX = event.clientX
+    const startY = event.clientY
+    const sourcePos = block.pos
+    const sourceEndPos = block.pos + block.nodeSize
+    const wasMenuOpenOnSameBlock = blockMenu?.block.pos === block.pos
+
+    let hasDragged = false
+    let latestTargetPos = sourcePos
+    const prevUserSelect = document.body.style.userSelect
+    const prevCursor = document.body.style.cursor
+
+    function computeDropTarget(clientY: number) {
+      if (!editor || !containerRef.current) return null
+      const containerRect = containerRef.current.getBoundingClientRect()
+      const blocks = collectTopLevelBlocks(editor, containerRect)
+      if (blocks.length === 0) return null
+
+      let targetPos = blocks[blocks.length - 1]!.endPos
+      let indicatorTop = blocks[blocks.length - 1]!.bottom + 4
+      for (let i = 0; i < blocks.length; i += 1) {
+        const b = blocks[i]!
+        const midY = b.rectTop + b.height / 2
+        if (clientY < midY) {
+          targetPos = b.pos
+          indicatorTop = i === 0 ? Math.max(0, b.top - 4) : (blocks[i - 1]!.bottom + b.top) / 2
+          break
+        }
+      }
+      const sourceMeasured = blocks.find((b) => b.pos === sourcePos)
+      return {
+        targetPos,
+        indicatorTop,
+        sourceTop: sourceMeasured?.top ?? block.top,
+        sourceHeight: sourceMeasured?.height ?? block.height,
+        isNoOp: targetPos === sourcePos || targetPos === sourceEndPos,
+      }
+    }
+
+    function cleanup() {
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onCancel)
+      window.removeEventListener("keydown", onKeyDown)
+      document.body.style.userSelect = prevUserSelect
+      document.body.style.cursor = prevCursor
+      dragCleanupRef.current = null
+      setDragState(null)
+    }
+
+    function onKeyDown(keyEvent: KeyboardEvent) {
+      if (keyEvent.key === "Escape") {
+        keyEvent.preventDefault()
+        cleanup()
+      }
+    }
+
+    function onMove(moveEvent: PointerEvent) {
+      const dist = Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY)
+      if (!hasDragged) {
+        if (dist <= 4) return
+        hasDragged = true
+        setBlockMenu(null)
+        closeBlockTurnIntoImmediately()
+        setBubble(null)
+        closeBubbleTurnIntoImmediately()
+        setSlash(null)
+        document.body.style.userSelect = "none"
+        document.body.style.cursor = "grabbing"
+      }
+
+      if (moveEvent.clientY < 64) {
+        window.scrollBy(0, -10)
+      } else if (moveEvent.clientY > window.innerHeight - 64) {
+        window.scrollBy(0, 10)
+      }
+
+      const drop = computeDropTarget(moveEvent.clientY)
+      if (!drop) return
+      latestTargetPos = drop.targetPos
+      setDragState({
+        sourcePos,
+        sourceEndPos,
+        sourceTop: drop.sourceTop,
+        sourceHeight: drop.sourceHeight,
+        targetPos: drop.targetPos,
+        indicatorTop: drop.indicatorTop,
+        isNoOp: drop.isNoOp,
+      })
+    }
+
+    function onCancel() {
+      cleanup()
+    }
+
+    function onUp() {
+      const dragged = hasDragged
+      const targetPos = latestTargetPos
+      cleanup()
+
+      if (!dragged) {
+        if (wasMenuOpenOnSameBlock) {
+          setBlockMenu(null)
+          closeBlockTurnIntoImmediately()
+        } else {
+          openBlockActions(block, triggerEl)
+        }
+        return
+      }
+
+      if (!editor) return
+      if (targetPos === sourcePos || targetPos === sourceEndPos) return
+
+      const { state: pmState, dispatch } = editor.view
+      const movingNode = pmState.doc.nodeAt(sourcePos)
+      if (!movingNode) return
+
+      const from = sourcePos
+      const to = sourcePos + movingNode.nodeSize
+      const tr = pmState.tr
+      if (targetPos > from) {
+        tr.insert(targetPos, movingNode)
+        tr.delete(from, to)
+      } else {
+        tr.delete(from, to)
+        tr.insert(targetPos, movingNode)
+      }
+      dispatch(tr.scrollIntoView())
+      setHoveredBlock(null)
+    }
+
+    dragCleanupRef.current?.()
+    dragCleanupRef.current = cleanup
+    window.addEventListener("pointermove", onMove)
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onCancel)
+    window.addEventListener("keydown", onKeyDown)
   }
 
   function selectBlockText(block: HoveredBlock) {
@@ -607,17 +867,24 @@ export const TiptapEditor = React.forwardRef<
           item.keywords.some((kw) => kw.includes(actionQuery))
       )
     : []
+  const bubbleFlipLeft =
+    bubble !== null && typeof window !== "undefined" && bubble.left + 204 + 212 > window.innerWidth
+  const blockMenuFlipLeft =
+    blockMenu !== null &&
+    typeof window !== "undefined" &&
+    blockMenu.left + 236 + 208 > window.innerWidth
 
   return (
     <div
       ref={containerRef}
+      data-dragging-block={dragState ? "true" : undefined}
       onMouseMove={handlePointerMove}
       onMouseLeave={() => {
-        if (!blockMenu) setHoveredBlock(null)
+        if (!blockMenu && !dragState) setHoveredBlock(null)
       }}
       className="nocs-tiptap relative -ml-12 pl-12"
     >
-      {/* Subtle Notion blue highlight behind the block while its handle menu is open */}
+      {/* Subtle Notion blue highlight behind the block while its handle menu is open or while dragging */}
       {blockMenu ? (
         <div
           aria-hidden="true"
@@ -629,10 +896,35 @@ export const TiptapEditor = React.forwardRef<
         />
       ) : null}
 
+      {dragState ? (
+        <>
+          <div
+            aria-hidden="true"
+            style={{
+              top: dragState.sourceTop - 3,
+              height: dragState.sourceHeight + 6,
+            }}
+            className="pointer-events-none absolute -right-2 left-10 z-0 rounded-[4px] border border-dashed border-primary/45 bg-primary/10"
+          />
+          <div
+            aria-hidden="true"
+            data-drop-indicator="true"
+            style={{ top: dragState.indicatorTop }}
+            className={cn(
+              "pointer-events-none absolute -right-2 left-10 z-30 flex items-center transition-opacity",
+              dragState.isNoOp ? "opacity-35" : "opacity-100"
+            )}
+          >
+            <span className="-ml-1 size-2 rounded-full bg-primary" />
+            <span className="h-[2px] flex-1 rounded-full bg-primary" />
+          </div>
+        </>
+      ) : null}
+
       {/* Left-gutter Notion '+' and '⋮⋮' block controls (inside hoverable gutter) */}
       {activeBlock ? (
         <div
-          style={{ top: Math.max(0, activeBlock.top + 2) }}
+          style={{ top: Math.max(0, (dragState?.sourceTop ?? activeBlock.top) + 2) }}
           className="absolute left-1 z-20 hidden items-center gap-0.5 sm:flex"
         >
           <button
@@ -648,12 +940,16 @@ export const TiptapEditor = React.forwardRef<
           <button
             type="button"
             aria-label="Block actions"
-            title="Click to open block menu"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => openBlockActions(activeBlock, event.currentTarget)}
+            title="Drag to move · Click for block actions"
+            onPointerDown={(event) => handleBlockHandlePointerDown(event, activeBlock)}
+            onClick={(event) => {
+              if (event.detail === 0) {
+                openBlockActions(activeBlock, event.currentTarget)
+              }
+            }}
             className={cn(
-              "inline-flex h-5 w-4 items-center justify-center rounded-[4px] text-muted-foreground/65 transition-colors hover:bg-accent hover:text-foreground",
-              blockMenu && "bg-accent text-foreground"
+              "inline-flex h-5 w-4 touch-none cursor-grab items-center justify-center rounded-[4px] text-muted-foreground/65 transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing",
+              (blockMenu || dragState) && "bg-accent text-foreground"
             )}
           >
             <GripVerticalIcon className="size-3.5" />
@@ -663,7 +959,7 @@ export const TiptapEditor = React.forwardRef<
 
       <EditorContent editor={editor} className="reading relative z-10 max-w-none pb-28" />
 
-      {/* Notion-style Floating Selection Menu with 'Turn into' Flyout */}
+      {/* Notion-style Floating Selection Menu with hover-activated 'Turn into' Flyout */}
       {bubble ? (
         <div
           role="toolbar"
@@ -672,13 +968,28 @@ export const TiptapEditor = React.forwardRef<
           onMouseDown={(event) => event.preventDefault()}
           className="fixed z-40 w-[204px] rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
         >
-          {/* Turn into trigger */}
-          <div className="relative">
+          {/* Turn into trigger (opens on hover, click, or ArrowRight) */}
+          <div
+            className="relative"
+            onMouseEnter={openBubbleTurnInto}
+            onMouseLeave={scheduleCloseBubbleTurnInto}
+          >
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded={turnIntoOpen}
-              onClick={() => setTurnIntoOpen((value) => !value)}
+              onClick={() => {
+                clearTurnIntoCloseTimer()
+                setTurnIntoOpen((value) => !value)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  event.preventDefault()
+                  openBubbleTurnInto()
+                } else if (event.key === "ArrowLeft" || event.key === "Escape") {
+                  closeBubbleTurnIntoImmediately()
+                }
+              }}
               className={cn(
                 "flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-accent",
                 turnIntoOpen && "bg-accent"
@@ -691,31 +1002,38 @@ export const TiptapEditor = React.forwardRef<
 
             {turnIntoOpen ? (
               <div
-                role="menu"
-                aria-label="Turn into"
-                className="nocs-scroll absolute left-full top-0 ml-1.5 max-h-80 w-[200px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                className={cn(
+                  "absolute top-0 z-50",
+                  bubbleFlipLeft ? "right-full pr-1.5" : "left-full pl-1.5"
+                )}
               >
-                {TURN_INTO_ITEMS.map((item) => {
-                  const active = item.isActive?.(editor) ?? false
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        item.run(editor)
-                        setTurnIntoOpen(false)
-                      }}
-                      className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-                    >
-                      <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                        {item.icon}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                      {active ? <CheckIcon className="size-3.5 shrink-0 text-foreground" /> : null}
-                    </button>
-                  )
-                })}
+                <div
+                  role="menu"
+                  aria-label="Turn into"
+                  className="nocs-scroll max-h-80 w-[200px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                >
+                  {TURN_INTO_ITEMS.map((item) => {
+                    const active = item.isActive?.(editor) ?? false
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          item.run(editor)
+                          closeBubbleTurnIntoImmediately()
+                        }}
+                        className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
+                      >
+                        <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+                          {item.icon}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                        {active ? <CheckIcon className="size-3.5 shrink-0 text-foreground" /> : null}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             ) : null}
           </div>
@@ -723,7 +1041,7 @@ export const TiptapEditor = React.forwardRef<
           <div className="my-1.5 h-px bg-border/80" />
 
           {/* Inline formatting grid matching Notion's compact icon row */}
-          <div className="grid grid-cols-6 gap-0.5">
+          <div className="grid grid-cols-6 gap-0.5" onMouseEnter={closeBubbleTurnIntoImmediately}>
             <button
               type="button"
               aria-label="Bold selection"
@@ -822,13 +1140,29 @@ export const TiptapEditor = React.forwardRef<
 
           <div className="space-y-0.5">
             {showTurnIntoAction ? (
-              <div className="relative">
+              <div
+                className="relative"
+                onMouseEnter={openBlockTurnInto}
+                onMouseLeave={scheduleCloseBlockTurnInto}
+              >
                 <button
                   type="button"
                   role="menuitem"
                   aria-haspopup="menu"
                   aria-expanded={blockTurnIntoOpen}
-                  onClick={() => setBlockTurnIntoOpen((value) => !value)}
+                  onClick={() => {
+                    clearBlockTurnIntoCloseTimer()
+                    setBlockTurnIntoOpen((value) => !value)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight") {
+                      event.preventDefault()
+                      openBlockTurnInto()
+                    } else if (event.key === "ArrowLeft") {
+                      event.preventDefault()
+                      closeBlockTurnIntoImmediately()
+                    }
+                  }}
                   className={cn(
                     "flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent",
                     blockTurnIntoOpen && "bg-accent"
@@ -840,29 +1174,36 @@ export const TiptapEditor = React.forwardRef<
                 </button>
                 {blockTurnIntoOpen ? (
                   <div
-                    role="menu"
-                    aria-label="Turn block into"
-                    className="nocs-scroll absolute left-full top-0 ml-1.5 max-h-72 w-[196px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                    className={cn(
+                      "absolute top-0 z-50",
+                      blockMenuFlipLeft ? "right-full pr-1.5" : "left-full pl-1.5"
+                    )}
                   >
-                    {TURN_INTO_ITEMS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          selectBlockText(blockMenu.block)
-                          item.run(editor)
-                          setBlockMenu(null)
-                          setBlockTurnIntoOpen(false)
-                        }}
-                        className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-                      >
-                        <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                          {item.icon}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                      </button>
-                    ))}
+                    <div
+                      role="menu"
+                      aria-label="Turn block into"
+                      className="nocs-scroll max-h-72 w-[196px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                    >
+                      {TURN_INTO_ITEMS.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            selectBlockText(blockMenu.block)
+                            item.run(editor)
+                            setBlockMenu(null)
+                            closeBlockTurnIntoImmediately()
+                          }}
+                          className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
+                        >
+                          <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+                            {item.icon}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -873,6 +1214,7 @@ export const TiptapEditor = React.forwardRef<
                 key={`quick-${item.id}`}
                 type="button"
                 role="menuitem"
+                onMouseEnter={closeBlockTurnIntoImmediately}
                 onClick={() => {
                   selectBlockText(blockMenu.block)
                   item.run(editor)
@@ -891,6 +1233,7 @@ export const TiptapEditor = React.forwardRef<
               <button
                 type="button"
                 role="menuitem"
+                onMouseEnter={closeBlockTurnIntoImmediately}
                 onClick={() => duplicateBlock(blockMenu.block)}
                 className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
               >
@@ -903,6 +1246,7 @@ export const TiptapEditor = React.forwardRef<
               <button
                 type="button"
                 role="menuitem"
+                onMouseEnter={closeBlockTurnIntoImmediately}
                 onClick={() => deleteBlock(blockMenu.block)}
                 className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               >

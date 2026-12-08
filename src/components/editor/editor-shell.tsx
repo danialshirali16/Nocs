@@ -741,7 +741,7 @@ export function EditorShell({
       </div>
 
       <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
-        <AlertDialogContent className="bg-panel">
+        <AlertDialogContent className="bg-panel data-[size=default]:sm:max-w-[540px]">
           <AlertDialogHeader>
             <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -750,12 +750,9 @@ export function EditorShell({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction onClick={() => cancelAndLeave(false)}>
-              Leave and keep draft
-            </AlertDialogAction>
             <Button
               variant="destructive"
+              className="sm:mr-auto"
               onClick={() => {
                 setCancelOpen(false)
                 clearDrafts(document.id)
@@ -764,12 +761,16 @@ export function EditorShell({
             >
               Discard draft
             </Button>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction onClick={() => cancelAndLeave(false)}>
+              Leave and keep draft
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <AlertDialog open={guardHref !== null} onOpenChange={(open) => !open && setGuardHref(null)}>
-        <AlertDialogContent className="bg-panel">
+        <AlertDialogContent className="bg-panel data-[size=default]:sm:max-w-[540px]">
           <AlertDialogHeader>
             <AlertDialogTitle>Leave this page with unsaved changes?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -777,19 +778,23 @@ export function EditorShell({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
+            <Button
+              variant="destructive"
+              className="sm:mr-auto"
+              onClick={() => leaveEditor(true)}
+            >
+              Discard draft and leave
+            </Button>
             <AlertDialogCancel>Keep editing</AlertDialogCancel>
             <AlertDialogAction onClick={() => leaveEditor(false)}>
               Leave and keep draft
             </AlertDialogAction>
-            <Button variant="destructive" onClick={() => leaveEditor(true)}>
-              Discard draft and leave
-            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <AlertDialog open={overwriteOpen} onOpenChange={setOverwriteOpen}>
-        <AlertDialogContent className="bg-panel">
+        <AlertDialogContent className="bg-panel data-[size=default]:sm:max-w-[540px]">
           <AlertDialogHeader>
             <AlertDialogTitle>Save your draft over the latest version?</AlertDialogTitle>
             <AlertDialogDescription>
