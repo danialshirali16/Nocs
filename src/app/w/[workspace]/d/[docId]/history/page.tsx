@@ -435,7 +435,7 @@ export default async function HistoryPage({
                           {revision.current ? (
                             <Badge
                               variant="secondary"
-                              className="h-4.5 rounded bg-[#e7f3f8] px-1.5 text-[10px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                              className="h-4.5 rounded bg-success/12 px-1.5 text-[10px] font-medium text-success"
                             >
                               Current
                             </Badge>
@@ -443,7 +443,7 @@ export default async function HistoryPage({
                           {agent ? (
                             <Badge
                               variant="secondary"
-                              className="h-4.5 rounded bg-[#e7f3f8] px-1.5 text-[10px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                              className="h-4.5 rounded border border-border/80 bg-secondary px-1.5 text-[10px] font-medium text-foreground"
                             >
                               {actorTypeLabel(revision.actorType)}
                             </Badge>
@@ -541,8 +541,8 @@ export default async function HistoryPage({
                     </div>
 
                     <RevisionDetailTabs
-                      key={`${selectedRevision.revision}-${Boolean(query.revision)}`}
-                      defaultTab={query.revision ? "changes" : "preview"}
+                      key={`${selectedRevision.revision}-${Boolean(query.revision)}-${revisions.length >= 2}`}
+                      defaultTab={query.revision || revisions.length >= 2 ? "changes" : "preview"}
                       additions={panelStats?.additions ?? null}
                       deletions={panelStats?.deletions ?? null}
                       comparisonSummary={comparisonSummary}

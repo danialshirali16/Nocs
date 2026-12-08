@@ -416,15 +416,13 @@ async function benchmarkNocs(tmpRoot: string) {
     const internalLinkPresent =
       (await page.locator('a[href*="database-failover"]').count()) > 0 ||
       (await page.getByRole("link", { name: "Database Failover" }).count()) > 0
-    // Step 3: Open History view.
+    // Step 3: Open History view — T11b defaults directly to Changes when revisions >= 2 (3 clicks total!).
     await page.getByRole("link", { name: "History" }).click()
     await page.waitForURL(`${BASE_URL}/w/product/d/${triageDoc.id}/history`)
     const historyPanel = page.locator("aside")
     await historyPanel.getByText("Runbook Triage Agent").first().waitFor({ state: "visible" })
     const showsAgentAuthor = await historyPanel.getByText("Runbook Triage Agent").first().isVisible()
     const showsMcpSource = await historyPanel.getByText(/MCP/i).first().isVisible()
-    // Step 4: Open Changes view inside History panel to inspect exact diff lines.
-    await historyPanel.getByText("Changes", { exact: true }).click()
     await historyPanel.getByText(NEW_LINK).first().waitFor({ state: "visible" })
     const showsDiffOld = await historyPanel.getByText(OLD_LINK).first().isVisible()
     const showsDiffNew = await historyPanel.getByText(NEW_LINK).first().isVisible()
@@ -552,7 +550,7 @@ async function benchmarkNocs(tmpRoot: string) {
           privateDirectStatus === 404 && privateDirectStatus === absentDirectStatus,
       },
       browserReviewAndUndo: {
-        reviewerClickStepsToInspectDiff: 4,
+        reviewerClickStepsToInspectDiff: 3,
         automatedReviewInspectMs: reviewInspectMs,
         updatedLinkVisible,
         internalLinkPresent,

@@ -124,8 +124,13 @@ export async function showFile(
 export async function latestAuthorsByPath(
   repo: string,
   relativePaths: string[]
-): Promise<Map<string, { name: string; actorType: string | null; source: string | null }>> {
-  const result = new Map<string, { name: string; actorType: string | null; source: string | null }>()
+): Promise<
+  Map<string, { revision: string; name: string; actorType: string | null; source: string | null }>
+> {
+  const result = new Map<
+    string,
+    { revision: string; name: string; actorType: string | null; source: string | null }
+  >()
   if (relativePaths.length === 0 || !(await hasHead(repo))) return result
   const wanted = new Set(relativePaths)
   try {
@@ -133,23 +138,24 @@ export async function latestAuthorsByPath(
       "log",
       "-n",
       "250",
-      "--format=%x1e%an%x1f%(trailers:key=Nocs-Actor-Type,valueonly=true,separator= )%x1f%(trailers:key=Nocs-Source,valueonly=true,separator= )%x1f",
+      "--format=%x1e%H%x1f%an%x1f%(trailers:key=Nocs-Actor-Type,valueonly=true,separator= )%x1f%(trailers:key=Nocs-Source,valueonly=true,separator= )%x1f",
       "--name-only",
     ])
     for (const record of stdout.split("\x1e")) {
       if (!record.trim()) continue
       const parts = record.split("\x1f")
-      if (parts.length < 4) continue
-      const name = parts[0]?.trim() || ""
-      const actorType = parts[1]?.trim() || null
-      const source = parts[2]?.trim() || null
-      const files = parts[3]
+      if (parts.length < 5) continue
+      const revision = parts[0]?.trim() || ""
+      const name = parts[1]?.trim() || ""
+      const actorType = parts[2]?.trim() || null
+      const source = parts[3]?.trim() || null
+      const files = parts[4]
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean)
       for (const file of files) {
         if (wanted.has(file) && !result.has(file)) {
-          result.set(file, { name, actorType, source })
+          result.set(file, { revision, name, actorType, source })
           if (result.size === wanted.size) return result
         }
       }

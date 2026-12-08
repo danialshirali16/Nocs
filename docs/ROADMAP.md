@@ -194,7 +194,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - Add `.github/workflows/ci.yml` running `typecheck`, `lint`, `test:all`, `verify:mcp`, and Docker build verification on PRs and pushes to `main`.
   - **Done when:** Green CI runs on GitHub, `LICENSE` and OSS/commercial boundaries are committed, `nocs:0.2.1` passes both live Docker rehearsals, and **`v0.2.1`** is tagged.
 
-- [ ] **T11b · `[Design / Product]` Ship 1-day pre-pilot browser review & agent-handoff polish (Rank 8.5)**
+- [x] **T11b · `[Design / Product]` Ship 1-day pre-pilot browser review & agent-handoff polish (Rank 8.5)**
   - Default `src/app/w/[workspace]/d/[docId]/history/page.tsx` (`RevisionDetailTabs`) to `"changes"` whenever `revisions.length >= 2`, cutting browser diff inspection from 4 clicks to 3.
   - Replace leftover `#e7f3f8` / `#2383e2` badges in `history/page.tsx` and `src/app/prototype/review/proposal-review-prototype.tsx` with `DESIGN.md` palette tokens.
   - Add a lightweight **"Recent agent edits"** indicator/feed (quiet `"Updated by agent · Review diff"` banner + direct diff permalink, plus an optional outbound write webhook) so pilot reviewers spot async MCP edits within the 7-day activation target without hunting.

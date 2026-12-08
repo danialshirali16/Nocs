@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { promises as fs } from "node:fs"
 import path from "node:path"
 
+import { buildReviewDiffUrl, notifyAgentDocumentWrite } from "@/server/documents/webhook"
 import { config, workspaceRepoDir } from "@/server/config"
 import type { Actor } from "@/server/auth/actor"
 import {
@@ -527,6 +528,24 @@ export async function createDocument(
       finishWriteRequest(identity.scopeId, identity.key, response)
       deleteIntentsByRequest(identity.requestId)
     })
+    if (actor.user.is_agent || actor.source === "mcp") {
+      const workspace = getWorkspaceById(folder.workspace_id)
+      if (workspace) {
+        notifyAgentDocumentWrite({
+          event: "document.agent_created",
+          workspaceSlug: workspace.slug,
+          documentId: itemId,
+          documentPath: fullPath,
+          revision,
+          baseRevision: null,
+          actorName: actor.user.name,
+          actorType: actor.user.is_agent ? "agent" : "user",
+          source: actor.source,
+          reviewDiffUrl: buildReviewDiffUrl(workspace.slug, itemId, revision),
+          timestamp: new Date().toISOString(),
+        })
+      }
+    }
     return { documentId: itemId, revision, title }
   })
 }
@@ -664,6 +683,24 @@ export async function updateDocument(
       finishWriteRequest(identity.scopeId, identity.key, response)
       deleteIntentsByRequest(identity.requestId)
     })
+    if (actor.user.is_agent || actor.source === "mcp") {
+      const workspace = getWorkspaceById(item.workspace_id)
+      if (workspace) {
+        notifyAgentDocumentWrite({
+          event: "document.agent_updated",
+          workspaceSlug: workspace.slug,
+          documentId: item.id,
+          documentPath: item.path,
+          revision,
+          baseRevision: input.baseRevision,
+          actorName: actor.user.name,
+          actorType: actor.user.is_agent ? "agent" : "user",
+          source: actor.source,
+          reviewDiffUrl: buildReviewDiffUrl(workspace.slug, item.id, revision),
+          timestamp: new Date().toISOString(),
+        })
+      }
+    }
     return response
   })
 }
@@ -792,6 +829,24 @@ export async function restoreDocument(
       finishWriteRequest(identity.scopeId, identity.key, response)
       deleteIntentsByRequest(identity.requestId)
     })
+    if (actor.user.is_agent || actor.source === "mcp") {
+      const workspace = getWorkspaceById(item.workspace_id)
+      if (workspace) {
+        notifyAgentDocumentWrite({
+          event: "document.agent_updated",
+          workspaceSlug: workspace.slug,
+          documentId: item.id,
+          documentPath: item.path,
+          revision,
+          baseRevision: input.baseRevision,
+          actorName: actor.user.name,
+          actorType: actor.user.is_agent ? "agent" : "user",
+          source: actor.source,
+          reviewDiffUrl: buildReviewDiffUrl(workspace.slug, item.id, revision),
+          timestamp: new Date().toISOString(),
+        })
+      }
+    }
     return response
   })
 }
@@ -871,7 +926,9 @@ export async function folderDocumentAuthors(
   actor: Actor,
   workspaceId: string,
   documentPaths: string[]
-): Promise<Map<string, { name: string; actorType: string | null; source: string | null }>> {
+): Promise<
+  Map<string, { revision: string; name: string; actorType: string | null; source: string | null }>
+> {
   const root = rootItem(workspaceId)
   if (!root) return new Map()
   const ctx = loadAclContext(actor.userId, workspaceId)

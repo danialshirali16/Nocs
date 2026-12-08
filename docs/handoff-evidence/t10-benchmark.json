@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T10:44:42.520Z",
+  "generatedAt": "2026-12-08T12:16:19.802Z",
   "sampleFolder": "docs/sample-runbooks/platform-runbooks",
   "sampleEdit": {
     "file": "oncall-triage.md",
@@ -12,18 +12,18 @@
     "measurementType": "measured_live_isolated_instance",
     "setup": {
       "operatorSteps": 6,
-      "seedMs": 1006,
-      "importMs": 730,
-      "bootMs": 630,
-      "totalAutomatedSetupMs": 2814,
+      "seedMs": 988,
+      "importMs": 677,
+      "bootMs": 745,
+      "totalAutomatedSetupMs": 2853,
       "importedDocs": 4,
       "verifiedRelativeLinks": 10
     },
     "agentEdit": {
-      "automatedMs": 311,
+      "automatedMs": 264,
       "readOnlyDefaultBlockedWrite": true,
       "inScopeUpdateSucceeded": true,
-      "committedRevision": "f6fb27ca0297c62144541c3e36d90e74167c3498",
+      "committedRevision": "94bc6e7b193792c331b6ecabb963003a4cefff2d",
       "staleBaseRevisionBlocked": true,
       "outOfScopeWriteBlocked": true,
       "revocationImmediate": true
@@ -36,29 +36,29 @@
       "privateSiblingDirectEqualsAbsent": true
     },
     "browserReviewAndUndo": {
-      "reviewerClickStepsToInspectDiff": 4,
-      "automatedReviewInspectMs": 481,
+      "reviewerClickStepsToInspectDiff": 3,
+      "automatedReviewInspectMs": 402,
       "updatedLinkVisible": true,
       "internalLinkPresent": true,
       "showsAgentAuthor": true,
       "showsMcpSource": true,
       "showsExactDiff": true,
       "undoClickSteps": 2,
-      "automatedUndoMs": 546,
+      "automatedUndoMs": 503,
       "restoredLinkVisible": true,
       "showsRestoreCommit": true
     },
     "prototypeSeparatelyLabeled": {
       "label": "Sample-data prototype (planned for Business / v0.3 — NOT shipping enforcement)",
       "route": "/prototype/review",
-      "automatedInspectMs": 152,
+      "automatedInspectMs": 143,
       "clearlyLabeledAsPrototype": true,
       "flagsUnverifiedOperationalClaim": true,
       "blocksApproveOnStaleConflictingProposal": true
     },
     "fullInstallationRecovery": {
-      "backupMs": 275,
-      "cleanRestorePlusDiagnoseRtoMs": 1072,
+      "backupMs": 281,
+      "cleanRestorePlusDiagnoseRtoMs": 1010,
       "rpoStoppedSnapshot": 0,
       "diagnoseHealthy": true,
       "restoredCounts": {
@@ -82,19 +82,19 @@
       "forgeOperatorStepsDocumented": 9
     },
     "agentEdit": {
-      "localCloneBranchCommitPushMs": 112
+      "localCloneBranchCommitPushMs": 109
     },
     "reviewAndUndo": {
-      "localDiffAndMergeMs": 108,
+      "localDiffAndMergeMs": 119,
       "diffContainsExactChange": true,
-      "localRevertMs": 52,
+      "localRevertMs": 62,
       "revertedContentMatchesOriginal": true,
       "forgeBrowserReviewStepsDocumented": 6,
       "forgeUndoStepsDocumented": 5
     },
     "fullInstallationRecovery": {
-      "gitMirrorBackupMs": 28,
-      "gitMirrorRestoreMs": 47,
+      "gitMirrorBackupMs": 31,
+      "gitMirrorRestoreMs": 50,
       "headParityVerified": true,
       "includesForgePermissionsAndBranchRules": false
     }

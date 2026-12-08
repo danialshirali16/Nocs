@@ -1,5 +1,6 @@
 import Link from "next/link"
 import {
+  ArrowUpRightIcon,
   BotIcon,
   ClockIcon,
   HistoryIcon,
@@ -55,10 +56,12 @@ export function ReaderArticle({
   document,
   latest,
   withHeadingIds = false,
+  workspaceSlug,
 }: {
   document: DocumentView
   latest: LatestRevision | null
   withHeadingIds?: boolean
+  workspaceSlug?: string
 }) {
   const { title, body } = splitDocument(document)
   const updatedIso = latest?.date ?? document.updatedAt
@@ -66,6 +69,12 @@ export function ReaderArticle({
   const editedRelative = formatRelativeTime(updatedIso)
   const rtl = /[\u0590-\u08FF]/.test(title)
   const isAgent = latest?.actorType === "agent"
+  const reviewDiffHref =
+    workspaceSlug && latest?.revision
+      ? `/w/${workspaceSlug}/d/${document.id}/history?revision=${encodeURIComponent(latest.revision)}`
+      : workspaceSlug
+        ? `/w/${workspaceSlug}/d/${document.id}/history`
+        : null
 
   return (
     <article className="w-full max-w-[708px]">
@@ -141,6 +150,30 @@ export function ReaderArticle({
             </div>
           ) : null}
         </dl>
+
+        {isAgent && latest && reviewDiffHref ? (
+          <div
+            role="note"
+            aria-label="Recent agent update"
+            className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border bg-muted/60 px-3.5 py-2.5 text-[13px]"
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-foreground">
+              <BotIcon className="size-3.5 shrink-0 text-success" aria-hidden="true" />
+              <span className="shrink-0 font-medium">Updated by agent</span>
+              <span className="text-muted-foreground">
+                · {latest.authorName}
+                {latest.source === "mcp" ? " via MCP" : ""} · {editedRelative}
+              </span>
+            </div>
+            <Link
+              href={reviewDiffHref}
+              className="inline-flex shrink-0 items-center gap-1 rounded-[5px] border border-border bg-background px-2.5 py-1 text-[12.5px] font-medium text-foreground transition-colors hover:bg-accent"
+            >
+              <span>Review diff</span>
+              <ArrowUpRightIcon className="size-3 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
 
         <div className="mt-4 border-b border-border/80" />
       </header>
@@ -253,7 +286,12 @@ export function ReadingView({
         className="nocs-scroll min-h-0 flex-1 overflow-y-auto"
       >
         <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
-          <ReaderArticle document={document} latest={latest} withHeadingIds={showOutline} />
+          <ReaderArticle
+            document={document}
+            latest={latest}
+            withHeadingIds={showOutline}
+            workspaceSlug={workspaceSlug}
+          />
         </div>
       </ReaderScrollMemory>
       {showOutline ? <DocumentOutlineRail headings={headings} /> : null}

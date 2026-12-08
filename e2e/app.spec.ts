@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs"
 import path from "node:path"
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { expect, test } from "@playwright/test"
 
 import {
@@ -141,9 +142,10 @@ test("A5: a restore creates a new revision and shows the restored source", async
   await expect(page.getByText(/Restore revision/i)).toBeVisible()
   await page.getByRole("button", { name: "Restore as new revision" }).click()
   await page.waitForURL(`/w/product/d/${q4.id}`)
+  await expect(page.getByText("Browser edit before restore.")).toHaveCount(0)
   await page.goto(`/w/product/d/${q4.id}/history`)
   await expect(page.getByText(/Restore of/)).toBeVisible()
-  await expect(page.getByText("Browser edit before restore.")).toHaveCount(0)
+  await expect(page.locator("aside").getByText("Browser edit before restore.")).toBeVisible()
 })
 
 test("sidebar menus open with their group labels", async ({ page }) => {
@@ -223,4 +225,66 @@ test("T09: evidence-backed proposal review prototype supports keyboard, stale/co
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth
   )
   expect(hasOverflow).toBe(false)
+})
+
+test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click default Changes diff", async ({
+  page,
+  baseURL,
+}) => {
+  const tokenPayload = JSON.parse(
+    await fs.readFile(path.join(".e2e-data", "seed-tokens.json"), "utf8")
+  ) as { agentWrite: { token: string } }
+  const q3 = dbItem("release notes/2026-q3-release.md")
+
+  // Have Atlas Agent make a real edit via MCP Streamable HTTP.
+  const transport = new StreamableHTTPClientTransport(new URL("/api/mcp", baseURL), {
+    requestInit: { headers: { Authorization: `Bearer ${tokenPayload.agentWrite.token}` } },
+  })
+  const client = new Client({ name: "nocs-e2e-t11b", version: "0.2.1" })
+  await client.connect(transport)
+
+  const readResult = await client.callTool({
+    name: "read_document",
+    arguments: { documentId: q3.id },
+  })
+  const readStructured = readResult.structuredContent as { markdown: string; revision: string }
+  const updatedMarkdown = `${readStructured.markdown}\n- T11b agent handoff line.\n`
+
+  const updateResult = await client.callTool({
+    name: "update_document",
+    arguments: {
+      documentId: q3.id,
+      baseRevision: readStructured.revision,
+      markdown: updatedMarkdown,
+    },
+  })
+  const agentRevision = (updateResult.structuredContent as { revision: string }).revision
+  await client.close()
+
+  // Reviewer signs in and immediately sees Recent agent edits on workspace home.
+  await login(page, "editor@nocs.local")
+  const recentSection = page.getByRole("region", { name: "Recent agent edits" })
+  await expect(recentSection).toBeVisible()
+  await expect(recentSection).toContainText("2026 Q3 Release Notes")
+  await expect(recentSection).toContainText("Atlas Agent")
+
+  // Opening the document shows the quiet Updated by agent banner with direct diff permalink.
+  await page.goto(`/w/product/d/${q3.id}`)
+  const handoffNote = page.getByRole("note", { name: "Recent agent update" })
+  await expect(handoffNote).toBeVisible()
+  await expect(handoffNote.getByRole("link", { name: "Review diff" })).toHaveAttribute(
+    "href",
+    `/w/product/d/${q3.id}/history?revision=${agentRevision}`
+  )
+
+  // Opening /history directly (without ?revision=) defaults straight to Changes diff when revisions >= 2.
+  await page.goto(`/w/product/d/${q3.id}/history`)
+  const historyPanel = page.locator("aside")
+  await expect(historyPanel.getByText("T11b agent handoff line.")).toBeVisible()
+
+  // Direct Review diff link from Recent agent edits also opens exact diff immediately.
+  await page.goto("/w/product")
+  await recentSection.getByRole("link", { name: "Review diff" }).first().click()
+  await page.waitForURL(`/w/product/d/${q3.id}/history?revision=${agentRevision}`)
+  await expect(page.locator("aside").getByText("T11b agent handoff line.")).toBeVisible()
 })

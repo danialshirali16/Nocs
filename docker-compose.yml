@@ -20,6 +20,8 @@ services:
       NOCS_ADMIN_EMAIL: ${NOCS_ADMIN_EMAIL:-admin@nocs.local}
       NOCS_ADMIN_PASSWORD: ${NOCS_ADMIN_PASSWORD:-}
       NOCS_SEED_DEMO: ${NOCS_SEED_DEMO:-0}
+      NOCS_AGENT_EDIT_WEBHOOK_URL: ${NOCS_AGENT_EDIT_WEBHOOK_URL:-}
+      NOCS_AGENT_EDIT_WEBHOOK_SECRET: ${NOCS_AGENT_EDIT_WEBHOOK_SECRET:-}
     volumes:
       - nocs-data:/data
     healthcheck:

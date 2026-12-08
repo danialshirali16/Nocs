@@ -32,6 +32,7 @@ import { formatRelativeTime } from "@/lib/display"
 import { cn } from "cn"
 
 export type FolderRowAuthor = {
+  revision?: string
   name: string
   actorType: string | null
   source: string | null

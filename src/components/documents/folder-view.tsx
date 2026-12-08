@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FolderOpenIcon, LockIcon } from "lucide-react"
+import { ArrowUpRightIcon, BotIcon, FolderOpenIcon, LockIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { CreateDialogs } from "@/components/documents/create-dialogs"
@@ -10,7 +10,7 @@ import {
 import type { FolderRowAuthor } from "@/components/documents/folder-row-menu"
 import { PageTopBar } from "@/components/shell/page-top-bar"
 import type { FolderView as FolderViewData, TreeNode } from "@/server/documents/service"
-import { resolveDocumentTitle } from "@/lib/display"
+import { formatRelativeTime, resolveDocumentTitle } from "@/lib/display"
 
 function treeNodeToRow(
   workspaceSlug: string,
@@ -168,6 +168,10 @@ export function FolderListContent({
           .filter(Boolean)
           .join(" · ")
 
+  const agentEditedDocs = (recentDocs ?? rows.filter((row) => row.kind === "document"))
+    .filter((doc) => doc.author?.actorType === "agent")
+    .slice(0, 5)
+
   return (
     <div className="mx-auto w-full max-w-[1120px] px-6 pb-24 pt-7 sm:px-10 md:px-12">
       <header className="flex flex-wrap items-center justify-between gap-4 pb-5">
@@ -184,6 +188,67 @@ export function FolderListContent({
           <CreateDialogs workspaceSlug={workspaceSlug} folderId={view.folder.id} />
         ) : null}
       </header>
+
+      {agentEditedDocs.length > 0 ? (
+        <section
+          aria-label="Recent agent edits"
+          className="mb-6 rounded-lg border border-border bg-muted/50 px-4 py-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BotIcon className="size-3.5 text-success" aria-hidden="true" />
+              <h2 className="text-[13px] font-semibold text-foreground">Recent agent edits</h2>
+              <span className="rounded bg-success/12 px-1.5 py-0.5 text-[11px] font-medium text-success">
+                {agentEditedDocs.length}
+              </span>
+            </div>
+            <span className="hidden text-[12px] text-muted-foreground sm:inline">
+              Latest authorized changes by AI agents
+            </span>
+          </div>
+          <ul className="mt-2.5 divide-y divide-border/70 border-t border-border/70">
+            {agentEditedDocs.map((doc) => {
+              const diffHref = doc.author?.revision
+                ? `/w/${workspaceSlug}/d/${doc.id}/history?revision=${encodeURIComponent(doc.author.revision)}`
+                : doc.historyHref ?? doc.href
+              return (
+                <li
+                  key={doc.id}
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 text-[13px]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <Link
+                        href={doc.href}
+                        className="truncate font-medium text-foreground hover:underline"
+                      >
+                        {doc.title}
+                      </Link>
+                      {doc.locationLabel && doc.locationLabel !== pageTitle ? (
+                        <span className="truncate text-[12px] text-muted-foreground">
+                          in {doc.locationLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">
+                      Updated by agent · {doc.author?.name}
+                      {doc.author?.source === "mcp" ? " via MCP" : ""} ·{" "}
+                      {formatRelativeTime(doc.updatedAt)}
+                    </p>
+                  </div>
+                  <Link
+                    href={diffHref}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-[5px] border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-accent"
+                  >
+                    <span>Review diff</span>
+                    <ArrowUpRightIcon className="size-3 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       {rows.length === 0 && (!recentDocs || recentDocs.length === 0) ? (
         <div className="flex flex-col items-start border-t border-border/80 py-14">

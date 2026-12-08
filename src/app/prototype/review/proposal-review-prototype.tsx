@@ -72,7 +72,7 @@ function sourceStatusBadge(status: EvidenceSource["status"]) {
 function proposalKindPill(proposal: SampleProposal) {
   if (proposal.kind === "link_fix") {
     return (
-      <span className="inline-flex items-center rounded bg-[#e7f3f8] px-1.5 py-0.5 text-[10.5px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]">
+      <span className="inline-flex items-center rounded bg-success/12 px-1.5 py-0.5 text-[10.5px] font-medium text-success">
         {proposal.kindLabel}
       </span>
     )
