@@ -200,7 +200,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - Add a lightweight **"Recent agent edits"** indicator/feed (quiet `"Updated by agent · Review diff"` banner + direct diff permalink, plus an optional outbound write webhook) so pilot reviewers spot async MCP edits within the 7-day activation target without hunting.
   - **Done when:** Browser diff inspection takes 3 clicks, zero off-palette blue badges remain, and a reviewer immediately sees and opens a newly saved agent edit via a direct diff link.
 
-- [ ] **T11c · `[GTM / Design]` Complete live Docker competitor runs & `390×844` on-call mobile reading pass (Rank 8.5)**
+- [x] **T11c · `[GTM / Design]` Complete live Docker competitor runs & `390×844` on-call mobile reading pass (Rank 8.5)**
   - Run Wiki.js 3.0 and Folio Wiki containers locally against `docs/sample-runbooks/platform-runbooks/` (now that Docker Desktop is available) to replace documented-only timings in `docs/benchmarks/private-runbook-benchmark.md` with measured setup, click count, A3 restricted-search, and restore numbers before quoting them to pilots.
   - Polish `390×844` live-incident mobile reading (one-tap code-block copy, compact section jump, visible freshness timestamp) so Nocs works cleanly during outages, not just desktop review.
   - **Done when:** Benchmark scorecard includes live Docker numbers for Wiki.js 3 and Folio Wiki, and `390×844` reading view passes mobile usability checks with zero horizontal overflow.

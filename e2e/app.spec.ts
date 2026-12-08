@@ -288,3 +288,37 @@ test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click 
   await page.waitForURL(`/w/product/d/${q3.id}/history?revision=${agentRevision}`)
   await expect(page.locator("aside").getByText("T11b agent handoff line.")).toBeVisible()
 })
+
+test("T11c: 390x844 on-call mobile reading provides freshness pill, section jump, visible code copy, and zero overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await login(page, "reader@nocs.local")
+  const q4 = dbItem("release notes/2026-q4-release.md")
+  await page.goto(`/w/product/d/${q4.id}`)
+
+  // Visible freshness timestamp pill on narrow viewport.
+  await expect(page.getByText(/^Updated /).first()).toBeVisible()
+
+  // Compact mobile section jump opens, lists sections, and jumps cleanly.
+  const jumpButton = page.getByRole("button", { name: /Jump to section/ })
+  await expect(jumpButton).toBeVisible()
+  await jumpButton.click()
+  const jumpNav = page.getByRole("navigation", { name: "Jump to section" })
+  await expect(jumpNav).toBeVisible()
+  await expect(jumpNav.getByRole("link", { name: "Rollout" })).toBeVisible()
+  await jumpNav.getByRole("link", { name: "Checklist" }).click()
+  await expect(jumpNav).toHaveCount(0)
+
+  // Always-visible one-tap Copy button on code blocks on touch/mobile viewports.
+  const copyButton = page.getByRole("button", { name: "Copy code" }).first()
+  await expect(copyButton).toBeVisible()
+  await copyButton.click()
+  await expect(page.getByRole("button", { name: "Copied code" }).first()).toBeVisible()
+
+  // Zero horizontal page overflow at 390x844.
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  )
+  expect(hasOverflow).toBe(false)
+})

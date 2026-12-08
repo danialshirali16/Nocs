@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-08T13:07:00.000Z",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "dockerDesktop": true
+  },
+  "sampleDataset": "docs/sample-runbooks/platform-runbooks",
+  "nocsDocker": {
+    "product": "Nocs",
+    "version": "0.2.1",
+    "image": "nocs:0.2.1",
+    "services": 1,
+    "totalImageSizeMb": 1660,
+    "defaultPrivateDenyAll": true,
+    "mcpEnabledByDefault": true,
+    "dockerCleanRestoreRtoMs": 1684,
+    "browserDiffReviewClicks": 3,
+    "browserUndoClicks": 2,
+    "a3HiddenVsAbsentEquivalent": true,
+    "evidenceSource": "docs/handoff-evidence/v0.2.1-t11a-gate.md & docs/handoff-evidence/t10-benchmark.json"
+  },
+  "wikiJs3Docker": {
+    "product": "Wiki.js 3",
+    "version": "3.8.1",
+    "image": "ghcr.io/requarks/wiki:3",
+    "imageDigestPrefix": "6cca7e54cedf",
+    "services": 2,
+    "serviceImages": [
+      "ghcr.io/requarks/wiki:3 (3.51 GB)",
+      "postgres:17-alpine (430 MB)"
+    ],
+    "totalImageSizeMb": 3940,
+    "postgresSchemaTables": 58,
+    "coldBootMs": 4700,
+    "backupMs": 1360,
+    "backupBytes": 260785,
+    "cleanRestoreRtoMs": 3801,
+    "guestSiteAccessibleByDefault": true,
+    "mcpDisabledByDefaultStatus": 404,
+    "notes": [
+      "Requires PostgreSQL 17+ (58 tables created in wiki schema); GraphQL /graphql removed in v3 (404), replaced by /_api/* endpoints.",
+      "Fresh install serves GET / with 200 to unauthenticated guests until Guests group permissions are locked down.",
+      "MCP endpoint returns 404 until explicitly enabled in Administration."
+    ]
+  },
+  "folioWikiDocker": {
+    "product": "Folio Wiki (MIT)",
+    "version": "0.4.8",
+    "image": "ghcr.io/evergreen-it-dev/folio:latest",
+    "imageDigestPrefix": "3fb0909bf664",
+    "services": 3,
+    "serviceImages": [
+      "ghcr.io/evergreen-it-dev/folio:latest (2.82 GB)",
+      "postgres:17-alpine (430 MB)",
+      "redis:alpine (182 MB)"
+    ],
+    "totalImageSizeMb": 3432,
+    "coldBootMs": 5766,
+    "backupMs": 638,
+    "pgDumpBytes": 160125,
+    "dataTarBytes": 4608,
+    "cleanRestoreRtoMs": 5063,
+    "a3Checks": {
+      "adminCanarySearchHits": 1,
+      "nonMemberCanarySearchHits": 0,
+      "nonMemberHiddenSpaceStatus": 403,
+      "nonMemberHiddenSpaceError": "requires viewer+ role in this space",
+      "nonMemberAbsentSpaceStatus": 404,
+      "nonMemberAbsentSpaceError": "space not found",
+      "hiddenVsAbsentEquivalent": false
+    },
+    "notes": [
+      "First run requires interactive browser admin creation wizard.",
+      "Search properly filtered out CONFIDENTIAL-CANARY-9941 for non-member Mei Chen (0 hits vs 1 hit for admin).",
+      "Direct space API leaks private space existence: 403 ('requires viewer+ role in this space') for hidden private space vs 404 ('space not found') for absent space."
+    ]
+  }
+}

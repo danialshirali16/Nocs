@@ -4,6 +4,7 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "cn"
 
 export function CodeBlockPre({
   children,
@@ -20,25 +21,49 @@ export function CodeBlockPre({
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
-      // Clipboard may be blocked.
+      try {
+        const textarea = document.createElement("textarea")
+        textarea.value = text
+        textarea.setAttribute("readonly", "")
+        textarea.style.position = "fixed"
+        textarea.style.opacity = "0"
+        document.body.appendChild(textarea)
+        textarea.select()
+        document.execCommand("copy")
+        document.body.removeChild(textarea)
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1800)
+      } catch {
+        // Clipboard unavailable.
+      }
     }
   }
 
   return (
-    <div className="group/code relative my-4">
-      <pre ref={preRef} {...props}>
+    <div className="group/code relative my-4 max-w-full">
+      <pre ref={preRef} {...props} className={cn(props.className, "!pt-10 sm:!pt-4")}>
         {children}
       </pre>
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="xs"
         aria-label={copied ? "Copied code" : "Copy code"}
         title={copied ? "Copied" : "Copy code"}
         onClick={() => void copy()}
-        className="absolute right-2 top-2 border border-border/70 bg-background/90 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/code:opacity-100"
+        className="absolute right-2 top-2 h-7 gap-1 rounded-[5px] border border-border/80 bg-background/95 px-2 text-[11.5px] font-medium text-muted-foreground opacity-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover/code:opacity-100"
       >
-        {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+        {copied ? (
+          <>
+            <CheckIcon className="size-3 text-success" aria-hidden="true" />
+            <span className="text-success">Copied</span>
+          </>
+        ) : (
+          <>
+            <CopyIcon className="size-3" aria-hidden="true" />
+            <span>Copy</span>
+          </>
+        )}
       </Button>
     </div>
   )

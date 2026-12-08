@@ -13,6 +13,7 @@ import { ActorAttribution } from "@/components/shared/actor-attribution"
 import { DocumentActionsMenu } from "@/components/documents/document-actions"
 import { DocumentOutlineRail } from "@/components/documents/document-outline-rail"
 import { Markdown } from "@/components/documents/markdown"
+import { MobileSectionJump } from "@/components/documents/mobile-section-jump"
 import { PageTopBar, type TopBarCrumb } from "@/components/shell/page-top-bar"
 import { ReaderScrollMemory } from "@/components/documents/reader-scroll-memory"
 import { RestoreToastListener } from "@/components/documents/restore-toast-listener"
@@ -64,6 +65,7 @@ export function ReaderArticle({
   workspaceSlug?: string
 }) {
   const { title, body } = splitDocument(document)
+  const headings = withHeadingIds ? extractHeadings(body) : []
   const updatedIso = latest?.date ?? document.updatedAt
   const editedAbsolute = formatDateTime(updatedIso)
   const editedRelative = formatRelativeTime(updatedIso)
@@ -86,6 +88,19 @@ export function ReaderArticle({
         >
           {title}
         </h1>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:hidden">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[12px] font-medium text-foreground">
+            <ClockIcon aria-hidden="true" className="size-3 text-success" />
+            <span>Updated {editedRelative}</span>
+          </span>
+          {latest ? (
+            <span className="text-[12px] text-muted-foreground">
+              by {latest.authorName}
+              {latest.source === "mcp" ? " · MCP" : ""}
+            </span>
+          ) : null}
+        </div>
 
         {/* Notion-style compact page properties block */}
         <dl
@@ -176,6 +191,7 @@ export function ReaderArticle({
         ) : null}
 
         <div className="mt-4 border-b border-border/80" />
+        {headings.length >= 2 ? <MobileSectionJump headings={headings} /> : null}
       </header>
 
       <div className="mt-6">
