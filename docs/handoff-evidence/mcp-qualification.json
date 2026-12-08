@@ -1,0 +1,115 @@
+{
+  "at": "2026-12-08T10:25:44.514Z",
+  "serverBaseUrl": "http://localhost:3110",
+  "serverVersion": "0.2.0",
+  "qualifiedTransportClient": "@modelcontextprotocol/client@2.4.0",
+  "mcpProtocolRevision": "2026-07-28 (with stateless 2025 fallback)",
+  "passed": 10,
+  "total": 10,
+  "checks": [
+    {
+      "name": "private instance /api/health is reachable",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "service": "folio",
+        "version": "0.2.0",
+        "dataDir": "/var/folders/t0/g8zmjxx91rvbztt0ry1nj65m0000gn/T/folio-t11-mcp.APkI0r",
+        "pendingIntents": 0,
+        "startupReconciled": true,
+        "now": "2026-12-08T10:25:44.220Z"
+      }
+    },
+    {
+      "name": "default agent token mints as read-only via POST /api/tokens",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "scope": "read"
+      }
+    },
+    {
+      "name": "read-only agent token cannot create a draft",
+      "ok": true,
+      "detail": {
+        "code": "client_error",
+        "message": "Insufficient scope: required \"write\""
+      }
+    },
+    {
+      "name": "explicit draft-folder-scoped write token mints cleanly",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "scope": "write",
+        "draftFolderId": "2979900d-6d33-4ad3-8dad-4cd9c8814d7a"
+      }
+    },
+    {
+      "name": "hidden HR sibling folder stays invisible in MCP search and direct read",
+      "ok": true,
+      "detail": {
+        "hrSearch": {
+          "results": []
+        },
+        "hrRead": {
+          "code": "not_found",
+          "message": "Not found",
+          "status": 404
+        }
+      }
+    },
+    {
+      "name": "in-scope draft create succeeds in approved Drafts folder",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "documentId": "499e5277-ee33-4199-83e4-5b302119e871",
+          "revision": "174a63e0ed0af83e26bd5c8d50f224b86122b110"
+        }
+      }
+    },
+    {
+      "name": "in-scope draft link correction succeeds with baseRevision and commits a new revision",
+      "ok": true,
+      "detail": {
+        "rev1": "174a63e0ed0af83e26bd5c8d50f224b86122b110",
+        "rev2": "a8c9ff5086c1f508db25530f52b27d164c4f7b52",
+        "updated": {
+          "ok": true,
+          "structured": {
+            "revision": "a8c9ff5086c1f508db25530f52b27d164c4f7b52"
+          }
+        }
+      }
+    },
+    {
+      "name": "out-of-scope write outside approved Drafts folder is rejected",
+      "ok": true,
+      "detail": {
+        "code": "forbidden",
+        "message": "You can view this item but not edit it",
+        "status": 403
+      }
+    },
+    {
+      "name": "draft edit persists as UTF-8 .md with verified agent/MCP/token Git trailers",
+      "ok": true,
+      "detail": {
+        "commitBody": "Runbook Pilot Agent\nUpdate Runbook Drafts 1796725544223/oncall-triage.md\n\nMdSpace-Document: 499e5277-ee33-4199-83e4-5b302119e871\nMdSpace-Actor: caa5db40-cbc9-4ee3-947b-6f0261d06325\nMdSpace-Actor-Type: agent\nMdSpace-Source: mcp\nMdSpace-Request: d5e1aa7995a0d3709d3aa6ec170d0b85\nMdSpace-Content-SHA256: 6dbe567e87d352617aa393aef68b6841f0c6144652fc262ac4a02154a8523ffa\nMdSpace-Base-Revision: 174a63e0ed0af83e26bd5c8d50f224b86122b110\nMdSpace-Token: 784ecf04-5c51-4965-8e30-8350cfedfa8e"
+      }
+    },
+    {
+      "name": "token revocation blocks the very next MCP request",
+      "ok": true,
+      "detail": {
+        "revokeStatus": 200,
+        "afterRevoke": {
+          "code": "client_error",
+          "message": "Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Token revoked\"},\"id\":null}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-08T10:19:30.853Z",
+  "sampleFolder": "docs/sample-runbooks/platform-runbooks",
+  "sampleEdit": {
+    "file": "oncall-triage.md",
+    "oldLink": "https://status.internal/dashboard",
+    "newLink": "https://status.internal/oncall-v2"
+  },
+  "mdSpace": {
+    "product": "MD Space (Folio)",
+    "version": "0.2.0",
+    "measurementType": "measured_live_isolated_instance",
+    "setup": {
+      "operatorSteps": 6,
+      "seedMs": 923,
+      "importMs": 592,
+      "bootMs": 665,
+      "totalAutomatedSetupMs": 2574,
+      "importedDocs": 4,
+      "verifiedRelativeLinks": 10
+    },
+    "agentEdit": {
+      "automatedMs": 223,
+      "readOnlyDefaultBlockedWrite": true,
+      "inScopeUpdateSucceeded": true,
+      "committedRevision": "4c876e8f8afd8eb7a5fd19d980f8787b488ae996",
+      "staleBaseRevisionBlocked": true,
+      "outOfScopeWriteBlocked": true,
+      "revocationImmediate": true
+    },
+    "accessOutcomes": {
+      "privateSiblingHiddenFromAgentSearch": true,
+      "privateSiblingHiddenFromAgentRead": true,
+      "privateSiblingHiddenFromReviewerNav": true,
+      "privateSiblingHiddenFromReviewerSearch": true,
+      "privateSiblingDirectEqualsAbsent": true
+    },
+    "browserReviewAndUndo": {
+      "reviewerClickStepsToInspectDiff": 4,
+      "automatedReviewInspectMs": 518,
+      "updatedLinkVisible": true,
+      "internalLinkPresent": true,
+      "showsAgentAuthor": true,
+      "showsMcpSource": true,
+      "showsExactDiff": true,
+      "undoClickSteps": 2,
+      "automatedUndoMs": 513,
+      "restoredLinkVisible": true,
+      "showsRestoreCommit": true
+    },
+    "prototypeSeparatelyLabeled": {
+      "label": "Sample-data prototype (planned for Business / v0.3 — NOT shipping enforcement)",
+      "route": "/prototype/review",
+      "automatedInspectMs": 134,
+      "clearlyLabeledAsPrototype": true,
+      "flagsUnverifiedOperationalClaim": true,
+      "blocksApproveOnStaleConflictingProposal": true
+    },
+    "fullInstallationRecovery": {
+      "backupMs": 269,
+      "cleanRestorePlusDiagnoseRtoMs": 965,
+      "rpoStoppedSnapshot": 0,
+      "diagnoseHealthy": true,
+      "restoredCounts": {
+        "documents": 11,
+        "gitCommits": 13,
+        "groups": 3,
+        "aclRules": 15,
+        "ftsRows": 11
+      },
+      "restoredMarkdownMatchesOriginal": true
+    }
+  },
+  "gitPr": {
+    "product": "Git Pull Request Workflow (local Git CLI mechanics + documented GitHub/GitLab forge UI)",
+    "version": "git version 2.54.0 (Apple Git-157)",
+    "measurementType": "measured_local_git_ops_plus_documented_forge_ui",
+    "setup": {
+      "singleRepoLeaksPrivateSibling": true,
+      "splitRepoWorkaroundRequired": true,
+      "splitSetupLocalGitMs": 198,
+      "forgeOperatorStepsDocumented": 9
+    },
+    "agentEdit": {
+      "localCloneBranchCommitPushMs": 104
+    },
+    "reviewAndUndo": {
+      "localDiffAndMergeMs": 100,
+      "diffContainsExactChange": true,
+      "localRevertMs": 49,
+      "revertedContentMatchesOriginal": true,
+      "forgeBrowserReviewStepsDocumented": 6,
+      "forgeUndoStepsDocumented": 5
+    },
+    "fullInstallationRecovery": {
+      "gitMirrorBackupMs": 26,
+      "gitMirrorRestoreMs": 43,
+      "headParityVerified": true,
+      "includesForgePermissionsAndBranchRules": false
+    }
+  },
+  "environment": {
+    "node": "v26.14.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "dockerDaemonAvailableLocally": false
+  }
+}

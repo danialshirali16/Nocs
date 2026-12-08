@@ -1,0 +1,41 @@
+# Production HTTPS overlay.
+# Usage:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d
+#
+# Ensure .env sets FOLIO_DOMAIN, FOLIO_BASE_URL (https://...), FOLIO_ALLOWED_ORIGINS,
+# FOLIO_ALLOWED_HOSTS, and FOLIO_ADMIN_PASSWORD before first boot.
+
+services:
+  folio:
+    # Clear host port exposure when Caddy terminates TLS on the private Docker network.
+    ports: !reset []
+    networks:
+      - folio-internal
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      folio:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FOLIO_DOMAIN: ${FOLIO_DOMAIN:?Set FOLIO_DOMAIN in .env (e.g. docs.example.com)}
+      FOLIO_TLS_EMAIL: ${FOLIO_TLS_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - folio-internal
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  folio-internal:
+    driver: bridge

@@ -1,0 +1,204 @@
+{
+  "at": "2026-12-08T10:25:43.884Z",
+  "base": "http://localhost:3110",
+  "protocolNote": "MCP SDK 2.4.0 (protocol 2026-07-28 with legacy 2025-era fallback)",
+  "checks": [
+    {
+      "name": "tools/list exposes exactly the four document tools",
+      "ok": true,
+      "detail": [
+        "create_document",
+        "read_document",
+        "search_documents",
+        "update_document"
+      ]
+    },
+    {
+      "name": "search returns authorized results",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "results": [
+            {
+              "documentId": "475b317a-d881-42f1-81d9-097ddf9ae7d0",
+              "title": "2026 Q3 Release Notes",
+              "snippet": "# 2026 Q3 Release Notes The Q3 release introduced folder-level access rules and agent MCP tools…"
+            },
+            {
+              "documentId": "d91b7cfe-4e40-4446-b961-2230e38cc4dc",
+              "title": "2026 Q4 Release Notes",
+              "snippet": "# 2026 Q4 Release Notes The product team ships the Q4 release to every workspace on **12…"
+            },
+            {
+              "documentId": "2035b00e-f5e7-44aa-8ebe-9a1fa80e9dbd",
+              "title": "Onboarding",
+              "snippet": "…Read the release notes and add your name to the team page. ## Conventions - One Markdown file…"
+            },
+            {
+              "documentId": "6f4018bd-dbaf-49b0-acc4-4c9d7a55dcf3",
+              "title": "یادداشت انتشار",
+              "snippet": "…the release notes are also available in English. > این یادداشت برای آزمون خوانایی فارسی و جهت…"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "read_document returns Markdown and a revision",
+      "ok": true,
+      "detail": {
+        "documentId": "d91b7cfe-4e40-4446-b961-2230e38cc4dc",
+        "title": "2026-Q4-release",
+        "markdown": "# 2026 Q4 Release Notes\n\nThe product team ships the Q4 release to every workspace on **12 December 2026**.\n\n## What changed\n\n- Search now respects folder and file access before returning a result.\n- Version history shows the author and whether a change came from the browser or an agent.\n- Restoring a version creates a new revision instead of rewriting history.\n- Markdown documents stay on disk as plain `.md` files.\n\n## Rollout\n\n| Group | Window |\n| --- | --- |\n| Product | 12 Dec, 09:00 |\n| Handbook readers | 13 Dec, 09:00 |\n| Everyone else | 15 Dec, 09:00 |\n\n## Checklist\n\n- [x] Draft reviewed\n- [x] Access checked\n- [ ] Announcement sent\n\n```bash\nfolio docs read 2026-Q4-release\n```\n",
+        "revision": "e5896c0e07f3acf1cb3cb4c34f19fb3537c80470"
+      }
+    },
+    {
+      "name": "create_document commits a revision",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "documentId": "56e02abb-2eca-44c8-be4f-017dd885e07b",
+          "revision": "20a5d3fdd8aed02a424722e0abccdf1a75b81f82"
+        }
+      }
+    },
+    {
+      "name": "create retry with the same idempotency key returns the same document",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "documentId": "56e02abb-2eca-44c8-be4f-017dd885e07b",
+          "revision": "20a5d3fdd8aed02a424722e0abccdf1a75b81f82"
+        }
+      }
+    },
+    {
+      "name": "the created document exists as a real .md file",
+      "ok": true,
+      "detail": "Release Notes/mcp-smoke-1796725543312.md"
+    },
+    {
+      "name": "update_document commits a new revision",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "revision": "f242bd27af2c6fe901c16b11c0da66fed3c6f29d"
+        }
+      }
+    },
+    {
+      "name": "update retry with the same key returns the committed revision",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "structured": {
+          "revision": "f242bd27af2c6fe901c16b11c0da66fed3c6f29d"
+        }
+      }
+    },
+    {
+      "name": "stale baseRevision returns a conflict with the current revision",
+      "ok": true,
+      "detail": {
+        "code": "conflict",
+        "message": "The document changed since it was read",
+        "status": 409,
+        "currentRevision": "f242bd27af2c6fe901c16b11c0da66fed3c6f29d"
+      }
+    },
+    {
+      "name": "two updates on one baseRevision yield one commit and one conflict",
+      "ok": true,
+      "detail": {
+        "raceA": {
+          "ok": true,
+          "structured": {
+            "revision": "075ed8772084ae54ef94431057eebe0b9db7268d"
+          }
+        },
+        "raceB": {
+          "ok": false,
+          "error": {
+            "code": "conflict",
+            "message": "The document changed since it was read",
+            "status": 409,
+            "currentRevision": "075ed8772084ae54ef94431057eebe0b9db7268d"
+          }
+        }
+      }
+    },
+    {
+      "name": "read scope can read",
+      "ok": true
+    },
+    {
+      "name": "read-only token cannot write",
+      "ok": true,
+      "detail": {
+        "code": "client_error",
+        "message": "Insufficient scope: required \"write\""
+      }
+    },
+    {
+      "name": "hidden document returns identical not_found payload as absent document",
+      "ok": true,
+      "detail": {
+        "hidden": {
+          "code": "not_found",
+          "message": "Not found",
+          "status": 404
+        },
+        "absent": {
+          "code": "not_found",
+          "message": "Not found",
+          "status": 404
+        }
+      }
+    },
+    {
+      "name": "hidden document search response matches absent-term search response",
+      "ok": true,
+      "detail": {
+        "hidden": {
+          "results": []
+        },
+        "absent": {
+          "results": []
+        }
+      }
+    },
+    {
+      "name": "admin can revoke a token",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "revoked token fails on the next request",
+      "ok": true,
+      "detail": {
+        "code": "client_error",
+        "message": "Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Token revoked\"},\"id\":null}"
+      }
+    },
+    {
+      "name": "HR member can read the HR document",
+      "ok": true
+    },
+    {
+      "name": "membership removal hides the document on the next request",
+      "ok": true,
+      "detail": {
+        "code": "not_found",
+        "message": "Not found",
+        "status": 404
+      }
+    }
+  ],
+  "passed": 18,
+  "failed": 0
+}
