@@ -6,7 +6,7 @@
 - **Verified sibling-folder confidentiality (A3):** Hidden folders return identical `404` / empty responses as non-existent records across tree, search, counts, direct URLs, history, raw downloads, and MCP — without splitting into separate Git repos.
 - **Zero-Git browser review & 2-click undo:** Named AI agents (`Atlas Agent · via MCP`) surface in **Recent agent edits** with direct diff permalinks (`Review diff`) and non-destructive 2-click restore, plus `390×844` on-call mobile reading (one-tap code copy, section jump, freshness pill).
 
-## 2-Minute Demo & Assisted Private Pilot (`v0.2.1`)
+## 2-Minute Demo & Assisted Private Pilot (`v0.2.2`)
 
 Try the full runbook workflow locally in 2 minutes:
 
@@ -22,7 +22,7 @@ NOCS_SEED_DEMO=1 docker compose up -d
 
 ### Request a 30–45 Day Assisted Pilot
 
-Running a 10–50 person platform, SRE, or support team with Claude Code / MCP and non-Git runbook reviewers? We are onboarding our first **5 assisted pilot teams** on `v0.2.1` (one real runbook folder, one approved draft folder for a named agent, one browser reviewer, single-container HTTPS deployment + backup/restore rehearsal):
+Running a 10–50 person platform, SRE, or support team with Claude Code / MCP and non-Git runbook reviewers? We are onboarding our first **5 assisted pilot teams** on `v0.2.2` (one real runbook folder, one approved draft folder for a named agent, one browser reviewer, single-container HTTPS deployment + backup/restore rehearsal):
 
 - **Qualification & lightweight IT sign-off:** [docs/pilots/pilot-qualification-and-it-signoff.md](docs/pilots/pilot-qualification-and-it-signoff.md)
 - **Pilot terms (`US$750` setup + rehearsal, credited toward annual `US$1,200–$2,400/yr` Business + Support):** [docs/pilots/pilot-agreement-and-v03-loi.md](docs/pilots/pilot-agreement-and-v03-loi.md)

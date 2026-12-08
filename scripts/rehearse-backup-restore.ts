@@ -160,7 +160,7 @@ async function main() {
     const backupStart = Date.now()
     runPnpm(["backup", "--data", sourceDir, "--out", backupDir, "--force"], {
       NOCS_DATA_DIR: sourceDir,
-      NOCS_APP_VERSION: "0.2.1",
+      NOCS_APP_VERSION: "0.2.2",
     })
     const backupDurationMs = Date.now() - backupStart
 
@@ -201,7 +201,7 @@ async function main() {
         NOCS_BASE_URL: `http://127.0.0.1:${port}`,
         NOCS_ALLOWED_ORIGINS: `http://127.0.0.1:${port}`,
         NOCS_ALLOWED_HOSTS: `127.0.0.1:${port}`,
-        NOCS_APP_VERSION: "0.2.1",
+        NOCS_APP_VERSION: "0.2.2",
       },
       stdio: "ignore",
     })

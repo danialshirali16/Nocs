@@ -240,7 +240,7 @@ test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click 
   const transport = new StreamableHTTPClientTransport(new URL("/api/mcp", baseURL), {
     requestInit: { headers: { Authorization: `Bearer ${tokenPayload.agentWrite.token}` } },
   })
-  const client = new Client({ name: "nocs-e2e-t11b", version: "0.2.1" })
+  const client = new Client({ name: "nocs-e2e-t11b", version: "0.2.2" })
   await client.connect(transport)
 
   const readResult = await client.callTool({

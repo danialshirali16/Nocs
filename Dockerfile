@@ -18,7 +18,7 @@ COPY . .
 RUN pnpm build
 
 FROM base AS runner
-ARG APP_VERSION=0.2.1
+ARG APP_VERSION=0.2.2
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 

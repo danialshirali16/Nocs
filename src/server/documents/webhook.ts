@@ -55,7 +55,7 @@ export function notifyAgentDocumentWrite(payload: AgentEditWebhookPayload): void
   const body = JSON.stringify(payload)
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    "user-agent": "nocs-webhook/0.2.1",
+    "user-agent": "nocs-webhook/0.2.2",
     "x-nocs-event": payload.event,
   }
   if (secret) {

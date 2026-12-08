@@ -3,10 +3,10 @@ services:
     build:
       context: .
       args:
-        APP_VERSION: ${NOCS_VERSION:-0.2.1}
+        APP_VERSION: ${NOCS_VERSION:-0.2.2}
         VCS_REF: ${NOCS_VCS_REF:-unknown}
         BUILD_DATE: ${NOCS_BUILD_DATE:-unknown}
-    image: ${NOCS_IMAGE:-nocs}:${NOCS_VERSION:-0.2.1}
+    image: ${NOCS_IMAGE:-nocs}:${NOCS_VERSION:-0.2.2}
     init: true
     security_opt:
       - no-new-privileges:true
