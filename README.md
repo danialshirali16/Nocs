@@ -1,8 +1,32 @@
 # Nocs
 
-A self-hosted Markdown workspace for people and AI agents. Documents are real `.md` files on disk, every save is a Git revision, and the browser and MCP server share one access-control policy.
+**Self-hosted private Markdown runbooks for small platform, ops, and support teams — and scoped MCP AI agents.** Documents stay ordinary UTF-8 `.md` files on disk, every save is an attributed Git revision, and the browser and MCP server share one strict deny-by-default access policy.
 
-Built for the product brief in `product-brief.md` and the delivery contract in `agent-prompt.md` (acceptance criteria A1–A9).
+- **Single container (`1.66 GB`), zero Postgres/Redis ops:** Clean-volume Docker restore in **`1.68 s`** (vs. `3.80 s` on Wiki.js `3.8.1` and `5.06 s` on Folio Wiki `0.4.8` in [live Docker benchmarks](docs/benchmarks/private-runbook-benchmark.md)).
+- **Verified sibling-folder confidentiality (A3):** Hidden folders return identical `404` / empty responses as non-existent records across tree, search, counts, direct URLs, history, raw downloads, and MCP — without splitting into separate Git repos.
+- **Zero-Git browser review & 2-click undo:** Named AI agents (`Atlas Agent · via MCP`) surface in **Recent agent edits** with direct diff permalinks (`Review diff`) and non-destructive 2-click restore, plus `390×844` on-call mobile reading (one-tap code copy, section jump, freshness pill).
+
+## 2-Minute Demo & Assisted Private Pilot (`v0.2.1`)
+
+Try the full runbook workflow locally in 2 minutes:
+
+```bash
+docker compose build
+NOCS_SEED_DEMO=1 docker compose up -d
+```
+
+1. Open <http://localhost:3000> and sign in as **`editor@nocs.local`** / `nocs-demo-123` (document owner) or **`admin@nocs.local`** / `nocs-demo-123`.
+2. Notice the restricted **HR** sibling folder is completely invisible to `editor@nocs.local` in navigation, search (`salary` → `0` hits), and direct links (`404`).
+3. Inspect any document's **History** tab (opens directly on the exact line-by-line **Changes** diff when `>= 2` revisions exist) and test **Restore** (2 clicks, non-destructive new Git commit).
+4. Preview our planned **`v0.3` Protected Runbook Review** concept on sample data at **<http://localhost:3000/prototype/review>** (shows ACL-filtered source citations, inferred-claim warnings, and stale/conflicting proposal gating).
+
+### Request a 30–45 Day Assisted Pilot
+
+Running a 10–50 person platform, SRE, or support team with Claude Code / MCP and non-Git runbook reviewers? We are onboarding our first **5 assisted pilot teams** on `v0.2.1` (one real runbook folder, one approved draft folder for a named agent, one browser reviewer, single-container HTTPS deployment + backup/restore rehearsal):
+
+- **Qualification & lightweight IT sign-off:** [docs/pilots/pilot-qualification-and-it-signoff.md](docs/pilots/pilot-qualification-and-it-signoff.md)
+- **Pilot terms (`US$750` setup + rehearsal, credited toward annual `US$1,200–$2,400/yr` Business + Support):** [docs/pilots/pilot-agreement-and-v03-loi.md](docs/pilots/pilot-agreement-and-v03-loi.md)
+- **Request a slot:** Open a [GitHub Issue](https://github.com/danialshirali16/Nocs/issues/new?title=Assisted+Pilot+Request) titled `Assisted Pilot Request` with your team size, current runbook tool, and MCP client.
 
 ## What it does
 

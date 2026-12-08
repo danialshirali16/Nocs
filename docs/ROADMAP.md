@@ -214,6 +214,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - Keep `v0.2.1` IT sign-off lightweight (scope strictly to routine operational runbooks — no secrets, HR, or regulated PII; keep hybrid PQC TLS in the Enterprise addendum) and disqualify SSO/OAuth-mandatory prospects early.
   - When a team qualifies, record a recent runbook change, baseline review steps/time in its current tool, operator, document owner, and budget owner. Use one real workflow, one draft folder, one agent, and one human reviewer.
   - Log time to first browser review, draft to sign-off, second completed update cycle, support hours, setup fees (`US\$750`), and annual Business+Support commitments (`US\$1,200–\$2,400/yr`) separately. Explicitly test whether **evidence-backed verification** (`/prototype/review`) — not just basic approval — drives paid `v0.3` Business commitments.
+  - **Pilot launch kit ready (`[ ]` remains open until external cohort results are logged):** [Qualification & IT Sign-Off](pilots/pilot-qualification-and-it-signoff.md) · [Outreach Playbook & Cohort Tracker](pilots/outreach-playbook-and-cohort-tracker.md) · [Cohort CSV](pilots/pilot-cohort-tracker.csv) · [Pilot Agreement & `v0.3` LOI](pilots/pilot-agreement-and-v03-loi.md).
   - **Done when:** Outcomes against the rollout gate are recorded for the first cohort, and at least **2 paid `v0.3` Business commitments/LOIs** validate building `T13–T15`.
 
 - [ ] **T13 · `[Engineering / Product]` Add ACL-filtered structured edit evidence metadata to proposals & revisions (Rank 10)**
