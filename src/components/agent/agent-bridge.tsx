@@ -8,11 +8,11 @@ function allow(step: { confirm?: string }): boolean {
   return window.confirm(step.confirm)
 }
 
-export const folioAgent = createAgent({ allow })
+export const nocsAgent = createAgent({ allow })
 
 export function AgentBridge() {
   React.useEffect(() => {
-    const unregister = registerTools(folioAgent, { allow })
+    const unregister = registerTools(nocsAgent, { allow })
     return () => unregister()
   }, [])
   return null

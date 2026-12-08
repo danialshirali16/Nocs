@@ -191,7 +191,7 @@ export function SearchDialog({
           id="search-results"
           role="listbox"
           aria-label="Search results"
-          className="folio-scroll max-h-[min(58vh,480px)] min-h-[84px] overflow-y-auto p-1.5"
+          className="nocs-scroll max-h-[min(58vh,480px)] min-h-[84px] overflow-y-auto p-1.5"
         >
           {state.status === "idle" ? (
             <div className="px-3 py-8 text-center text-[13px] leading-6 text-muted-foreground">

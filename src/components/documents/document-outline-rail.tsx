@@ -67,7 +67,7 @@ export function DocumentOutlineRail({
         <p className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
           Table of contents
         </p>
-        <nav className="folio-scroll flex max-h-[56vh] flex-col gap-0.5 overflow-y-auto">
+        <nav className="nocs-scroll flex max-h-[56vh] flex-col gap-0.5 overflow-y-auto">
           {headings.map((heading) => {
             const active = heading.id === activeId
             return (

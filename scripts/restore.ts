@@ -8,7 +8,7 @@ function arg(name: string): string | undefined {
 }
 
 const dataArg = arg("--data")
-if (dataArg) process.env.FOLIO_DATA_DIR = path.resolve(dataArg)
+if (dataArg) process.env.NOCS_DATA_DIR = path.resolve(dataArg)
 
 async function main() {
   const fromArg = arg("--from")
@@ -21,7 +21,7 @@ async function main() {
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8")) as {
     createdAt?: string
   }
-  const backupDb = path.join(from, "mdspace.db")
+  const backupDb = path.join(from, "nocs.db")
   const backupWorkspaces = path.join(from, "workspaces")
   await fs.access(backupDb)
   await fs.access(backupWorkspaces)
@@ -54,7 +54,7 @@ async function main() {
     await fs.cp(backupWorkspaces, path.join(config.dataDir, "workspaces"), {
       recursive: true,
     })
-    await fs.copyFile(backupDb, path.join(config.dataDir, "mdspace.db"))
+    await fs.copyFile(backupDb, path.join(config.dataDir, "nocs.db"))
 
     const { closeDb } = await import("@/server/db/client")
     closeDb()

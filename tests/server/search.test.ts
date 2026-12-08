@@ -31,10 +31,10 @@ import {
   seedDemoData,
 } from "./fixtures"
 
-const ADMIN = "admin@folio.local"
-const READER = "reader@folio.local"
-const HR = "hr@folio.local"
-const EDITOR = "editor@folio.local"
+const ADMIN = "admin@nocs.local"
+const READER = "reader@nocs.local"
+const HR = "hr@nocs.local"
+const EDITOR = "editor@nocs.local"
 
 beforeAll(() => {
   seedDemoData()

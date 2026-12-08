@@ -615,7 +615,7 @@ export const TiptapEditor = React.forwardRef<
       onMouseLeave={() => {
         if (!blockMenu) setHoveredBlock(null)
       }}
-      className="folio-tiptap relative -ml-12 pl-12"
+      className="nocs-tiptap relative -ml-12 pl-12"
     >
       {/* Subtle Notion blue highlight behind the block while its handle menu is open */}
       {blockMenu ? (
@@ -693,7 +693,7 @@ export const TiptapEditor = React.forwardRef<
               <div
                 role="menu"
                 aria-label="Turn into"
-                className="folio-scroll absolute left-full top-0 ml-1.5 max-h-80 w-[200px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                className="nocs-scroll absolute left-full top-0 ml-1.5 max-h-80 w-[200px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
               >
                 {TURN_INTO_ITEMS.map((item) => {
                   const active = item.isActive?.(editor) ?? false
@@ -842,7 +842,7 @@ export const TiptapEditor = React.forwardRef<
                   <div
                     role="menu"
                     aria-label="Turn block into"
-                    className="folio-scroll absolute left-full top-0 ml-1.5 max-h-72 w-[196px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                    className="nocs-scroll absolute left-full top-0 ml-1.5 max-h-72 w-[196px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
                   >
                     {TURN_INTO_ITEMS.map((item) => (
                       <button
@@ -927,7 +927,7 @@ export const TiptapEditor = React.forwardRef<
           aria-label="Slash commands"
           style={{ left: slash.left, top: slash.top }}
           onMouseDown={(event) => event.preventDefault()}
-          className="folio-scroll fixed z-50 max-h-72 w-[256px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+          className="nocs-scroll fixed z-50 max-h-72 w-[256px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
         >
           <p className="px-2 py-1 text-[11.5px] font-medium text-muted-foreground">
             Basic blocks

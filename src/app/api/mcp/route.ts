@@ -12,7 +12,7 @@ const handler = createMcpHandler((ctx) => buildMcpServer(ctx.authInfo), {
   responseMode: "json",
   maxRequestBodySize: 8 * 1024 * 1024,
   onerror: (error) => {
-    console.error("[folio:mcp]", error.message)
+    console.error("[nocs:mcp]", error.message)
   },
 })
 
@@ -50,7 +50,7 @@ export async function POST(request: Request): Promise<Response> {
     const payload = publicError(error)
     const headers: Record<string, string> = {}
     if (payload.status === 401) {
-      headers["www-authenticate"] = 'Bearer realm="folio", error="invalid_token"'
+      headers["www-authenticate"] = 'Bearer realm="nocs", error="invalid_token"'
     }
     return jsonRpcError(payload.status, -32001, payload.message, headers)
   }
@@ -63,7 +63,7 @@ export async function POST(request: Request): Promise<Response> {
     if (isAppError(error)) {
       return jsonRpcError(error.status, -32000, error.message)
     }
-    console.error("[folio:mcp] unhandled", error)
+    console.error("[nocs:mcp] unhandled", error)
     return jsonRpcError(500, -32603, "Internal error")
   }
 }

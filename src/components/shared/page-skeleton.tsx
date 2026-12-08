@@ -8,7 +8,7 @@ export function PageSkeleton({ variant = "document" }: { variant?: "document" | 
         <Skeleton className="ml-auto h-8 w-20" />
         <Skeleton className="h-8 w-24" />
       </div>
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1040px] px-5 pb-24 pt-10 sm:px-8 md:pt-12">
           {variant === "document" ? (
             <div className="mx-auto max-w-[704px]">

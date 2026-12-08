@@ -22,7 +22,7 @@ ARG APP_VERSION=0.2.0
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
-LABEL org.opencontainers.image.title="Nocs (Folio)" \
+LABEL org.opencontainers.image.title="Nocs" \
       org.opencontainers.image.description="Self-hosted private Markdown runbook workspace for teams and MCP agents" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
@@ -32,24 +32,24 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    FOLIO_DATA_DIR=/data \
-    FOLIO_APP_VERSION=${APP_VERSION}
+    NOCS_DATA_DIR=/data \
+    NOCS_APP_VERSION=${APP_VERSION}
 
 WORKDIR /app
-RUN useradd --system --create-home --uid 10001 folio \
+RUN useradd --system --create-home --uid 10001 nocs \
   && mkdir -p /data \
-  && chown -R folio:folio /data \
+  && chown -R nocs:nocs /data \
   && chmod 0700 /data
 
-COPY --from=build --chown=folio:folio /app/.next ./.next
-COPY --from=build --chown=folio:folio /app/public ./public
-COPY --from=build --chown=folio:folio /app/node_modules ./node_modules
-COPY --from=build --chown=folio:folio /app/package.json ./package.json
-COPY --from=build --chown=folio:folio /app/pnpm-lock.yaml ./pnpm-lock.yaml
-COPY --from=build --chown=folio:folio /app/tsconfig.json ./tsconfig.json
-COPY --from=build --chown=folio:folio /app/next.config.ts ./next.config.ts
-COPY --from=build --chown=folio:folio /app/scripts ./scripts
-COPY --from=build --chown=folio:folio /app/src ./src
+COPY --from=build --chown=nocs:nocs /app/.next ./.next
+COPY --from=build --chown=nocs:nocs /app/public ./public
+COPY --from=build --chown=nocs:nocs /app/node_modules ./node_modules
+COPY --from=build --chown=nocs:nocs /app/package.json ./package.json
+COPY --from=build --chown=nocs:nocs /app/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=build --chown=nocs:nocs /app/tsconfig.json ./tsconfig.json
+COPY --from=build --chown=nocs:nocs /app/next.config.ts ./next.config.ts
+COPY --from=build --chown=nocs:nocs /app/scripts ./scripts
+COPY --from=build --chown=nocs:nocs /app/src ./src
 RUN chmod +x /app/scripts/docker-entrypoint.sh
 
 EXPOSE 3000

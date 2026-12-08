@@ -4,15 +4,15 @@ import path from "node:path"
 
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 
-const base = (process.env.FOLIO_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "")
-const dataDir = path.resolve(process.env.FOLIO_DATA_DIR ?? ".dev-data")
+const base = (process.env.NOCS_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "")
+const dataDir = path.resolve(process.env.NOCS_DATA_DIR ?? ".dev-data")
 const tokensFile = path.join(dataDir, "seed-tokens.json")
 const seed = JSON.parse(readFileSync(tokensFile, "utf8")) as {
   agentWrite: { token: string; id: string }
   agentRead: { token: string; id: string }
   readerRead: { token: string; id: string }
 }
-const password = process.env.FOLIO_SEED_PASSWORD ?? "folio-demo-123"
+const password = process.env.NOCS_SEED_PASSWORD ?? "nocs-demo-123"
 
 type Check = { name: string; ok: boolean; detail?: unknown }
 const checks: Check[] = []
@@ -25,7 +25,7 @@ async function connect(token: string): Promise<Client> {
   const transport = new StreamableHTTPClientTransport(new URL(`${base}/api/mcp`), {
     requestInit: { headers: { Authorization: `Bearer ${token}` } },
   })
-  const client = new Client({ name: "folio-smoke", version: "1.0.0" })
+  const client = new Client({ name: "nocs-smoke", version: "1.0.0" })
   await client.connect(transport)
   return client
 }
@@ -67,7 +67,7 @@ async function call(
 }
 
 function db(): DatabaseSync {
-  const database = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+  const database = new DatabaseSync(path.join(dataDir, "nocs.db"))
   database.exec("PRAGMA busy_timeout = 5000")
   return database
 }
@@ -76,7 +76,7 @@ async function adminCookie(): Promise<string> {
   const response = await fetch(`${base}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: "admin@folio.local", password }),
+    body: JSON.stringify({ email: "admin@nocs.local", password }),
   })
   if (!response.ok) throw new Error(`Admin login failed: ${response.status}`)
   const cookies = response.headers.getSetCookie()
@@ -272,7 +272,7 @@ async function main() {
 
   const hrUser = database
     .prepare("SELECT id FROM users WHERE email = ?")
-    .get("hr@folio.local") as { id: string } | undefined
+    .get("hr@nocs.local") as { id: string } | undefined
   const hrGroup = database.prepare("SELECT id FROM groups WHERE name = ?").get("hr-team") as
     | { id: string }
     | undefined

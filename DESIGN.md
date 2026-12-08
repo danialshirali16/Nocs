@@ -1,8 +1,8 @@
-# Folio — Design
+# Nocs — Design
 
 ## Identity
 
-**Reading Room.** Folio is a working desk for an organization's documents, not a dashboard. The interface should feel like a well-kept reading room: paper, ink, a card catalog, a ruled margin, and restrained moss-green marks for the things that matter. Agents are part of the same room, so the interface is deliberately legible to them too.
+**Reading Room.** Nocs is a working desk for an organization's documents, not a dashboard. The interface should feel like a well-kept reading room: paper, ink, a card catalog, a ruled margin, and restrained moss-green marks for the things that matter. Agents are part of the same room, so the interface is deliberately legible to them too.
 
 The identity avoids the default generated-editorial recipe (near-`#F4F1EA` paper + serif + terracotta). Paper here is `#F2F1EA`, action is **moss**, clay appears only for destructive and conflict states, and monospace is confined to raw Markdown and revision metadata. There are no gradients, glass panels, or uniform rounded-card grids.
 
@@ -56,7 +56,7 @@ Type scale: 4xl/5xl document title, 3xl page title, xl section heading, sm body 
 
 ```
 ┌──────────────┬────────────────────────────────────────────┐
-│ FOLIO        │  ← Back to folder                 Edit  ⋯  │
+│ NOCS        │  ← Back to folder                 Edit  ⋯  │
 │ [Product  ▾] │  RELEASE NOTES                             │
 │ ⌕ Search ⌘K  │  2026 Q4 Release Notes          ← serif    │
 │              │  rev c3542053 · updated 6 Dec · 1 KB       │

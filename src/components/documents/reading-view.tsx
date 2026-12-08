@@ -250,7 +250,7 @@ export function ReadingView({
       <ReaderScrollMemory
         key={document.id}
         documentId={document.id}
-        className="folio-scroll min-h-0 flex-1 overflow-y-auto"
+        className="nocs-scroll min-h-0 flex-1 overflow-y-auto"
       >
         <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
           <ReaderArticle document={document} latest={latest} withHeadingIds={showOutline} />

@@ -71,7 +71,7 @@ export default async function SearchPage({
           borderless
           crumbs={[{ label: active.name, href: `/w/${active.slug}` }, { label: "Search" }]}
         />
-        <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+        <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[860px] px-6 pb-24 pt-7 sm:px-10">
             <header>
               <h1 className="text-[1.75rem] leading-9 font-bold tracking-[-0.025em] text-foreground">
@@ -125,7 +125,7 @@ export default async function SearchPage({
                   <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px]">
                     ⌘K
                   </kbd>{" "}
-                  anywhere in Folio to search without leaving the page.
+                  anywhere in Nocs to search without leaving the page.
                 </p>
               </div>
             ) : (

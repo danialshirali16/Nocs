@@ -22,7 +22,7 @@ type Result<T = Record<string, unknown>> =
 
 function failure(error: unknown): { ok: false; error: { code: string; message: string } } {
   if (isAppError(error)) return { ok: false, error: { code: error.code, message: error.message } }
-  console.error("[folio:admin]", error)
+  console.error("[nocs:admin]", error)
   return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
 }
 

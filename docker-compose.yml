@@ -1,27 +1,27 @@
 services:
-  folio:
+  nocs:
     build:
       context: .
       args:
-        APP_VERSION: ${FOLIO_VERSION:-0.2.0}
-        VCS_REF: ${FOLIO_VCS_REF:-unknown}
-        BUILD_DATE: ${FOLIO_BUILD_DATE:-unknown}
-    image: ${FOLIO_IMAGE:-folio}:${FOLIO_VERSION:-0.2.0}
+        APP_VERSION: ${NOCS_VERSION:-0.2.0}
+        VCS_REF: ${NOCS_VCS_REF:-unknown}
+        BUILD_DATE: ${NOCS_BUILD_DATE:-unknown}
+    image: ${NOCS_IMAGE:-nocs}:${NOCS_VERSION:-0.2.0}
     init: true
     security_opt:
       - no-new-privileges:true
     ports:
-      - "${FOLIO_BIND_ADDRESS:-127.0.0.1}:${FOLIO_PORT:-3000}:3000"
+      - "${NOCS_BIND_ADDRESS:-127.0.0.1}:${NOCS_PORT:-3000}:3000"
     environment:
-      FOLIO_DATA_DIR: /data
-      FOLIO_BASE_URL: ${FOLIO_BASE_URL:-http://localhost:3000}
-      FOLIO_ALLOWED_ORIGINS: ${FOLIO_ALLOWED_ORIGINS:-http://localhost:3000}
-      FOLIO_ALLOWED_HOSTS: ${FOLIO_ALLOWED_HOSTS:-localhost:3000}
-      FOLIO_ADMIN_EMAIL: ${FOLIO_ADMIN_EMAIL:-admin@folio.local}
-      FOLIO_ADMIN_PASSWORD: ${FOLIO_ADMIN_PASSWORD:-}
-      FOLIO_SEED_DEMO: ${FOLIO_SEED_DEMO:-0}
+      NOCS_DATA_DIR: /data
+      NOCS_BASE_URL: ${NOCS_BASE_URL:-http://localhost:3000}
+      NOCS_ALLOWED_ORIGINS: ${NOCS_ALLOWED_ORIGINS:-http://localhost:3000}
+      NOCS_ALLOWED_HOSTS: ${NOCS_ALLOWED_HOSTS:-localhost:3000}
+      NOCS_ADMIN_EMAIL: ${NOCS_ADMIN_EMAIL:-admin@nocs.local}
+      NOCS_ADMIN_PASSWORD: ${NOCS_ADMIN_PASSWORD:-}
+      NOCS_SEED_DEMO: ${NOCS_SEED_DEMO:-0}
     volumes:
-      - folio-data:/data
+      - nocs-data:/data
     healthcheck:
       test:
         [
@@ -37,4 +37,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  folio-data:
+  nocs-data:

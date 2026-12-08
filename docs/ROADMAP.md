@@ -125,7 +125,7 @@ Task IDs track execution. Use the ranks above for prioritization and run the sam
 - [x] **T01 · `[Design / UI]` Close remaining UI polish from the redesign** *(Prep for `v0.1` / Rank 8)*
   - Replace leftover non-Notion hex values in `src/app/global-error.tsx` (`#4c42bc`, `#1c2130`, `#646e81`) with the active neutral/Notion palette.
   - Prevent `"Manage access"` label truncation in the 3-column effective-access summary cards in `src/components/access/access-panel.tsx`.
-  - Align `src/app/page.tsx`, `src/app/w/[workspace]/not-found.tsx`, and `src/app/w/[workspace]/error.tsx` with the borderless top bar and `FolioMark`.
+  - Align `src/app/page.tsx`, `src/app/w/[workspace]/not-found.tsx`, and `src/app/w/[workspace]/error.tsx` with the borderless top bar and `NocsMark`.
   - **Done when:** All fallback screens and the Access panel pass visual inspection in light/dark mode and narrow viewports with zero truncation or off-palette colors.
 
 - [x] **T02 · `[Engineering / Security]` Fix restricted-search confidentiality & pagination (Rank 2 / A3)**

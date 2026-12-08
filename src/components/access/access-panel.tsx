@@ -279,7 +279,7 @@ export function AccessPanel({
         </div>
       </header>
 
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
         <p dir="auto" className="truncate text-[14px] font-semibold text-foreground">
           {item.name}
         </p>

@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test"
 const dataDir = path.resolve(".e2e-data")
 
 export function dbItem(pathKey: string): { id: string; path: string } {
-  const db = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+  const db = new DatabaseSync(path.join(dataDir, "nocs.db"))
   try {
     const row = db.prepare("SELECT id, path FROM items WHERE path_key = ?").get(pathKey) as
       | { id: string; path: string }
@@ -18,7 +18,7 @@ export function dbItem(pathKey: string): { id: string; path: string } {
 }
 
 export function dbUser(email: string): { id: string } {
-  const db = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+  const db = new DatabaseSync(path.join(dataDir, "nocs.db"))
   try {
     const row = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as
       | { id: string }
@@ -31,7 +31,7 @@ export function dbUser(email: string): { id: string } {
 }
 
 export function dbWorkspaceId(): string {
-  const db = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+  const db = new DatabaseSync(path.join(dataDir, "nocs.db"))
   try {
     const row = db.prepare("SELECT id FROM workspaces WHERE slug = ?").get("product") as
       | { id: string }
@@ -43,7 +43,7 @@ export function dbWorkspaceId(): string {
   }
 }
 
-export async function login(page: Page, email: string, password = "folio-demo-123"): Promise<void> {
+export async function login(page: Page, email: string, password = "nocs-demo-123"): Promise<void> {
   await page.goto("/login")
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password").fill(password)

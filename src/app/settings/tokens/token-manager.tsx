@@ -324,7 +324,7 @@ export function TokenManager({
                         ) : null}
                       </div>
                       <p className="mt-0.5 font-mono text-[12px] text-muted-foreground">
-                        mdsp_{token.prefix}…
+                        nocs_{token.prefix}…
                       </p>
                     </div>
                     <div>
@@ -387,13 +387,13 @@ export function TokenManager({
           </summary>
           <div className="mt-3 space-y-2.5 text-[13px] leading-5 text-muted-foreground">
             <p>
-              Folio exposes Streamable HTTP MCP tools (<code>search_documents</code>,{" "}
+              Nocs exposes Streamable HTTP MCP tools (<code>search_documents</code>,{" "}
               <code>read_document</code>, <code>create_document</code>,{" "}
               <code>update_document</code>) at <code>/api/mcp</code>.
             </p>
             <pre className="overflow-x-auto rounded-[6px] border border-border bg-code-bg p-3.5 font-mono text-[12px] leading-5 text-foreground">{`{
   "mcpServers": {
-    "folio": {
+    "nocs": {
       "type": "http",
       "url": "http://localhost:3000/api/mcp",
       "headers": { "Authorization": "Bearer <your-token>" }

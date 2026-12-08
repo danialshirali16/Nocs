@@ -52,7 +52,7 @@ beforeAll(() => {
 describe("tokens", () => {
   test("a write token resolves to the agent identity and carries both scopes", () => {
     const { token, user } = verifyBearerToken(tokens().agentWrite.token)
-    expect(user.email).toBe("agent.atlas@folio.local")
+    expect(user.email).toBe("agent.atlas@nocs.local")
     expect(hasScope(token, "read")).toBe(true)
     expect(hasScope(token, "write")).toBe(true)
   })
@@ -71,7 +71,7 @@ describe("tokens", () => {
   })
 
   test("a deactivated account invalidates its token", () => {
-    const agent = demoUser("agent.atlas@folio.local")
+    const agent = demoUser("agent.atlas@nocs.local")
     setUserActive(agent.id, false)
     try {
       expect(() => verifyBearerToken(tokens().agentWrite.token)).toThrow(UnauthorizedError)
@@ -82,19 +82,19 @@ describe("tokens", () => {
 
   test("invalid token shapes are rejected", () => {
     expect(() => verifyBearerToken("not-a-token")).toThrow(UnauthorizedError)
-    expect(() => verifyBearerToken("mdsp_short_bad")).toThrow(UnauthorizedError)
+    expect(() => verifyBearerToken("nocs_short_bad")).toThrow(UnauthorizedError)
   })
 
   test("new agent credentials default to read-only, opt-in draft folder scoping works, and new-file access preview matches reality", async () => {
-    const admin = demoActor("admin@folio.local")
+    const admin = demoActor("admin@nocs.local")
     const workspace = demoWorkspace()
     const root = demoItem("")
     const allStaff = demoGroup("all-staff")
-    const readerUser = demoUser("reader@folio.local")
-    const editorUser = demoUser("editor@folio.local")
+    const readerUser = demoUser("reader@nocs.local")
+    const editorUser = demoUser("editor@nocs.local")
 
     // 1. Create a fresh named AI agent and add it to all-staff so it can traverse the workspace root.
-    const agentEmail = `agent.runbook.${randomUUID().slice(0, 6)}@folio.local`
+    const agentEmail = `agent.runbook.${randomUUID().slice(0, 6)}@nocs.local`
     const agentId = await createAccount(admin, {
       email: agentEmail,
       name: "Runbook Bot",
@@ -125,7 +125,7 @@ describe("tokens", () => {
     expect(writeMinted.scope).toBe("write")
     expect(writeMinted.draftFolderId).toBe(draftsFolder.id)
 
-    // 4. Add a direct deny rule for reader@folio.local on the draft folder and verify previewNewFileAccess reflects it.
+    // 4. Add a direct deny rule for reader@nocs.local on the draft folder and verify previewNewFileAccess reflects it.
     const denyReader = addAclRule(admin, draftsFolder.id, {
       principalType: "user",
       principalId: readerUser.id,
@@ -156,7 +156,7 @@ describe("tokens", () => {
     })
 
     // Allowed reviewer (editor) can read & search the agent-created file, but not edit it.
-    const editorActor = demoActor("editor@folio.local")
+    const editorActor = demoActor("editor@nocs.local")
     const editorRead = await readDocument(editorActor, created.documentId)
     expect(editorRead.content).toContain(marker)
     await expect(
@@ -168,7 +168,7 @@ describe("tokens", () => {
     ).rejects.toBeInstanceOf(ForbiddenError)
 
     // Denied role (reader) cannot open or find the agent-created file.
-    const readerActor = demoActor("reader@folio.local")
+    const readerActor = demoActor("reader@nocs.local")
     await expect(readDocument(readerActor, created.documentId)).rejects.toBeInstanceOf(NotFoundError)
     const readerSearch = searchDocuments(readerActor, workspace.id, { query: marker })
     expect(readerSearch.results).toHaveLength(0)
@@ -191,14 +191,14 @@ describe("tokens", () => {
   })
 
   test("account deactivation and group offboarding take effect immediately on both web and MCP", async () => {
-    const admin = demoActor("admin@folio.local")
+    const admin = demoActor("admin@nocs.local")
     const workspace = demoWorkspace()
     const hrGroup = demoGroup("hr-team")
     const allStaff = demoGroup("all-staff")
     const hrDoc = demoItem("hr/salary-bands.md")
 
     // Create a temporary employee with both a web session cookie and an MCP read token.
-    const tempEmail = `offboard.${randomUUID().slice(0, 6)}@folio.local`
+    const tempEmail = `offboard.${randomUUID().slice(0, 6)}@nocs.local`
     const tempUserId = await createAccount(admin, {
       email: tempEmail,
       name: "Temp Operator",

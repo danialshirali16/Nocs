@@ -1,4 +1,4 @@
-# Folio — Design Notes
+# Nocs — Design Notes
 
 Date: 2026-12-06
 Status: implemented MVP
@@ -51,7 +51,7 @@ The first approach won because it makes the brief's invariants structural rather
 - `baseRevision` is the last commit that touched the path.
 - The service writes an intent journal row before touching disk, writes via temp file + fsync + rename, commits with trailers, then updates SQLite/FTS in one transaction.
 - Startup reconciliation repairs uncommitted files, imports external `.md` files, and recomputes revisions from Git. Git wins.
-- Updates/restores accept an idempotency key; a deterministic fingerprint is used when no key is given. A retry finds the commit by its `MdSpace-Request` trailer before checking the base revision.
+- Updates/restores accept an idempotency key; a deterministic fingerprint is used when no key is given. A retry finds the commit by its `Nocs-Request` trailer before checking the base revision.
 - Restore validates that the target is in the document's path history and an ancestor of HEAD, then commits the blob as a new revision.
 
 ### Search

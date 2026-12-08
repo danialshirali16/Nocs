@@ -253,7 +253,7 @@ export default async function HistoryPage({
             </>
           }
         />
-        <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+        <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1040px] px-6 pb-24 pt-7 sm:px-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -367,7 +367,7 @@ export default async function HistoryPage({
         <ReaderScrollMemory
           key={document.id}
           documentId={document.id}
-          className="folio-scroll hidden min-w-0 flex-1 overflow-y-auto min-[1400px]:block"
+          className="nocs-scroll hidden min-w-0 flex-1 overflow-y-auto min-[1400px]:block"
         >
           <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
             <ReaderArticle document={document} latest={latest} />
@@ -397,7 +397,7 @@ export default async function HistoryPage({
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="folio-scroll max-h-[42%] shrink-0 overflow-y-auto border-b border-border p-1.5">
+              <div className="nocs-scroll max-h-[42%] shrink-0 overflow-y-auto border-b border-border p-1.5">
                 {revisions.map((revision, index) => {
                   const selected = revision.revision === selectedRevision?.revision
                   const agent = revision.actorType === "agent"
@@ -483,7 +483,7 @@ export default async function HistoryPage({
                 })}
               </div>
 
-              <div className="folio-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
+              <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
                 {selectedRevision ? (
                   <div>
                     <div className="flex items-center justify-between gap-2">

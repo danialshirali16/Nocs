@@ -1,10 +1,10 @@
 {
 	# Optional ACME email for Let's Encrypt certificate notices.
 	# Leave empty or remove if using internal/custom TLS certificates.
-	email {$FOLIO_TLS_EMAIL}
+	email {$NOCS_TLS_EMAIL}
 }
 
-{$FOLIO_DOMAIN} {
+{$NOCS_DOMAIN} {
 	# For private/internal hostnames without public DNS, uncomment ONE of:
 	#   tls internal
 	#   tls /etc/caddy/certs/server.crt /etc/caddy/certs/server.key
@@ -19,7 +19,7 @@
 		-Server
 	}
 
-	reverse_proxy folio:3000 {
+	reverse_proxy nocs:3000 {
 		# Preserve streaming responses for MCP Streamable HTTP / SSE.
 		flush_interval -1
 		header_up X-Forwarded-Proto {scheme}

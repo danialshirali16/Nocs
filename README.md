@@ -1,4 +1,4 @@
-# Folio
+# Nocs
 
 A self-hosted Markdown workspace for people and AI agents. Documents are real `.md` files on disk, every save is a Git revision, and the browser and MCP server share one access-control policy.
 
@@ -31,10 +31,10 @@ Built for the product brief in `product-brief.md` and the delivery contract in `
 docker compose build
 
 # Demo installation: two groups, demo accounts, sample documents, and tokens.
-FOLIO_SEED_DEMO=1 docker compose up -d
+NOCS_SEED_DEMO=1 docker compose up -d
 ```
 
-Open <http://localhost:3000> and sign in as `admin@folio.local` / `folio-demo-123`.
+Open <http://localhost:3000> and sign in as `admin@nocs.local` / `nocs-demo-123`.
 
 The seed runs only on an empty data volume. Reset the demo with `docker compose down -v` and repeat the command.
 
@@ -42,14 +42,14 @@ Demo accounts created by the seed:
 
 | Account | Role |
 | --- | --- |
-| `admin@folio.local` | Organization administrator + workspace administrator |
-| `reader@folio.local` | Reader in `all-staff` |
-| `author@folio.local` | `all-staff` + `product-team`; view-only on the cut-off note |
-| `editor@folio.local` | `product-team` + delegated `manage_access` on Release Notes |
-| `hr@folio.local` | `all-staff` + `hr-team` (can see the restricted HR folder) |
-| `agent.atlas@folio.local` | Agent service account (no password) |
+| `admin@nocs.local` | Organization administrator + workspace administrator |
+| `reader@nocs.local` | Reader in `all-staff` |
+| `author@nocs.local` | `all-staff` + `product-team`; view-only on the cut-off note |
+| `editor@nocs.local` | `product-team` + delegated `manage_access` on Release Notes |
+| `hr@nocs.local` | `all-staff` + `hr-team` (can see the restricted HR folder) |
+| `agent.atlas@nocs.local` | Agent service account (no password) |
 
-All demo passwords are `folio-demo-123` unless `FOLIO_SEED_PASSWORD` is set.
+All demo passwords are `nocs-demo-123` unless `NOCS_SEED_PASSWORD` is set.
 
 The seed writes two development tokens to `DATA_DIR/seed-tokens.json` and prints them once. Do not use those tokens in production.
 
@@ -59,33 +59,33 @@ Set an administrator password and point the app at your domain:
 
 ```bash
 cat > .env <<'EOF'
-FOLIO_BASE_URL=https://folio.example.com
-FOLIO_ALLOWED_ORIGINS=https://folio.example.com
-FOLIO_ALLOWED_HOSTS=folio.example.com
-FOLIO_ADMIN_EMAIL=admin@example.com
-FOLIO_ADMIN_PASSWORD=replace-this-password
+NOCS_BASE_URL=https://nocs.example.com
+NOCS_ALLOWED_ORIGINS=https://nocs.example.com
+NOCS_ALLOWED_HOSTS=nocs.example.com
+NOCS_ADMIN_EMAIL=admin@example.com
+NOCS_ADMIN_PASSWORD=replace-this-password
 EOF
 docker compose up -d
 ```
 
-On an empty volume the container bootstraps one organization administrator and a `General` workspace, then starts the app. Set `FOLIO_SEED_DEMO=0` (the default) for this path.
+On an empty volume the container bootstraps one organization administrator and a `General` workspace, then starts the app. Set `NOCS_SEED_DEMO=0` (the default) for this path.
 
 For a network deployment, terminate TLS at a reverse proxy and forward to port 3000. Example Caddy block:
 
 ```caddy
-folio.example.com {
+nocs.example.com {
   reverse_proxy 127.0.0.1:3000
 }
 ```
 
-Set `FOLIO_BASE_URL` to the HTTPS origin; the session cookie then uses `__Host-` and `Secure`.
+Set `NOCS_BASE_URL` to the HTTPS origin; the session cookie then uses `__Host-` and `Secure`.
 
 ## Local development
 
 ```bash
 pnpm install
-FOLIO_DATA_DIR=.dev-data pnpm seed:reset
-FOLIO_DATA_DIR=.dev-data pnpm dev
+NOCS_DATA_DIR=.dev-data pnpm seed:reset
+NOCS_DATA_DIR=.dev-data pnpm dev
 ```
 
 Open <http://localhost:3000>. Useful scripts:
@@ -109,24 +109,24 @@ pnpm restore --from DIR --force
 
 ## Data paths and persistence
 
-`FOLIO_DATA_DIR` defaults to `./data` and is `/data` in Docker.
+`NOCS_DATA_DIR` defaults to `./data` and is `/data` in Docker.
 
 ```
 DATA_DIR/
-  mdspace.db                     SQLite metadata, ACLs, sessions, tokens, audit, FTS5
+  nocs.db                     SQLite metadata, ACLs, sessions, tokens, audit, FTS5
   workspaces/<workspaceId>/repo/ Git repository; folders are directories, documents are .md
   seed-tokens.json               development seed only
 ```
 
-Back up the whole directory. Git repositories and the database must be captured together; stop the app first, or accept that a live backup is a point-in-time approximation. The compose project's volume is `mdspace_folio-data`.
+Back up the whole directory. Git repositories and the database must be captured together; stop the app first, or accept that a live backup is a point-in-time approximation. The compose project's volume is `nocs_nocs-data`.
 
 ```bash
-docker compose stop folio
+docker compose stop nocs
 sudo install -d -m 0700 -o 10001 -g 10001 ./backup   # container runs as uid 10001; never use chmod 777
 docker compose run --rm --no-deps --entrypoint pnpm \
-  -e FOLIO_DATA_DIR=/data -v "$PWD/backup:/backup" folio \
+  -e NOCS_DATA_DIR=/data -v "$PWD/backup:/backup" nocs \
   backup --data /data --out /backup --force
-docker compose start folio
+docker compose start nocs
 ```
 
 Restoring onto a clean installation:
@@ -134,9 +134,9 @@ Restoring onto a clean installation:
 ```bash
 docker compose down -v
 docker compose run --rm --no-deps --user 0:0 --entrypoint sh \
-  -e FOLIO_DATA_DIR=/data -v "$PWD/backup:/backup:ro" folio \
-  -c 'mkdir -p /data && chown 10001:10001 /data && chmod 0700 /data && exec gosu folio pnpm restore --data /data --from /backup --force'
-FOLIO_SEED_DEMO=0 docker compose up -d
+  -e NOCS_DATA_DIR=/data -v "$PWD/backup:/backup:ro" nocs \
+  -c 'mkdir -p /data && chown 10001:10001 /data && chmod 0700 /data && exec gosu nocs pnpm restore --data /data --from /backup --force'
+NOCS_SEED_DEMO=0 docker compose up -d
 ```
 
 `restore` runs migrations, reconciles files and Git, and rebuilds the search index. The search index is always rebuildable with `pnpm reindex`. See the full operator guides:
@@ -170,7 +170,7 @@ There is no document or folder rename/delete in this MVP. Empty folders are meta
 
 - Revision = the last Git commit that touched the document path.
 - Updates require `baseRevision`; a mismatch returns a conflict and never overwrites the committed version.
-- Commit trailers record `MdSpace-Document`, `MdSpace-Actor`, `MdSpace-Actor-Type`, `MdSpace-Source`, `MdSpace-Request`, `MdSpace-Content-SHA256`, `MdSpace-Base-Revision`, and `MdSpace-Restore-Of`.
+- Commit trailers record `Nocs-Document`, `Nocs-Actor`, `Nocs-Actor-Type`, `Nocs-Source`, `Nocs-Request`, `Nocs-Content-SHA256`, `Nocs-Base-Revision`, and `Nocs-Restore-Of`.
 - Restore writes the selected blob as a **new** commit, authored by the restorer.
 - `pnpm reindex` / startup reconciliation commits uncommitted files, imports external `.md` files, and repairs metadata from Git. Git is authoritative.
 - Write intents and idempotency keys let a retried request after a dropped connection receive the original result instead of a false conflict.
@@ -183,13 +183,13 @@ Tokens are created in the UI (`/settings/tokens`) or the HTTP API. A write token
 
 ```bash
 # Claude Code
-claude mcp add --transport http folio http://localhost:3000/api/mcp \
-  --header "Authorization: Bearer mdsp_..."
+claude mcp add --transport http nocs http://localhost:3000/api/mcp \
+  --header "Authorization: Bearer nocs_..."
 
 # MCP Inspector
 npx @modelcontextprotocol/inspector \
   --server-url http://localhost:3000/api/mcp --transport http \
-  --header "Authorization: Bearer mdsp_..."
+  --header "Authorization: Bearer nocs_..."
 ```
 
 The verification suite uses the official `@modelcontextprotocol/client` 2.4.0 (`pnpm verify:mcp`). It runs all four tools, checks authorized-only search, hidden-document not-found behavior, scope denial, revocation, idempotent retries, conflicts, and membership removal.
@@ -225,8 +225,8 @@ Persian and mixed-direction content uses `unicode-bidi: plaintext` inside the re
 ```bash
 pnpm test          # 31 server tests: ACL truth tables, service, search, tokens
 pnpm test:ui       # ui-sdk agent test for the sign-in form
-FOLIO_DATA_DIR=.dev-data pnpm seed:reset
-FOLIO_DATA_DIR=.dev-data pnpm dev &
+NOCS_DATA_DIR=.dev-data pnpm seed:reset
+NOCS_DATA_DIR=.dev-data pnpm dev &
 pnpm verify:mcp    # 18 end-to-end MCP checks
 pnpm test:e2e      # Playwright A1–A5 + RTL/theme, self-seeds .e2e-data
 ```

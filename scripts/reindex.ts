@@ -2,7 +2,7 @@ import path from "node:path"
 
 const dataIndex = process.argv.indexOf("--data")
 if (dataIndex >= 0 && process.argv[dataIndex + 1]) {
-  process.env.FOLIO_DATA_DIR = path.resolve(process.argv[dataIndex + 1])
+  process.env.NOCS_DATA_DIR = path.resolve(process.argv[dataIndex + 1])
 }
 
 async function main() {

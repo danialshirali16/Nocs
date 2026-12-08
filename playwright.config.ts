@@ -13,7 +13,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "FOLIO_DATA_DIR=.e2e-data pnpm exec tsx scripts/seed.ts --reset && FOLIO_DATA_DIR=.e2e-data FOLIO_BASE_URL=http://localhost:3100 FOLIO_ALLOWED_ORIGINS=http://localhost:3100 FOLIO_ALLOWED_HOSTS=localhost:3100 pnpm dev --port 3100",
+      "NOCS_DATA_DIR=.e2e-data pnpm exec tsx scripts/seed.ts --reset && NOCS_DATA_DIR=.e2e-data NOCS_BASE_URL=http://localhost:3100 NOCS_ALLOWED_ORIGINS=http://localhost:3100 NOCS_ALLOWED_HOSTS=localhost:3100 pnpm dev --port 3100",
     url: "http://localhost:3100/api/health",
     reuseExistingServer: false,
     timeout: 180_000,

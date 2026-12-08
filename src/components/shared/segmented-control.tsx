@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({
       onValueChange={(next) => {
         if (next) onValueChange(next as T)
       }}
-      className={cn("folio-segmented", className)}
+      className={cn("nocs-segmented", className)}
     >
       <SegmentedControlIndicator />
       {options.map((option) => (
@@ -44,10 +44,10 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className="folio-segmented-item"
+          className="nocs-segmented-item"
         >
           {option.icon ? (
-            <span aria-hidden="true" className="folio-segmented-icon">
+            <span aria-hidden="true" className="nocs-segmented-icon">
               {option.icon}
             </span>
           ) : null}

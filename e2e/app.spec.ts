@@ -10,7 +10,7 @@ import {
 } from "./helpers"
 
 test("A3: a hidden branch is absent from the tree, direct links, and search", async ({ page }) => {
-  await login(page, "reader@folio.local")
+  await login(page, "reader@nocs.local")
   const tree = page.getByRole("tree", { name: "Workspace documents" })
   await expect(tree).toBeVisible()
   await expect(tree).not.toContainText("HR")
@@ -56,7 +56,7 @@ test("A3: a hidden branch is absent from the tree, direct links, and search", as
 })
 
 test("A2: the cut-off note is readable but not editable by the author", async ({ page }) => {
-  await login(page, "author@folio.local")
+  await login(page, "author@nocs.local")
   const note = dbItem("release notes/editor-handoff.md")
   await page.goto(`/w/product/d/${note.id}`)
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Editor handoff")
@@ -70,7 +70,7 @@ test("A2: the cut-off note is readable but not editable by the author", async ({
 })
 
 test("A1: create and edit in the browser writes the same .md and a revision", async ({ page }) => {
-  await login(page, "editor@folio.local")
+  await login(page, "editor@nocs.local")
   const releaseNotes = dbItem("release notes")
   const filename = uniqueName("e2e")
   await page.goto(`/w/product/f/${releaseNotes.id}`)
@@ -105,7 +105,7 @@ test("A1: create and edit in the browser writes the same .md and a revision", as
 })
 
 test("A4: delegated managers change scope-bound access and cannot escalate", async ({ page }) => {
-  await login(page, "editor@folio.local")
+  await login(page, "editor@nocs.local")
   const releaseNotes = dbItem("release notes")
   const hr = dbItem("hr")
   const outOfScope = await page.goto(`/w/product/f/${hr.id}/access`)
@@ -118,7 +118,7 @@ test("A4: delegated managers change scope-bound access and cannot escalate", asy
   await expect(page.getByText("Ravi Patel").first()).toBeVisible()
 
   await page.context().clearCookies()
-  await login(page, "admin@folio.local")
+  await login(page, "admin@nocs.local")
   await page.goto(`/w/product/f/${hr.id}/access`)
   await page.getByRole("combobox", { name: "User or group" }).click()
   await page.getByRole("option", { name: /Amina Rahimi/ }).click()
@@ -129,7 +129,7 @@ test("A4: delegated managers change scope-bound access and cannot escalate", asy
 })
 
 test("A5: a restore creates a new revision and shows the restored source", async ({ page }) => {
-  await login(page, "editor@folio.local")
+  await login(page, "editor@nocs.local")
   const q4 = dbItem("release notes/2026-q4-release.md")
   await page.goto(`/w/product/d/${q4.id}/edit`)
   await page.getByLabel("Raw Markdown").fill("# 2026 Q4 Release Notes\n\nBrowser edit before restore.\n")
@@ -147,7 +147,7 @@ test("A5: a restore creates a new revision and shows the restored source", async
 })
 
 test("sidebar menus open with their group labels", async ({ page }) => {
-  await login(page, "reader@folio.local")
+  await login(page, "reader@nocs.local")
   await page.getByRole("button", { name: /Account menu/ }).click()
   await expect(page.getByRole("menuitem", { name: "Tokens and access" })).toBeVisible()
   await page.keyboard.press("Escape")
@@ -159,7 +159,7 @@ test("sidebar menus open with their group labels", async ({ page }) => {
 })
 
 test("reading direction and theme follow the document and the cookie", async ({ page }) => {
-  await login(page, "reader@folio.local")
+  await login(page, "reader@nocs.local")
   const persian = dbItem("release notes/یادداشت-انتشار.md")
   await page.goto(`/w/product/d/${persian.id}`)
   await expect(page.getByRole("heading", { level: 1 })).toContainText("یادداشت انتشار")
@@ -170,13 +170,13 @@ test("reading direction and theme follow the document and the cookie", async ({ 
   expect(bidi).toBe("plaintext")
 
   await page.evaluate(() => {
-    document.cookie = "folio_theme=light; path=/"
+    document.cookie = "nocs_theme=light; path=/"
   })
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/light/)
 
   await page.evaluate(() => {
-    document.cookie = "folio_theme=dark; path=/"
+    document.cookie = "nocs_theme=dark; path=/"
   })
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
@@ -185,7 +185,7 @@ test("reading direction and theme follow the document and the cookie", async ({ 
 test("T09: evidence-backed proposal review prototype supports keyboard, stale/conflict gating, and narrow layouts", async ({
   page,
 }) => {
-  await login(page, "editor@folio.local")
+  await login(page, "editor@nocs.local")
   await page.goto("/prototype/review")
 
   // Prototype disclaimer clearly separates prototype from live production documents.

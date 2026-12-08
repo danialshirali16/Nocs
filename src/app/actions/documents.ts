@@ -23,7 +23,7 @@ function failure(error: unknown): { ok: false; error: { code: string; message: s
       error: { code: error.code, message: error.message, ...(error.details ?? {}) },
     }
   }
-  console.error("[folio:action]", error)
+  console.error("[nocs:action]", error)
   return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
 }
 

@@ -1,6 +1,6 @@
 # Private Deployment, HTTPS, Backup, Upgrade & Rollback Guide
 
-**Applies to:** Nocs / Folio `v0.2.0`+ single-instance self-hosted installations  
+**Applies to:** Nocs `v0.2.0`+ single-instance self-hosted installations  
 **Assigned operator role:** One named platform/infrastructure operator owns host access, TLS certificates, backups, upgrades, and restores.
 
 ---
@@ -16,7 +16,7 @@
 
 ## 2. Build or load a versioned container image
 
-Pin every installation to an explicit immutable image tag (`FOLIO_VERSION`) rather than `latest`.
+Pin every installation to an explicit immutable image tag (`NOCS_VERSION`) rather than `latest`.
 
 ### Option A — Build locally on the deployment host
 
@@ -28,14 +28,14 @@ Pin every installation to an explicit immutable image tag (`FOLIO_VERSION`) rath
 
 ```bash
 # On build machine:
-./scripts/release-image.sh 0.2.0 --save dist/folio-0.2.0.tar.gz
+./scripts/release-image.sh 0.2.0 --save dist/nocs-0.2.0.tar.gz
 
-# Copy dist/folio-0.2.0.tar.gz and dist/folio-0.2.0.tar.gz.sha256 to the target host, then verify and load:
-shasum -a 256 -c folio-0.2.0.tar.gz.sha256
-gunzip -c folio-0.2.0.tar.gz | docker load
+# Copy dist/nocs-0.2.0.tar.gz and dist/nocs-0.2.0.tar.gz.sha256 to the target host, then verify and load:
+shasum -a 256 -c nocs-0.2.0.tar.gz.sha256
+gunzip -c nocs-0.2.0.tar.gz | docker load
 ```
 
-The image embeds standard OCI metadata (`org.opencontainers.image.version`, `revision`, `created`) and sets `FOLIO_APP_VERSION`, which `/api/health` returns so operators can verify the active release tag.
+The image embeds standard OCI metadata (`org.opencontainers.image.version`, `revision`, `created`) and sets `NOCS_APP_VERSION`, which `/api/health` returns so operators can verify the active release tag.
 
 ---
 
@@ -47,29 +47,29 @@ The image embeds standard OCI metadata (`org.opencontainers.image.version`, `rev
    chmod 0600 .env
    ```
 2. Edit `.env` and set:
-   - `FOLIO_VERSION=0.2.0`
-   - `FOLIO_DOMAIN=docs.example.com`
-   - `FOLIO_BASE_URL=https://docs.example.com`
-   - `FOLIO_ALLOWED_ORIGINS=https://docs.example.com`
-   - `FOLIO_ALLOWED_HOSTS=docs.example.com`
-   - `FOLIO_ADMIN_EMAIL=admin@example.com`
-   - `FOLIO_ADMIN_PASSWORD=<strong-unique-password>`
-   - `FOLIO_SEED_DEMO=0`
+   - `NOCS_VERSION=0.2.0`
+   - `NOCS_DOMAIN=docs.example.com`
+   - `NOCS_BASE_URL=https://docs.example.com`
+   - `NOCS_ALLOWED_ORIGINS=https://docs.example.com`
+   - `NOCS_ALLOWED_HOSTS=docs.example.com`
+   - `NOCS_ADMIN_EMAIL=admin@example.com`
+   - `NOCS_ADMIN_PASSWORD=<strong-unique-password>`
+   - `NOCS_SEED_DEMO=0`
 3. Review [deploy/Caddyfile](../../deploy/Caddyfile):
    - Public DNS: automatic Let's Encrypt HTTPS works out of the box.
    - Internal hostname / corporate CA: uncomment `tls internal` or mount your org cert/key and use `tls /etc/caddy/certs/server.crt /etc/caddy/certs/server.key`.
    - `flush_interval -1` is enabled so MCP Streamable HTTP / SSE responses stream without proxy buffering.
-   - Because `FOLIO_BASE_URL` uses `https://`, session cookies automatically enforce `__Host-` and `Secure`.
+   - Because `NOCS_BASE_URL` uses `https://`, session cookies automatically enforce `__Host-` and `Secure`.
 4. Start the private HTTPS stack:
    ```bash
    docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d
    ```
-   When the HTTPS overlay is active, the `folio` container does **not** expose port `3000` on the host; only Caddy (`80`/`443`) is reachable externally.
+   When the HTTPS overlay is active, the `nocs` container does **not** expose port `3000` on the host; only Caddy (`80`/`443`) is reachable externally.
 5. Verify health and first-boot administrator creation:
    ```bash
    curl -sf https://docs.example.com/api/health
    ```
-   Confirm `"ok": true`, `"version": "0.2.0"`, `"pendingIntents": 0`. Sign in with `FOLIO_ADMIN_EMAIL` / `FOLIO_ADMIN_PASSWORD`.
+   Confirm `"ok": true`, `"version": "0.2.0"`, `"pendingIntents": 0`. Sign in with `NOCS_ADMIN_EMAIL` / `NOCS_ADMIN_PASSWORD`.
 
 ---
 
@@ -79,31 +79,31 @@ Backups contain private Markdown files, Git history, user accounts, password has
 
 ### Host storage permissions
 
-- The container runs as non-root user `folio` (**uid `10001`**, **gid `10001`**).
+- The container runs as non-root user `nocs` (**uid `10001`**, **gid `10001`**).
 - Create backup directories owned by `10001:10001` with mode `0700` (accessible only to the container service user and root):
   ```bash
-  sudo install -d -m 0700 -o 10001 -g 10001 /var/backups/folio
+  sudo install -d -m 0700 -o 10001 -g 10001 /var/backups/nocs
   ```
-- `scripts/backup.ts` enforces `0700` on the backup directory and `workspaces/`, and `0600` on `mdspace.db` and `manifest.json`.
+- `scripts/backup.ts` enforces `0700` on the backup directory and `workspaces/`, and `0600` on `nocs.db` and `manifest.json`.
 - Sync backups off-host to encrypted, access-controlled storage (e.g., encrypted S3/Restic/Borg repository) readable only by the backup operator.
 
 ### Consistent backup procedure (zero data loss for the snapshot)
 
 ```bash
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP_DIR="/var/backups/folio/${STAMP}"
+BACKUP_DIR="/var/backups/nocs/${STAMP}"
 sudo install -d -m 0700 -o 10001 -g 10001 "$BACKUP_DIR"
 
 # 1. Stop writes so Git repos and SQLite are captured at the exact same point in time.
-docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml stop folio
+docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml stop nocs
 
 # 2. Capture Git repositories first, then consistent SQLite snapshot + manifest.json.
 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml run --rm --no-deps \
-  --entrypoint pnpm -e FOLIO_DATA_DIR=/data -v "${BACKUP_DIR}:/backup" folio \
+  --entrypoint pnpm -e NOCS_DATA_DIR=/data -v "${BACKUP_DIR}:/backup" nocs \
   backup --data /data --out /backup --force
 
 # 3. Restart the service.
-docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml start folio
+docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml start nocs
 ```
 
 ### Recommended RPO / cadence
@@ -118,23 +118,23 @@ docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml start fo
 To restore a backup onto a fresh volume or replacement host:
 
 ```bash
-BACKUP_DIR="/var/backups/folio/<timestamp>"
+BACKUP_DIR="/var/backups/nocs/<timestamp>"
 
 # 1. Stop the stack and remove the existing volume (only when replacing an instance).
 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml down -v
 
 # 2. Restore workspaces + SQLite + run reconciliation and FTS rebuild onto a fresh /data volume.
 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml run --rm --no-deps \
-  --user 0:0 --entrypoint sh -e FOLIO_DATA_DIR=/data -v "${BACKUP_DIR}:/backup:ro" folio \
-  -c 'mkdir -p /data && chown 10001:10001 /data && chmod 0700 /data && exec gosu folio pnpm restore --data /data --from /backup --force'
+  --user 0:0 --entrypoint sh -e NOCS_DATA_DIR=/data -v "${BACKUP_DIR}:/backup:ro" nocs \
+  -c 'mkdir -p /data && chown 10001:10001 /data && chmod 0700 /data && exec gosu nocs pnpm restore --data /data --from /backup --force'
 
 # 3. Verify read-only alignment diagnostics before reopening traffic.
 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml run --rm --no-deps \
-  --entrypoint pnpm -e FOLIO_DATA_DIR=/data folio \
+  --entrypoint pnpm -e NOCS_DATA_DIR=/data nocs \
   diagnose --data /data
 
 # 4. Start the service and verify /api/health.
-FOLIO_SEED_DEMO=0 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d
+NOCS_SEED_DEMO=0 docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d
 curl -sf https://docs.example.com/api/health
 ```
 
@@ -144,12 +144,12 @@ curl -sf https://docs.example.com/api/health
 
 ### Upgrade to a new version (`vX.Y.Z`)
 
-1. **Pre-upgrade backup:** Complete [Section 4](#4-restricted-backup-storage-and-backup-procedure) and record the backup path (`BACKUP_DIR`) and current `FOLIO_VERSION`.
+1. **Pre-upgrade backup:** Complete [Section 4](#4-restricted-backup-storage-and-backup-procedure) and record the backup path (`BACKUP_DIR`) and current `NOCS_VERSION`.
 2. **Load or build the new versioned image** (`./scripts/release-image.sh X.Y.Z` or `docker load`).
-3. **Update `.env`:** Set `FOLIO_VERSION=X.Y.Z` (keep `FOLIO_SEED_DEMO=0`).
+3. **Update `.env`:** Set `NOCS_VERSION=X.Y.Z` (keep `NOCS_SEED_DEMO=0`).
 4. **Deploy the new container:**
    ```bash
-   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d folio
+   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d nocs
    ```
 5. **Verify:**
    - `curl -sf https://docs.example.com/api/health` shows `"ok": true`, `"version": "X.Y.Z"`, `"startupReconciled": true`, `"pendingIntents": 0`.
@@ -160,14 +160,14 @@ curl -sf https://docs.example.com/api/health
 
 1. **Stop the upgraded container:**
    ```bash
-   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml stop folio
+   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml stop nocs
    ```
 2. **Restore the pre-upgrade backup** (required whenever the newer release applied a SQLite schema migration or writes occurred after upgrade):
-   - Follow Steps 1–3 of [Section 5](#5-clean-instance-restore-procedure) using the pre-upgrade `BACKUP_DIR` and `FOLIO_VERSION=PREV`.
-   - *(If no schema migration ran and no post-upgrade writes need reverting, reverting `FOLIO_VERSION=PREV` and starting `folio` is sufficient.)*
-3. **Set `FOLIO_VERSION=PREV` in `.env` and start:**
+   - Follow Steps 1–3 of [Section 5](#5-clean-instance-restore-procedure) using the pre-upgrade `BACKUP_DIR` and `NOCS_VERSION=PREV`.
+   - *(If no schema migration ran and no post-upgrade writes need reverting, reverting `NOCS_VERSION=PREV` and starting `nocs` is sufficient.)*
+3. **Set `NOCS_VERSION=PREV` in `.env` and start:**
    ```bash
-   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d folio
+   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d nocs
    ```
 4. **Verify `/api/health`** reports `"version": "PREV"`, `"ok": true`, `"pendingIntents": 0`, and `diagnose` exits `0`.
 
@@ -181,7 +181,7 @@ Executed via [scripts/rehearse-backup-restore.ts](../../scripts/rehearse-backup-
 
 | Check | Measured result |
 | --- | --- |
-| Backup directory permissions | `0700` (`mdspace.db`: `0600`, `manifest.json`: `0600`) |
+| Backup directory permissions | `0700` (`nocs.db`: `0600`, `manifest.json`: `0600`) |
 | Backup duration (7 docs, 7 Git commits, 12 ACL rules) | **287 ms** |
 | Clean restore + reconcile + FTS rebuild | **428 ms** |
 | **Total clean-instance RTO** (restore + reindex + production boot + `/api/health` ready) | **1,364 ms (~1.4 s)** |
@@ -191,5 +191,5 @@ Executed via [scripts/rehearse-backup-restore.ts](../../scripts/rehearse-backup-
 
 ### Docker configuration & container rehearsal script
 
-- Validated both standalone `docker-compose.yml` and the Caddy HTTPS overlay (`FOLIO_DOMAIN=docs.example.com docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml config --quiet`) with exit code `0`.
+- Validated both standalone `docker-compose.yml` and the Caddy HTTPS overlay (`NOCS_DOMAIN=docs.example.com docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml config --quiet`) with exit code `0`.
 - Full containerized clean-install, upgrade (`0.2.0-rc1` → `0.2.0`), rollback (`0.2.0` → `0.2.0-rc1` onto a clean volume), and restricted backup/restore rehearsal is automated in [scripts/docker-rehearse.sh](../../scripts/docker-rehearse.sh) (run on a host with a running Docker daemon before tagging `v0.2.0` in T11).

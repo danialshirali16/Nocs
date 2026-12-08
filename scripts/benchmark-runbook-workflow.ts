@@ -9,11 +9,11 @@ import { performance } from "node:perf_hooks"
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { chromium } from "@playwright/test"
 
-const PORT = Number(process.env.FOLIO_BENCHMARK_PORT ?? 3120)
+const PORT = Number(process.env.NOCS_BENCHMARK_PORT ?? 3120)
 const BASE_URL = `http://localhost:${PORT}`
-const ADMIN_EMAIL = "admin@folio.local"
-const REVIEWER_EMAIL = "editor@folio.local"
-const DEMO_PASSWORD = process.env.FOLIO_SEED_PASSWORD ?? "folio-demo-123"
+const ADMIN_EMAIL = "admin@nocs.local"
+const REVIEWER_EMAIL = "editor@nocs.local"
+const DEMO_PASSWORD = process.env.NOCS_SEED_PASSWORD ?? "nocs-demo-123"
 const SAMPLE_DIR = path.resolve("docs/sample-runbooks/platform-runbooks")
 const CANARY_TOKEN = "CONFIDENTIAL-CANARY-9941"
 const OLD_LINK = "https://status.internal/dashboard"
@@ -77,7 +77,7 @@ async function connectMcp(token: string): Promise<Client> {
     requestInit: { headers: { Authorization: `Bearer ${token}` } },
   })
   const client = new Client({
-    name: "mdspace-t10-benchmark",
+    name: "nocs-t10-benchmark",
     version: "0.2.0",
   })
   await client.connect(transport)
@@ -130,10 +130,10 @@ async function stopServer(child: ChildProcess | null): Promise<void> {
   })
 }
 
-async function benchmarkMdSpace(tmpRoot: string) {
-  const dataDir = path.join(tmpRoot, "mdspace-data")
-  const backupDir = path.join(tmpRoot, "mdspace-backup")
-  const restoredDir = path.join(tmpRoot, "mdspace-restored")
+async function benchmarkNocs(tmpRoot: string) {
+  const dataDir = path.join(tmpRoot, "nocs-data")
+  const backupDir = path.join(tmpRoot, "nocs-backup")
+  const restoredDir = path.join(tmpRoot, "nocs-restored")
   let server: ChildProcess | null = null
 
   try {
@@ -141,7 +141,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
     const setupStart = performance.now()
     const seedStart = performance.now()
     runPnpm(["exec", "tsx", "scripts/seed.ts", "--data", dataDir, "--reset"], {
-      FOLIO_DATA_DIR: dataDir,
+      NOCS_DATA_DIR: dataDir,
     })
     const seedMs = Math.round(performance.now() - seedStart)
 
@@ -161,7 +161,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
         dataDir,
         "--strict-links",
       ],
-      { FOLIO_DATA_DIR: dataDir }
+      { NOCS_DATA_DIR: dataDir }
     )
     const importSummary = JSON.parse(importRaw) as {
       ok: boolean
@@ -196,11 +196,11 @@ async function benchmarkMdSpace(tmpRoot: string) {
         "--data",
         dataDir,
       ],
-      { FOLIO_DATA_DIR: dataDir }
+      { NOCS_DATA_DIR: dataDir }
     )
 
     // Restrict Executive Incident Comp (inherit_acl = 0, admin only) and grant Mei Chen edit on Platform Runbooks.
-    const db = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+    const db = new DatabaseSync(path.join(dataDir, "nocs.db"))
     db.exec("PRAGMA busy_timeout = 5000")
     const workspace = db
       .prepare("SELECT id, slug FROM workspaces WHERE slug = ?")
@@ -237,7 +237,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
     const agentId = randomUUID()
     db.prepare(
       "INSERT INTO users (id, email, name, password_hash, is_agent, is_admin, active, created_at) VALUES (?, ?, ?, NULL, 1, 0, 1, ?)"
-    ).run(agentId, "agent.benchmark@folio.local", "Runbook Triage Agent", now)
+    ).run(agentId, "agent.benchmark@nocs.local", "Runbook Triage Agent", now)
     db.prepare("INSERT INTO group_members (group_id, user_id) VALUES (?, ?)").run(
       allStaff.id,
       agentId
@@ -263,9 +263,9 @@ async function benchmarkMdSpace(tmpRoot: string) {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        FOLIO_DATA_DIR: dataDir,
-        FOLIO_BASE_URL: BASE_URL,
-        FOLIO_APP_VERSION: "0.2.0",
+        NOCS_DATA_DIR: dataDir,
+        NOCS_BASE_URL: BASE_URL,
+        NOCS_APP_VERSION: "0.2.0",
       },
       stdio: "ignore",
     })
@@ -366,7 +366,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
     })
 
     // Confirm agent cannot write outside approved Platform Runbooks folder (e.g., Handbook).
-    const dbCheck = new DatabaseSync(path.join(dataDir, "mdspace.db"), { readOnly: true })
+    const dbCheck = new DatabaseSync(path.join(dataDir, "nocs.db"), { readOnly: true })
     const handbookDoc = dbCheck
       .prepare(
         "SELECT i.id, d.current_revision FROM items i JOIN documents d ON d.item_id = i.id WHERE i.workspace_id = ? AND i.kind = 'document' AND i.path_key LIKE 'handbook/%' LIMIT 1"
@@ -483,18 +483,18 @@ async function benchmarkMdSpace(tmpRoot: string) {
 
     // --- Phase 5: Full Installation Backup & Clean Restore (RTO / RPO) ---
     const backupStart = performance.now()
-    runPnpm(["backup", "--data", dataDir, "--out", backupDir], { FOLIO_DATA_DIR: dataDir })
+    runPnpm(["backup", "--data", dataDir, "--out", backupDir], { NOCS_DATA_DIR: dataDir })
     const backupMs = Math.round(performance.now() - backupStart)
 
     const restoreStart = performance.now()
     runPnpm(["restore", "--data", restoredDir, "--from", backupDir, "--force"], {
-      FOLIO_DATA_DIR: restoredDir,
+      NOCS_DATA_DIR: restoredDir,
     })
-    const diagRaw = runPnpm(["diagnose", "--data", restoredDir], { FOLIO_DATA_DIR: restoredDir })
+    const diagRaw = runPnpm(["diagnose", "--data", restoredDir], { NOCS_DATA_DIR: restoredDir })
     const diag = JSON.parse(diagRaw) as { healthy?: boolean; ok?: boolean }
     const restoreRtoMs = Math.round(performance.now() - restoreStart)
 
-    const restoredDb = new DatabaseSync(path.join(restoredDir, "mdspace.db"), { readOnly: true })
+    const restoredDb = new DatabaseSync(path.join(restoredDir, "nocs.db"), { readOnly: true })
     const docCount = (restoredDb.prepare("SELECT COUNT(*) as c FROM items WHERE kind = 'document'").get() as { c: number }).c
     const aclCount = (restoredDb.prepare("SELECT COUNT(*) as c FROM acl_entries").get() as { c: number }).c
     const groupCount = (restoredDb.prepare("SELECT COUNT(*) as c FROM groups").get() as { c: number }).c
@@ -515,7 +515,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
     )
 
     return {
-      product: "Nocs (Folio)",
+      product: "Nocs",
       version: String(health.version ?? "0.2.0"),
       measurementType: "measured_live_isolated_instance",
       setup: {
@@ -733,9 +733,9 @@ async function benchmarkGitPrWorkflow(tmpRoot: string) {
 }
 
 async function main() {
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "folio-t10-benchmark-"))
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-t10-benchmark-"))
   try {
-    const mdSpace = await benchmarkMdSpace(tmpRoot)
+    const nocs = await benchmarkNocs(tmpRoot)
     const gitPr = await benchmarkGitPrWorkflow(tmpRoot)
 
     const report = {
@@ -746,7 +746,7 @@ async function main() {
         oldLink: OLD_LINK,
         newLink: NEW_LINK,
       },
-      mdSpace,
+      nocs,
       gitPr,
       environment: {
         node: process.version,

@@ -358,7 +358,7 @@ export function UsersAdmin({ users }: { users: UserRow[] }) {
                 type="email"
                 value={email}
                 onValueChange={setEmail}
-                placeholder={isAgent ? "agent.release@folio.local" : "jordan@folio.local"}
+                placeholder={isAgent ? "agent.release@nocs.local" : "jordan@nocs.local"}
                 required
               />
             </Field>

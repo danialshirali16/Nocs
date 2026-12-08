@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 
-import { FolioMark } from "@/components/shared/folio-mark"
+import { NocsMark } from "@/components/shared/nocs-mark"
 import { SettingsRail } from "@/components/settings/settings-nav"
 import { AppShell } from "@/components/shell/app-shell"
 import { PageTopBar } from "@/components/shell/page-top-bar"
@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         userName={user.name}
         userIsAgent={Boolean(user.is_agent)}
       />
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto bg-background">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto bg-background">
         <div className="mx-auto w-full max-w-[820px] px-6 pb-24 pt-8 sm:px-10">
           {children}
         </div>
@@ -65,8 +65,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="sticky top-0 z-30 flex h-11 shrink-0 items-center gap-3 overflow-x-auto border-b border-border/80 bg-background/95 px-5 backdrop-blur md:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <FolioMark />
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">Folio</span>
+          <NocsMark />
+          <span className="text-[14px] font-semibold tracking-[-0.01em]">Nocs</span>
           <span className="text-muted-foreground/50">/</span>
           <span className="text-[13.5px] text-foreground">Organization</span>
         </Link>

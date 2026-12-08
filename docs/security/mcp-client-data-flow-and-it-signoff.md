@@ -1,6 +1,6 @@
 # Qualified MCP Client Setup, Data Flow & Customer IT Sign-Off
 
-**Applies to:** Nocs / Folio `v0.2.0` private pilots  
+**Applies to:** Nocs `v0.2.0` private pilots  
 **Last qualified:** 8 December 2026  
 **Qualification evidence:** [docs/handoff-evidence/mcp-qualification.json](../handoff-evidence/mcp-qualification.json)
 
@@ -10,18 +10,18 @@
 
 | Layer | Qualified Version / Setup | Notes |
 | --- | --- | --- |
-| **Workspace Host (MCP Server)** | Nocs / Folio `v0.2.0` (`@modelcontextprotocol/server` `2.4.0`, Streamable HTTP `POST /api/mcp`) | Self-hosted on customer infrastructure. Protocol revision **2026-07-28** (with stateless 2025 fallback). Makes **zero** outbound calls to external SaaS or model APIs. |
+| **Workspace Host (MCP Server)** | Nocs `v0.2.0` (`@modelcontextprotocol/server` `2.4.0`, Streamable HTTP `POST /api/mcp`) | Self-hosted on customer infrastructure. Protocol revision **2026-07-28** (with stateless 2025 fallback). Makes **zero** outbound calls to external SaaS or model APIs. |
 | **Verified MCP Transport SDK** | `@modelcontextprotocol/client` `2.4.0` (`pnpm verify:mcp-qualify`) | Verified **10/10** end-to-end scoped draft-edit, ACL boundary, Git trailer, and instant revocation checks against a private production instance. |
 | **Recommended Pilot Operator Client** | **Claude Code `2.1.339`** (HTTP MCP transport) | Connects directly to `https://<your-host>/api/mcp` with `Authorization: Bearer <token>`. |
 | **Model Provider (Customer-Selected)** | **Claude Sonnet 4.6** via customer-approved commercial / zero-data-retention endpoint (Anthropic Commercial API, AWS Bedrock, or Google Vertex AI) — or a customer-hosted VPC model behind an HTTP-MCP-capable client | Customer IT selects and approves the exact model provider, data-residency region, and retention policy **before** importing live customer documents. |
 
 ### Client configuration (Claude Code `2.1.339`)
 
-Store the Bearer token in the operator's OS keychain or an environment variable (`FOLIO_MCP_TOKEN`) — never commit it to a repository:
+Store the Bearer token in the operator's OS keychain or an environment variable (`NOCS_MCP_TOKEN`) — never commit it to a repository:
 
 ```bash
-claude mcp add --transport http folio https://docs.example.com/api/mcp \
-  --header "Authorization: Bearer ${FOLIO_MCP_TOKEN}"
+claude mcp add --transport http nocs https://docs.example.com/api/mcp \
+  --header "Authorization: Bearer ${NOCS_MCP_TOKEN}"
 ```
 
 Verify the endpoint only exposes the four document tools (`search_documents`, `read_document`, `create_document`, `update_document`) and uses a dedicated named AI agent token scoped to one approved draft folder.
@@ -34,9 +34,9 @@ Verify the endpoint only exposes the four document tools (`search_documents`, `r
 ┌────────────────────────────────────────────────────────────────────────────┐
 │  1. CUSTOMER SERVER (Private Host / VPC)                                   │
 │                                                                            │
-│   [Caddy HTTPS Proxy] ──▶ [Nocs / Folio v0.2.0]                            │
+│   [Caddy HTTPS Proxy] ──▶ [Nocs v0.2.0]                                    │
 │                             ├─ /data/workspaces/<id>/repo/*.md + .git      │
-│                             ├─ /data/mdspace.db (ACLs, SHA-256 token hash) │
+│                             ├─ /data/nocs.db (ACLs, SHA-256 token hash)    │
 │                             └─ Zero outbound SaaS or LLM API calls         │
 └───────────────────────────────────▲────────────────────────────────────────┘
                                     │ HTTPS (TLS 1.2+)
@@ -46,7 +46,7 @@ Verify the endpoint only exposes the four document tools (`search_documents`, `r
 │  2. MCP CONNECTOR (Operator Workstation or Pilot Runner)                   │
 │                                                                            │
 │   [Claude Code 2.1.339 / @modelcontextprotocol/client 2.4.0]               │
-│     ├─ Holds scoped Bearer token (mdsp_...) in OS keychain / 0600 config   │
+│     ├─ Holds scoped Bearer token (nocs_...) in OS keychain / 0600 config   │
 │     ├─ Calls search_documents, read_document, create_document,             │
 │     │  update_document (with baseRevision + idempotencyKey)                │
 │     └─ Forwards ONLY retrieved authorized text + user prompt to LLM        │
@@ -68,8 +68,8 @@ Verify the endpoint only exposes the four document tools (`search_documents`, `r
 | --- | :---: | :---: | :---: |
 | Authorized draft `.md` content & search snippets | Stored | Received on tool call | Sent only when included in active prompt |
 | Unauthorized / hidden folders & documents (e.g., HR) | Stored | **Never sent** (404 / omitted from search) | **Never sent** |
-| Raw Bearer token (`mdsp_...`) | Never stored (SHA-256 hash only) | Stored locally (keychain / `0600`) | **Never sent** |
-| User passwords, sessions, ACL rules, audit logs | Stored (`mdspace.db`) | **Never exposed via MCP** | **Never sent** |
+| Raw Bearer token (`nocs_...`) | Never stored (SHA-256 hash only) | Stored locally (keychain / `0600`) | **Never sent** |
+| User passwords, sessions, ACL rules, audit logs | Stored (`nocs.db`) | **Never exposed via MCP** | **Never sent** |
 | Git authorship & token ID trailers | Written server-side only | Cannot spoof | Cannot spoof |
 
 ---
@@ -112,7 +112,7 @@ Executed `pnpm verify:mcp-qualify` ([scripts/qualify-mcp-draft-edit.ts](../../sc
   6. In-scope draft creation (`oncall-triage.md`) succeeded inside `Runbook Drafts`.
   7. In-scope link correction (`update_document` with `baseRevision` and `idempotencyKey`) committed a new Git revision.
   8. Out-of-scope write to `Handbook` rejected with `forbidden`.
-  9. Real UTF-8 `.md` file persisted with server-verified `MdSpace-Actor-Type: agent`, `MdSpace-Source: mcp`, and `MdSpace-Token` trailers.
+  9. Real UTF-8 `.md` file persisted with server-verified `Nocs-Actor-Type: agent`, `Nocs-Source: mcp`, and `Nocs-Token` trailers.
   10. Token revocation via `DELETE /api/tokens/:id` blocked the very next MCP request immediately.
 
 ---
@@ -122,9 +122,9 @@ Executed `pnpm verify:mcp-qualify` ([scripts/qualify-mcp-draft-edit.ts](../../sc
 Complete before importing customer documents into a `v0.2` private pilot.
 
 ### A. Hosting, Network & Transport
-- [ ] Nocs is deployed on customer-controlled infrastructure behind HTTPS (Caddy or internal reverse proxy) with `FOLIO_BASE_URL`, `FOLIO_ALLOWED_ORIGINS`, and `FOLIO_ALLOWED_HOSTS` pinned to the deployment origin.
+- [ ] Nocs is deployed on customer-controlled infrastructure behind HTTPS (Caddy or internal reverse proxy) with `NOCS_BASE_URL`, `NOCS_ALLOWED_ORIGINS`, and `NOCS_ALLOWED_HOSTS` pinned to the deployment origin.
 - [ ] Host port `3000` is not publicly exposed (`deploy/docker-compose.https.yml` or loopback firewall).
-- [ ] `FOLIO_SEED_DEMO=0` and default demo accounts do not exist on the pilot instance.
+- [ ] `NOCS_SEED_DEMO=0` and default demo accounts do not exist on the pilot instance.
 - [ ] **Long-lived sensitive documents (hybrid TLS 1.3 gate):** If the pilot carries documents that must remain confidential for years, run the workflow from the supported browser and MCP client against the deployed hostname and verify every external connection (browser → proxy, MCP client → proxy, and MCP connector → model provider) negotiates **TLS 1.3 with `X25519MLKEM768`** (or another IT-approved post-quantum hybrid key exchange). Record client versions, TLS termination points, and negotiated groups below, and repeat whenever the client, proxy, or model path changes. If any required hop falls back to classical key exchange or cannot be verified, keep that workflow on sample data until the path passes:
   - Browser (`____________`) → Proxy (`____________`): TLS `______` / Group `________________`
   - MCP client (`____________`) → Proxy (`____________`): TLS `______` / Group `________________`

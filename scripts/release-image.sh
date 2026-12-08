@@ -2,7 +2,7 @@
 set -euo pipefail
 
 VERSION="${1:-0.2.0}"
-IMAGE="${FOLIO_IMAGE:-folio}"
+IMAGE="${NOCS_IMAGE:-nocs}"
 VCS_REF="$(git rev-parse --short HEAD 2>/dev/null || echo 'local')"
 BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 SAVE_PATH=""

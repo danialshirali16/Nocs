@@ -11,7 +11,7 @@ export function RestoreToastListener({
   latestAuthor: string | null
 }) {
   React.useEffect(() => {
-    const key = `folio:restored:${documentId}`
+    const key = `nocs:restored:${documentId}`
     try {
       const value = sessionStorage.getItem(key)
       if (!value) return

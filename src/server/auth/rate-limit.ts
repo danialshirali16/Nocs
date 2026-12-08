@@ -7,14 +7,14 @@ type Entry = {
 }
 
 type RateGlobals = typeof globalThis & {
-  __folioLoginAttempts?: Map<string, Entry>
+  __nocsLoginAttempts?: Map<string, Entry>
 }
 
 const globals = globalThis as RateGlobals
 
 function attempts(): Map<string, Entry> {
-  globals.__folioLoginAttempts ??= new Map()
-  return globals.__folioLoginAttempts
+  globals.__nocsLoginAttempts ??= new Map()
+  return globals.__nocsLoginAttempts
 }
 
 export function loginKey(ip: string, email: string): string {

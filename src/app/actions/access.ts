@@ -10,7 +10,7 @@ type Result = { ok: true } | { ok: false; error: { code: string; message: string
 
 function failure(error: unknown): Result {
   if (isAppError(error)) return { ok: false, error: { code: error.code, message: error.message } }
-  console.error("[folio:acl]", error)
+  console.error("[nocs:acl]", error)
   return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
 }
 

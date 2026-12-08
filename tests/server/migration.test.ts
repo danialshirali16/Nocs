@@ -33,7 +33,7 @@ describe("folder migration and clean Markdown export", () => {
   })
 
   test("inspection flags invalid UTF-8, invalid filenames, and broken relative links", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "folio-inspect-bad-"))
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-inspect-bad-"))
     try {
       await fs.writeFile(
         path.join(dir, "broken.md"),
@@ -48,7 +48,7 @@ describe("folder migration and clean Markdown export", () => {
       expect(report.filenameErrors.some((e) => e.relativePath === "CON.md")).toBe(true)
       expect(report.brokenLinks).toHaveLength(2)
 
-      const strictAttempt = await importMarkdownFolder(demoActor("admin@folio.local"), {
+      const strictAttempt = await importMarkdownFolder(demoActor("admin@nocs.local"), {
         sourceDir: dir,
         workspaceId: demoWorkspace().id,
         destinationPath: "Should Not Import",
@@ -62,8 +62,8 @@ describe("folder migration and clean Markdown export", () => {
   })
 
   test("sample runbooks import cleanly, become searchable with Git history, and export as standalone Markdown", async () => {
-    const admin = demoActor("admin@folio.local")
-    const reader = demoActor("reader@folio.local")
+    const admin = demoActor("admin@nocs.local")
+    const reader = demoActor("reader@nocs.local")
     const workspace = demoWorkspace()
     const dest = `Platform Runbooks ${Date.now()}`
 
@@ -110,8 +110,8 @@ describe("folder migration and clean Markdown export", () => {
     expect(history.revisions[0]?.authorName).toBe("Amina Rahimi")
 
     // Export standalone Markdown for the imported folder and verify byte-for-byte hash parity + clean tree.
-    const exportDir = await fs.mkdtemp(path.join(os.tmpdir(), "folio-export-test-"))
-    const readerExportDir = await fs.mkdtemp(path.join(os.tmpdir(), "folio-export-reader-"))
+    const exportDir = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-export-test-"))
+    const readerExportDir = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-export-reader-"))
     try {
       const exported = await exportWorkspaceMarkdown({
         workspaceId: workspace.id,

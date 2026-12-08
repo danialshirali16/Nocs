@@ -182,7 +182,7 @@ export function ProposalReviewPrototype({
         }
       />
 
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1060px] px-4 pb-24 pt-5 sm:px-8">
           {/* Prototype disclaimer banner */}
           <div

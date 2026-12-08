@@ -14,7 +14,7 @@ function runPnpm(args: string[], env: Record<string, string>): string {
 
 async function main() {
   const sampleDir = path.resolve("docs/sample-runbooks/platform-runbooks")
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "folio-t08-migration-"))
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-t08-migration-"))
   const sourceData = path.join(tmpRoot, "source-data")
   const exportDir = path.join(tmpRoot, "exported-markdown")
   const backupDir = path.join(tmpRoot, "full-backup")
@@ -23,7 +23,7 @@ async function main() {
   try {
     // 1. Seed a clean workspace instance.
     runPnpm(["exec", "tsx", "scripts/seed.ts", "--data", sourceData, "--reset"], {
-      FOLIO_DATA_DIR: sourceData,
+      NOCS_DATA_DIR: sourceData,
     })
 
     // 2. Dry-run import check (validates filenames, UTF-8, and relative links).
@@ -37,13 +37,13 @@ async function main() {
         "--into",
         "Platform Runbooks",
         "--actor",
-        "admin@folio.local",
+        "admin@nocs.local",
         "--data",
         sourceData,
         "--dry-run",
         "--strict-links",
       ],
-      { FOLIO_DATA_DIR: sourceData }
+      { NOCS_DATA_DIR: sourceData }
     )
     const dryRun = JSON.parse(dryRunRaw) as { ok: boolean; brokenLinks: unknown[]; validLinkCount: number }
     if (!dryRun.ok || dryRun.brokenLinks.length !== 0) {
@@ -61,12 +61,12 @@ async function main() {
         "--into",
         "Platform Runbooks",
         "--actor",
-        "admin@folio.local",
+        "admin@nocs.local",
         "--data",
         sourceData,
         "--strict-links",
       ],
-      { FOLIO_DATA_DIR: sourceData }
+      { NOCS_DATA_DIR: sourceData }
     )
     const imported = JSON.parse(importRaw) as {
       ok: boolean
@@ -94,7 +94,7 @@ async function main() {
         sourceData,
         "--force",
       ],
-      { FOLIO_DATA_DIR: sourceData }
+      { NOCS_DATA_DIR: sourceData }
     )
     const exported = JSON.parse(exportRaw) as {
       ok: boolean
@@ -107,7 +107,7 @@ async function main() {
       throw new Error(`Export verification failed: ${exportRaw}`)
     }
 
-    // Verify standalone export contains pure .md files (immediately openable outside Folio).
+    // Verify standalone export contains pure .md files (immediately openable outside Nocs).
     const exportedEntries = (await fs.readdir(exportDir)).sort()
     const sampleFile = await fs.readFile(path.join(exportDir, "oncall-triage.md"), "utf8")
     if (!sampleFile.startsWith("# On-Call Triage Runbook")) {
@@ -116,11 +116,11 @@ async function main() {
 
     // 5. Restore the full backup onto a brand-new empty data directory & verify Git history + ACLs survive.
     runPnpm(["restore", "--data", restoredData, "--from", backupDir, "--force"], {
-      FOLIO_DATA_DIR: restoredData,
+      NOCS_DATA_DIR: restoredData,
     })
-    runPnpm(["diagnose", "--data", restoredData], { FOLIO_DATA_DIR: restoredData })
+    runPnpm(["diagnose", "--data", restoredData], { NOCS_DATA_DIR: restoredData })
 
-    const db = new DatabaseSync(path.join(restoredData, "mdspace.db"), { readOnly: true })
+    const db = new DatabaseSync(path.join(restoredData, "nocs.db"), { readOnly: true })
     const restoredDocs = (db.prepare("SELECT COUNT(*) AS c FROM documents").get() as { c: number }).c
     const restoredAcls = (db.prepare("SELECT COUNT(*) AS c FROM acl_entries").get() as { c: number }).c
     const ws = db.prepare("SELECT id FROM workspaces WHERE slug = 'product'").get() as { id: string }

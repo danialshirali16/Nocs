@@ -50,7 +50,7 @@ async function run(fn: () => unknown | Promise<unknown>): Promise<CallToolResult
 
 export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
   const actor = actorFromAuthInfo(authInfo)
-  const server = new McpServer({ name: "folio", version: "1.0.0" })
+  const server = new McpServer({ name: "nocs", version: "1.0.0" })
 
   server.registerTool(
     "search_documents",

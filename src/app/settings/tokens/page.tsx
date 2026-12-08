@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowLeftIcon } from "lucide-react"
 
-import { FolioMark } from "@/components/shared/folio-mark"
+import { NocsMark } from "@/components/shared/nocs-mark"
 import { SettingsRail } from "@/components/settings/settings-nav"
 import { AppShell } from "@/components/shell/app-shell"
 import { PageTopBar } from "@/components/shell/page-top-bar"
@@ -82,7 +82,7 @@ export default async function TokensPage() {
         userName={user.name}
         userIsAgent={Boolean(user.is_agent)}
       />
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto bg-background">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto bg-background">
         <div className="mx-auto w-full max-w-[820px] px-6 pb-24 pt-8 sm:px-10">
           <TokenManager
             tokens={tokens}
@@ -130,8 +130,8 @@ export default async function TokensPage() {
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="flex h-11 shrink-0 items-center gap-3 border-b border-border/80 px-5 md:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <FolioMark />
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">Folio</span>
+          <NocsMark />
+          <span className="text-[14px] font-semibold tracking-[-0.01em]">Nocs</span>
         </Link>
         <span className="text-muted-foreground/50">/</span>
         <span className="text-[13.5px] text-foreground">Settings</span>

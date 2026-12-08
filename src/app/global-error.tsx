@@ -65,7 +65,7 @@ export default function GlobalError({
             >
               F
             </span>
-            <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>Folio</span>
+            <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>Nocs</span>
           </div>
           <h1
             style={{
@@ -76,7 +76,7 @@ export default function GlobalError({
               margin: "32px 0 0",
             }}
           >
-            Folio could not start
+            Nocs could not start
           </h1>
           <p style={{ color: "var(--ge-muted)", fontSize: 13, lineHeight: "22px", margin: "8px 0 0" }}>
             An unexpected error occurred. Your documents are safe.

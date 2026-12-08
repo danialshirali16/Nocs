@@ -1,4 +1,4 @@
-# Handoff Report — Folio MVP
+# Handoff Report — Nocs MVP
 
 Date: 2026-12-06
 Contract: `product-brief.md`, `agent-prompt.md` (A1–A9)
@@ -26,7 +26,7 @@ pnpm test             → 4 files, 31 tests passed
 pnpm test:ui          → 1 file, 1 test passed (ui-sdk agent test)
 pnpm test:e2e         → 6 Playwright tests passed
 pnpm verify:mcp       → 18/18 checks passed
-docker compose build  → image folio:local
+docker compose build  → image nocs:local
 ```
 
 Evidence captured locally: `docs/handoff-evidence/mcp-smoke.json`. Playwright traces for the acceptance run are produced under `test-results/` when `pnpm test:e2e` runs.
@@ -62,4 +62,4 @@ Evidence captured locally: `docs/handoff-evidence/mcp-smoke.json`. Playwright tr
 - `src/components/editor/` — raw/visual/preview editor with the fidelity gate.
 - `src/components/access/` — direct/inherited/effective access UI.
 - `scripts/{seed,reindex,backup,restore,bootstrap,mcp-smoke}.ts`.
-- `Dockerfile`, `docker-compose.yml`, `README.md`, `DESIGN.md`, `docs/specs/2026-12-06-folio-design.md`.
+- `Dockerfile`, `docker-compose.yml`, `README.md`, `DESIGN.md`, `docs/specs/2026-12-06-nocs-design.md`.

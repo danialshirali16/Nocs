@@ -53,7 +53,7 @@ export function RestoreButton({
       return
     }
     try {
-      sessionStorage.setItem(`folio:restored:${documentId}`, result.revision)
+      sessionStorage.setItem(`nocs:restored:${documentId}`, result.revision)
     } catch {
       // Ignore storage failures.
     }

@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto"
 
 const dataArgIndex = process.argv.indexOf("--data")
 if (dataArgIndex >= 0 && process.argv[dataArgIndex + 1]) {
-  process.env.FOLIO_DATA_DIR = path.resolve(process.argv[dataArgIndex + 1])
+  process.env.NOCS_DATA_DIR = path.resolve(process.argv[dataArgIndex + 1])
 }
 const reset = process.argv.includes("--reset")
-const password = process.env.FOLIO_SEED_PASSWORD ?? "folio-demo-123"
+const password = process.env.NOCS_SEED_PASSWORD ?? "nocs-demo-123"
 
 async function main() {
 const { config } = await import("@/server/config")
@@ -53,12 +53,12 @@ async function makeUser(input: {
   return id
 }
 
-const adminId = await makeUser({ email: "admin@folio.local", name: "Amina Rahimi", isAdmin: true })
-const readerId = await makeUser({ email: "reader@folio.local", name: "Ravi Patel" })
-const authorId = await makeUser({ email: "author@folio.local", name: "Sofia Alvarez" })
-const editorId = await makeUser({ email: "editor@folio.local", name: "Mei Chen" })
-const hrId = await makeUser({ email: "hr@folio.local", name: "Dana Kim" })
-const agentId = await makeUser({ email: "agent.atlas@folio.local", name: "Atlas Agent", isAgent: true })
+const adminId = await makeUser({ email: "admin@nocs.local", name: "Amina Rahimi", isAdmin: true })
+const readerId = await makeUser({ email: "reader@nocs.local", name: "Ravi Patel" })
+const authorId = await makeUser({ email: "author@nocs.local", name: "Sofia Alvarez" })
+const editorId = await makeUser({ email: "editor@nocs.local", name: "Mei Chen" })
+const hrId = await makeUser({ email: "hr@nocs.local", name: "Dana Kim" })
+const agentId = await makeUser({ email: "agent.atlas@nocs.local", name: "Atlas Agent", isAgent: true })
 
 const allStaffId = randomUUID()
 repo.createGroup(allStaffId, "all-staff")
@@ -152,7 +152,7 @@ The product team ships the Q4 release to every workspace on **12 December 2026**
 - [ ] Announcement sent
 
 \`\`\`bash
-folio docs read 2026-Q4-release
+nocs docs read 2026-Q4-release
 \`\`\`
 `,
 })
@@ -195,7 +195,7 @@ await createDocument(adminActor, {
 
 ## First day
 
-1. Sign in with your Folio account.
+1. Sign in with your Nocs account.
 2. Open the **Product** workspace.
 3. Read the release notes and add your name to the team page.
 
@@ -276,9 +276,9 @@ writeFileSync(
     {
       createdAt: nowIso(),
       note: "Development seed secrets. Do not use in production.",
-      agentWrite: { token: agentToken.raw, id: agentToken.id, owner: "agent.atlas@folio.local" },
-      agentRead: { token: agentReadToken.raw, id: agentReadToken.id, owner: "agent.atlas@folio.local" },
-      readerRead: { token: readToken.raw, id: readToken.id, owner: "reader@folio.local" },
+      agentWrite: { token: agentToken.raw, id: agentToken.id, owner: "agent.atlas@nocs.local" },
+      agentRead: { token: agentReadToken.raw, id: agentReadToken.id, owner: "agent.atlas@nocs.local" },
+      readerRead: { token: readToken.raw, id: readToken.id, owner: "reader@nocs.local" },
     },
     null,
     2
@@ -287,14 +287,14 @@ writeFileSync(
 )
 
 const tree = workspaceTree(adminActor, workspaceId)
-console.log("\nFolio demo data seeded.")
+console.log("\nNocs demo data seeded.")
 console.log(`Workspace: ${workspace.slug} (${workspaceId})`)
-console.log(`Sign in:   admin@folio.local / ${password}`)
-console.log(`           reader@folio.local / ${password}`)
-console.log(`           author@folio.local / ${password}`)
-console.log(`           editor@folio.local / ${password}`)
-console.log(`           hr@folio.local / ${password}`)
-console.log(`Agent:     agent.atlas@folio.local (no password)`)
+console.log(`Sign in:   admin@nocs.local / ${password}`)
+console.log(`           reader@nocs.local / ${password}`)
+console.log(`           author@nocs.local / ${password}`)
+console.log(`           editor@nocs.local / ${password}`)
+console.log(`           hr@nocs.local / ${password}`)
+console.log(`Agent:     agent.atlas@nocs.local (no password)`)
 console.log(`Q4 doc:    ${q4.documentId}`)
 console.log(`Restricted:${restricted.documentId} (author is view-only)`)
 console.log(`Tokens written to ${tokenFile}`)

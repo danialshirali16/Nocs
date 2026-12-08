@@ -23,7 +23,7 @@ import {
   seedDemoData,
 } from "./fixtures"
 
-const EDITOR = "editor@folio.local"
+const EDITOR = "editor@nocs.local"
 
 function uniqueName(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}.md`

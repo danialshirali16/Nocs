@@ -31,7 +31,7 @@ export function ReaderScrollMemory({
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const restoring = React.useRef(false)
-  const key = `folio:reader-scroll:${documentId}`
+  const key = `nocs:reader-scroll:${documentId}`
 
   React.useLayoutEffect(() => {
     const node = ref.current

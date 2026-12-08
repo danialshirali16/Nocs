@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-08T10:25:44.514Z",
+  "at": "2026-12-08T10:44:34.412Z",
   "serverBaseUrl": "http://localhost:3110",
   "serverVersion": "0.2.0",
   "qualifiedTransportClient": "@modelcontextprotocol/client@2.4.0",
@@ -12,12 +12,12 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "service": "folio",
+        "service": "nocs",
         "version": "0.2.0",
-        "dataDir": "/var/folders/t0/g8zmjxx91rvbztt0ry1nj65m0000gn/T/folio-t11-mcp.APkI0r",
+        "dataDir": "/var/folders/t0/g8zmjxx91rvbztt0ry1nj65m0000gn/T/nocs-rename-mcp.unxKnm",
         "pendingIntents": 0,
         "startupReconciled": true,
-        "now": "2026-12-08T10:25:44.220Z"
+        "now": "2026-12-08T10:44:34.096Z"
       }
     },
     {
@@ -42,7 +42,7 @@
       "detail": {
         "status": 201,
         "scope": "write",
-        "draftFolderId": "2979900d-6d33-4ad3-8dad-4cd9c8814d7a"
+        "draftFolderId": "3f160b00-142a-4d31-94ef-c5f3797227f8"
       }
     },
     {
@@ -65,8 +65,8 @@
       "detail": {
         "ok": true,
         "structured": {
-          "documentId": "499e5277-ee33-4199-83e4-5b302119e871",
-          "revision": "174a63e0ed0af83e26bd5c8d50f224b86122b110"
+          "documentId": "fd4a78cc-f10c-4821-a519-1063d4395a16",
+          "revision": "16f26217cdf0ba89958443d59a0ac6ac7fec2c05"
         }
       }
     },
@@ -74,12 +74,12 @@
       "name": "in-scope draft link correction succeeds with baseRevision and commits a new revision",
       "ok": true,
       "detail": {
-        "rev1": "174a63e0ed0af83e26bd5c8d50f224b86122b110",
-        "rev2": "a8c9ff5086c1f508db25530f52b27d164c4f7b52",
+        "rev1": "16f26217cdf0ba89958443d59a0ac6ac7fec2c05",
+        "rev2": "7820492c81cfd5d3af1ea835bca26528ff7a0187",
         "updated": {
           "ok": true,
           "structured": {
-            "revision": "a8c9ff5086c1f508db25530f52b27d164c4f7b52"
+            "revision": "7820492c81cfd5d3af1ea835bca26528ff7a0187"
           }
         }
       }
@@ -97,7 +97,7 @@
       "name": "draft edit persists as UTF-8 .md with verified agent/MCP/token Git trailers",
       "ok": true,
       "detail": {
-        "commitBody": "Runbook Pilot Agent\nUpdate Runbook Drafts 1796725544223/oncall-triage.md\n\nMdSpace-Document: 499e5277-ee33-4199-83e4-5b302119e871\nMdSpace-Actor: caa5db40-cbc9-4ee3-947b-6f0261d06325\nMdSpace-Actor-Type: agent\nMdSpace-Source: mcp\nMdSpace-Request: d5e1aa7995a0d3709d3aa6ec170d0b85\nMdSpace-Content-SHA256: 6dbe567e87d352617aa393aef68b6841f0c6144652fc262ac4a02154a8523ffa\nMdSpace-Base-Revision: 174a63e0ed0af83e26bd5c8d50f224b86122b110\nMdSpace-Token: 784ecf04-5c51-4965-8e30-8350cfedfa8e"
+        "commitBody": "Runbook Pilot Agent\nUpdate Runbook Drafts 1796726674100/oncall-triage.md\n\nNocs-Document: fd4a78cc-f10c-4821-a519-1063d4395a16\nNocs-Actor: 93638fb3-9bf9-4a06-b3ca-1063cadfb213\nNocs-Actor-Type: agent\nNocs-Source: mcp\nNocs-Request: 966586ff6a66a9bc5d862a33777b90a8\nNocs-Content-SHA256: 6dbe567e87d352617aa393aef68b6841f0c6144652fc262ac4a02154a8523ffa\nNocs-Base-Revision: 16f26217cdf0ba89958443d59a0ac6ac7fec2c05\nNocs-Token: 3accb343-7a9f-4828-b344-c5cc5f3c4f79"
       }
     },
     {

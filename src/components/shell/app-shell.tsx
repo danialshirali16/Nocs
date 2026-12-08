@@ -24,7 +24,7 @@ import {
 } from "lucide-react"
 
 import { AgentBridge } from "@/components/agent/agent-bridge"
-import { FolioMark } from "@/components/shared/folio-mark"
+import { NocsMark } from "@/components/shared/nocs-mark"
 import { IdentityAvatar } from "@/components/shared/identity-avatar"
 import { PlatformKbd } from "@/components/shared/platform-kbd"
 import { SearchDialog } from "@/components/shell/search-dialog"
@@ -48,7 +48,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useFolioTheme, type ThemeChoice } from "@/components/use-theme"
+import { useNocsTheme, type ThemeChoice } from "@/components/use-theme"
 import { resolveDocumentTitle } from "@/lib/display"
 import {
   Tree,
@@ -82,13 +82,13 @@ export type ShellTreeNode = {
   children?: ShellTreeNode[]
 }
 
-type FolioTreeItem = TreeItemData & {
+type NocsTreeItem = TreeItemData & {
   kind: "folder" | "document"
   canEdit?: boolean
   canManage?: boolean
 }
 
-const SIDEBAR_STORAGE_KEY = "folio:sidebar"
+const SIDEBAR_STORAGE_KEY = "nocs:sidebar"
 const sidebarListeners = new Set<() => void>()
 
 function subscribeSidebar(callback: () => void): () => void {
@@ -125,7 +125,7 @@ function setSidebarCollapsedStored(next: boolean): void {
 }
 
 function expandedStorageKey(slug: string): string {
-  return `folio:tree-expanded:${slug}`
+  return `nocs:tree-expanded:${slug}`
 }
 
 const treeListeners = new Set<() => void>()
@@ -133,7 +133,7 @@ const treeListeners = new Set<() => void>()
 function subscribeTreeExpansion(callback: () => void): () => void {
   treeListeners.add(callback)
   const onStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith("folio:tree-expanded:")) callback()
+    if (event.key?.startsWith("nocs:tree-expanded:")) callback()
   }
   window.addEventListener("storage", onStorage)
   return () => {
@@ -163,7 +163,7 @@ function itemHref(slug: string, node: ShellTreeNode): string {
   return node.kind === "folder" ? `/w/${slug}/f/${node.id}` : `/w/${slug}/d/${node.id}`
 }
 
-function toTreeItems(slug: string, nodes: ShellTreeNode[]): FolioTreeItem[] {
+function toTreeItems(slug: string, nodes: ShellTreeNode[]): NocsTreeItem[] {
   return nodes.map((node) => ({
     value: node.id,
     label:
@@ -211,8 +211,8 @@ function TreeRows({
   items,
   onContextItem,
 }: {
-  items: FolioTreeItem[]
-  onContextItem: (item: FolioTreeItem, x: number, y: number) => void
+  items: NocsTreeItem[]
+  onContextItem: (item: NocsTreeItem, x: number, y: number) => void
 }) {
   return (
     <>
@@ -255,7 +255,7 @@ function TreeRows({
             {branch && item.children && item.children.length > 0 ? (
               <TreeGroup>
                 <TreeRows
-                  items={item.children as FolioTreeItem[]}
+                  items={item.children as NocsTreeItem[]}
                   onContextItem={onContextItem}
                 />
               </TreeGroup>
@@ -268,7 +268,7 @@ function TreeRows({
 }
 
 function ThemeMenu({ compact = false }: { compact?: boolean }) {
-  const { theme, resolvedTheme, setTheme, mounted } = useFolioTheme()
+  const { theme, resolvedTheme, setTheme, mounted } = useNocsTheme()
   const dark = mounted && resolvedTheme === "dark"
   return (
     <DropdownMenu>
@@ -456,8 +456,8 @@ function CollapsedSidebar({
 }) {
   return (
     <div className="flex h-full flex-col items-center gap-2 py-3">
-      <Link href="/" aria-label="Folio home" className="mb-1">
-        <FolioMark />
+      <Link href="/" aria-label="Nocs home" className="mb-1">
+        <NocsMark />
       </Link>
       <Tooltip>
         <TooltipTrigger
@@ -523,7 +523,7 @@ function SidebarContent({
 }) {
   const router = useRouter()
   const treeItems = React.useMemo(
-    () => toTreeItems(activeSlug, root.children ?? []) as FolioTreeItem[],
+    () => toTreeItems(activeSlug, root.children ?? []) as NocsTreeItem[],
     [activeSlug, root]
   )
   const allFolderIds = React.useMemo(() => collectFolders(root.children ?? []), [root])
@@ -563,7 +563,7 @@ function SidebarContent({
     return map
   }, [treeItems])
   const [treeMenu, setTreeMenu] = React.useState<{
-    item: FolioTreeItem
+    item: NocsTreeItem
     x: number
     y: number
   } | null>(null)
@@ -665,7 +665,7 @@ function SidebarContent({
           </span>
         </div>
         <div
-          className="folio-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-3"
+          className="nocs-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-3"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) closeMobile?.()
           }}
@@ -688,7 +688,7 @@ function SidebarContent({
                   router.push(href)
                 }
               }}
-              className="folio-tree w-full max-w-none"
+              className="nocs-tree w-full max-w-none"
             >
               <TreeRows
                 items={treeItems}
@@ -869,7 +869,7 @@ export function AppShell({
 
   React.useEffect(() => {
     try {
-      document.cookie = `folio_last_workspace=${encodeURIComponent(activeSlug)}; Path=/; Max-Age=31536000; SameSite=Lax`
+      document.cookie = `nocs_last_workspace=${encodeURIComponent(activeSlug)}; Path=/; Max-Age=31536000; SameSite=Lax`
     } catch {
       // A cookie failure must not affect navigation.
     }

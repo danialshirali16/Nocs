@@ -9,7 +9,7 @@ function arg(name: string, fallback?: string): string | undefined {
 }
 
 const dataArg = arg("--data")
-if (dataArg) process.env.FOLIO_DATA_DIR = path.resolve(dataArg)
+if (dataArg) process.env.NOCS_DATA_DIR = path.resolve(dataArg)
 
 async function main() {
   const { config } = await import("@/server/config")
@@ -44,8 +44,8 @@ async function main() {
   const manifest: Record<string, unknown> = {
     createdAt: new Date().toISOString(),
     source: config.dataDir,
-    app: "folio",
-    appVersion: process.env.FOLIO_APP_VERSION || pkg.version || "0.1.0",
+    app: "nocs",
+    appVersion: process.env.NOCS_APP_VERSION || pkg.version || "0.1.0",
   }
 
   try {
@@ -56,7 +56,7 @@ async function main() {
       force: true,
     })
     await fs.chmod(workspacesOut, 0o700)
-    const dbOut = path.join(out, "mdspace.db")
+    const dbOut = path.join(out, "nocs.db")
     await fs.rm(dbOut, { force: true })
     const db = getDb()
     const schemaRow = db

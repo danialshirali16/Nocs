@@ -250,7 +250,7 @@ export function FolderView({
         }
       />
 
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
         <FolderListContent
           workspaceSlug={workspaceSlug}
           view={view}

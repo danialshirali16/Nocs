@@ -26,7 +26,7 @@ export function DraftDiff({
           <span className="text-diff-remove-foreground">−{diff.deletions}</span>
         </span>
       </div>
-      <div className="folio-scroll max-h-[46vh] overflow-auto" dir="ltr">
+      <div className="nocs-scroll max-h-[46vh] overflow-auto" dir="ltr">
         <div className="min-w-[520px] font-mono text-[11.5px]">
           {segments.map((segment, index) =>
             segment.kind === "gap" ? (

@@ -19,7 +19,7 @@ export function seedDemoData(): void {
     ["exec", "tsx", "scripts/seed.ts", "--data", ".test-data", "--reset"],
     {
       cwd: process.cwd(),
-      env: { ...process.env, FOLIO_DATA_DIR: path.resolve(".test-data") },
+      env: { ...process.env, NOCS_DATA_DIR: path.resolve(".test-data") },
       stdio: "ignore",
     }
   )
@@ -37,7 +37,7 @@ export function demoActor(email: string, source: "web" | "mcp" = "web"): Actor {
 }
 
 export function agentActor(): Actor {
-  return actorFromUser(demoUser("agent.atlas@folio.local"), "mcp", {
+  return actorFromUser(demoUser("agent.atlas@nocs.local"), "mcp", {
     id: "test-agent-token",
     scopes: "read,write",
   })

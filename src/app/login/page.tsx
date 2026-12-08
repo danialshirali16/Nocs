@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-import { FolioMark } from "@/components/shared/folio-mark"
+import { NocsMark } from "@/components/shared/nocs-mark"
 import { currentUser } from "@/server/auth/current"
 import { LoginForm } from "./login-form"
 
@@ -9,19 +9,19 @@ export const dynamic = "force-dynamic"
 export default async function LoginPage() {
   if (await currentUser()) redirect("/")
   const demoMode =
-    process.env.FOLIO_DEMO_MODE === "1" || process.env.FOLIO_DEMO_MODE === "true"
+    process.env.NOCS_DEMO_MODE === "1" || process.env.NOCS_DEMO_MODE === "true"
   return (
     <main className="flex min-h-dvh flex-col bg-background">
       <div className="flex flex-1 items-center justify-center px-5 py-12">
         <div className="w-full max-w-[360px]">
           <div className="flex items-center gap-2.5">
-            <FolioMark size="md" />
+            <NocsMark size="md" />
             <span className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
-              Folio
+              Nocs
             </span>
           </div>
           <h1 className="mt-8 text-[28px] leading-9 font-bold tracking-[-0.025em] text-foreground">
-            Sign in to Folio
+            Sign in to Nocs
           </h1>
           <p className="mt-1.5 text-[13.5px] leading-5 text-muted-foreground">
             Use your organization account to open your workspaces.

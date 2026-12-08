@@ -8,8 +8,8 @@ export default defineConfig({
     fileParallelism: false,
     globalSetup: ["./tests/server/global-setup.ts"],
     env: {
-      FOLIO_DATA_DIR: path.resolve(".test-data"),
-      FOLIO_BASE_URL: "http://localhost:3000",
+      NOCS_DATA_DIR: path.resolve(".test-data"),
+      NOCS_BASE_URL: "http://localhost:3000",
     },
     testTimeout: 30_000,
     hookTimeout: 60_000,

@@ -45,7 +45,7 @@ import {
   seedDemoData,
 } from "./fixtures"
 
-const EDITOR = "editor@folio.local"
+const EDITOR = "editor@nocs.local"
 
 function computeRequestIdentity(
   actor: ReturnType<typeof demoActor>,
@@ -269,7 +269,7 @@ describe("startup reconciliation, FTS self-healing, and crash recovery", () => {
     })
     beginWriteRequest(identity.scopeId, key, identity.requestHash)
     await fs.writeFile(path.join(repo, item.path), nextMarkdown, "utf8")
-    const orphanTmp = path.join(repo, path.dirname(item.path), ".folio-tmp-orphaned")
+    const orphanTmp = path.join(repo, path.dirname(item.path), ".nocs-tmp-orphaned")
     await fs.writeFile(orphanTmp, "partial", "utf8")
 
     // Startup reconciliation commits with the verified agent attribution & cleans up temp file.

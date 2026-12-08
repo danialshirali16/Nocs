@@ -188,7 +188,7 @@ export async function AccessScreen({
         <div className="flex min-h-0 flex-1 border-t border-border/75">
           <ReaderScrollMemory
             documentId={document.id}
-            className="folio-scroll hidden min-w-0 flex-1 overflow-y-auto lg:block"
+            className="nocs-scroll hidden min-w-0 flex-1 overflow-y-auto lg:block"
           >
             <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
               <ReaderArticle document={document} latest={latest} />
@@ -200,7 +200,7 @@ export async function AccessScreen({
         </div>
       ) : folderView ? (
         <div className="flex min-h-0 flex-1 border-t border-border/75">
-          <div className="folio-scroll hidden min-w-0 flex-1 overflow-y-auto lg:block">
+          <div className="nocs-scroll hidden min-w-0 flex-1 overflow-y-auto lg:block">
             <FolderListContent
               workspaceSlug={workspaceSlug}
               view={folderView}

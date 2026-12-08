@@ -1,6 +1,6 @@
 # Migration & Clean Markdown Export Guide
 
-**Applies to:** Nocs / Folio `v0.2.0`+  
+**Applies to:** Nocs `v0.2.0`+  
 **Last rehearsed:** 8 December 2026  
 **Sample runbook dataset:** [docs/sample-runbooks/platform-runbooks](../sample-runbooks/platform-runbooks)
 
@@ -22,7 +22,7 @@ To avoid stale duplicate runbooks across tools, agree on three explicit rules wi
 
 Always run `--dry-run --strict-links` first. It inspects every file in the source folder without modifying the workspace and reports:
 - Invalid filenames, reserved OS names, or case-insensitive path collisions
-- Invalid UTF-8 byte sequences, NUL bytes, or files exceeding `FOLIO_DOCUMENT_MAX_BYTES`
+- Invalid UTF-8 byte sequences, NUL bytes, or files exceeding `NOCS_DOCUMENT_MAX_BYTES`
 - Broken or root-escaping relative Markdown links (`[text](./target.md)`)
 - Skipped non-Markdown files and symlinks
 
@@ -32,12 +32,12 @@ pnpm import:folder \
   --from ./docs/sample-runbooks/platform-runbooks \
   --workspace product \
   --into "Platform Runbooks" \
-  --actor admin@folio.local \
+  --actor admin@nocs.local \
   --dry-run --strict-links
 
 # Docker Compose:
 docker compose run --rm --no-deps --entrypoint pnpm \
-  -e FOLIO_DATA_DIR=/data -v "$PWD/source-runbooks:/import:ro" folio \
+  -e NOCS_DATA_DIR=/data -v "$PWD/source-runbooks:/import:ro" nocs \
   import:folder --from /import --workspace product --into "Platform Runbooks" \
   --actor admin@example.com --data /data --dry-run --strict-links
 ```
@@ -53,7 +53,7 @@ pnpm import:folder \
   --from ./docs/sample-runbooks/platform-runbooks \
   --workspace product \
   --into "Platform Runbooks" \
-  --actor admin@folio.local \
+  --actor admin@nocs.local \
   --strict-links
 ```
 
@@ -82,7 +82,7 @@ pnpm export:markdown \
 # Role-scoped export (exports ONLY documents visible to that user's current ACLs):
 pnpm export:markdown \
   --workspace product \
-  --actor reader@folio.local \
+  --actor reader@nocs.local \
   --out ./reader-export \
   --force
 ```

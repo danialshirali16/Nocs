@@ -6,10 +6,10 @@ import { DatabaseSync } from "node:sqlite"
 
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 
-const base = (process.env.FOLIO_BASE_URL ?? "http://localhost:3110").replace(/\/+$/, "")
-const dataDir = path.resolve(process.env.FOLIO_DATA_DIR ?? ".mcp-qualify-data")
-const adminEmail = process.env.FOLIO_ADMIN_EMAIL ?? "admin@folio.local"
-const adminPassword = process.env.FOLIO_SEED_PASSWORD ?? "folio-demo-123"
+const base = (process.env.NOCS_BASE_URL ?? "http://localhost:3110").replace(/\/+$/, "")
+const dataDir = path.resolve(process.env.NOCS_DATA_DIR ?? ".mcp-qualify-data")
+const adminEmail = process.env.NOCS_ADMIN_EMAIL ?? "admin@nocs.local"
+const adminPassword = process.env.NOCS_SEED_PASSWORD ?? "nocs-demo-123"
 
 type Check = { name: string; ok: boolean; detail?: unknown }
 const checks: Check[] = []
@@ -24,7 +24,7 @@ async function connectMcp(token: string): Promise<Client> {
     requestInit: { headers: { Authorization: `Bearer ${token}` } },
   })
   const client = new Client({
-    name: "mdspace-pilot-qualifier",
+    name: "nocs-pilot-qualifier",
     version: "0.2.0",
   })
   await client.connect(transport)
@@ -92,7 +92,7 @@ async function main() {
   const health = (await healthRes.json()) as { ok?: boolean; version?: string }
   record("private instance /api/health is reachable", healthRes.ok && Boolean(health.ok), health)
 
-  const db = new DatabaseSync(path.join(dataDir, "mdspace.db"))
+  const db = new DatabaseSync(path.join(dataDir, "nocs.db"))
   db.exec("PRAGMA busy_timeout = 5000")
 
   const workspace = db
@@ -119,7 +119,7 @@ async function main() {
   // Create a dedicated pilot agent service account and one approved Drafts folder.
   const stamp = Date.now()
   const agentId = randomUUID()
-  const agentEmail = `agent.runbook-pilot-${stamp}@folio.local`
+  const agentEmail = `agent.runbook-pilot-${stamp}@nocs.local`
   const now = new Date().toISOString()
   db.prepare(
     "INSERT INTO users (id, email, name, password_hash, is_agent, is_admin, active, created_at) VALUES (?, ?, ?, NULL, 1, 0, 1, ?)"
@@ -277,9 +277,9 @@ async function main() {
     "draft edit persists as UTF-8 .md with verified agent/MCP/token Git trailers",
     diskContent.includes("https://status.internal/oncall") &&
       commitBody.includes("Runbook Pilot Agent") &&
-      commitBody.includes("MdSpace-Actor-Type: agent") &&
-      commitBody.includes("MdSpace-Source: mcp") &&
-      commitBody.includes(`MdSpace-Token: ${writeMint.id}`),
+      commitBody.includes("Nocs-Actor-Type: agent") &&
+      commitBody.includes("Nocs-Source: mcp") &&
+      commitBody.includes(`Nocs-Token: ${writeMint.id}`),
     { commitBody: commitBody.trim() }
   )
 

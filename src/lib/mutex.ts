@@ -3,14 +3,14 @@ type LockEntry = {
 }
 
 type MutexGlobals = typeof globalThis & {
-  __folioLocks?: Map<string, LockEntry>
+  __nocsLocks?: Map<string, LockEntry>
 }
 
 const globals = globalThis as MutexGlobals
 
 function locks(): Map<string, LockEntry> {
-  globals.__folioLocks ??= new Map()
-  return globals.__folioLocks
+  globals.__nocsLocks ??= new Map()
+  return globals.__nocsLocks
 }
 
 export async function withKeyLock<T>(key: string, fn: () => Promise<T> | T): Promise<T> {

@@ -8,7 +8,7 @@ function arg(name: string): string | undefined {
 }
 
 const dataArg = arg("--data")
-if (dataArg) process.env.FOLIO_DATA_DIR = path.resolve(dataArg)
+if (dataArg) process.env.NOCS_DATA_DIR = path.resolve(dataArg)
 
 async function walkWorkspaceFiles(repo: string): Promise<{ mdFiles: string[]; tempFiles: string[] }> {
   const mdFiles: string[] = []
@@ -28,7 +28,7 @@ async function walkWorkspaceFiles(repo: string): Promise<{ mdFiles: string[]; te
       if (entry.name === ".git") continue
       const relative = relativeDir ? `${relativeDir}/${entry.name}` : entry.name
       if (entry.name.startsWith(".")) {
-        if (entry.name.startsWith(".folio-tmp-")) {
+        if (entry.name.startsWith(".nocs-tmp-")) {
           tempFiles.push(relative)
         }
         continue

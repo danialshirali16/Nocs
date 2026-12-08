@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# folio data and local test fixtures
+# nocs data and local test fixtures
 /data/
 /.dev-data/
 /.test-data/

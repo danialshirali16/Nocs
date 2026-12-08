@@ -6,7 +6,7 @@ export type ThemeChoice = "light" | "dark" | "system"
 
 function cookieTheme(): ThemeChoice {
   if (typeof document === "undefined") return "system"
-  const match = /(?:^|;\s*)folio_theme=(light|dark|system)(?:;|$)/.exec(document.cookie)
+  const match = /(?:^|;\s*)nocs_theme=(light|dark|system)(?:;|$)/.exec(document.cookie)
   return (match?.[1] as ThemeChoice | undefined) ?? "system"
 }
 
@@ -21,7 +21,7 @@ export function applyTheme(theme: ThemeChoice): "light" | "dark" {
   return dark ? "dark" : "light"
 }
 
-export function useFolioTheme(): {
+export function useNocsTheme(): {
   theme: ThemeChoice
   resolvedTheme: "light" | "dark"
   setTheme: (theme: ThemeChoice) => void
@@ -46,7 +46,7 @@ export function useFolioTheme(): {
   }, [])
 
   const setTheme = React.useCallback((next: ThemeChoice) => {
-    document.cookie = `folio_theme=${next}; path=/; max-age=31536000; samesite=lax`
+    document.cookie = `nocs_theme=${next}; path=/; max-age=31536000; samesite=lax`
     setThemeState(next)
     setResolvedTheme(applyTheme(next))
   }, [])

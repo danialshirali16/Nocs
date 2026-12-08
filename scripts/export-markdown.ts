@@ -8,7 +8,7 @@ function arg(name: string): string | undefined {
 }
 
 const dataArg = arg("--data")
-if (dataArg) process.env.FOLIO_DATA_DIR = path.resolve(dataArg)
+if (dataArg) process.env.NOCS_DATA_DIR = path.resolve(dataArg)
 
 async function main() {
   const workspaceArg = arg("--workspace")

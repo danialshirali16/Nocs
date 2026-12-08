@@ -45,9 +45,9 @@ export async function runGit(
         "-c",
         "safe.directory=*",
         "-c",
-        "user.name=Folio",
+        "user.name=Nocs",
         "-c",
-        "user.email=folio@localhost",
+        "user.email=nocs@localhost",
         "-c",
         "commit.gpgsign=false",
         "-c",
@@ -133,7 +133,7 @@ export async function latestAuthorsByPath(
       "log",
       "-n",
       "250",
-      "--format=%x1e%an%x1f%(trailers:key=MdSpace-Actor-Type,valueonly=true,separator= )%x1f%(trailers:key=MdSpace-Source,valueonly=true,separator= )%x1f",
+      "--format=%x1e%an%x1f%(trailers:key=Nocs-Actor-Type,valueonly=true,separator= )%x1f%(trailers:key=Nocs-Source,valueonly=true,separator= )%x1f",
       "--name-only",
     ])
     for (const record of stdout.split("\x1e")) {
@@ -209,7 +209,7 @@ export async function findCommitByRequest(repo: string, requestId: string): Prom
       "log",
       "--all",
       "--fixed-strings",
-      `--grep=MdSpace-Request: ${requestId}`,
+      `--grep=Nocs-Request: ${requestId}`,
       "--format=%H",
       "-1",
     ])
@@ -235,7 +235,7 @@ export async function revisionInfo(repo: string, revision: string): Promise<Revi
     const subject = lines[0] ?? ""
     const trailers: GitTrailers = {}
     for (const line of lines) {
-      const match = /^MdSpace-([A-Za-z-]+):\s*(.*)$/.exec(line.trim())
+      const match = /^Nocs-([A-Za-z-]+):\s*(.*)$/.exec(line.trim())
       if (match) trailers[match[1]] = match[2].trim()
     }
     return {
@@ -271,7 +271,7 @@ export async function listRevisions(repo: string, relativePath: string): Promise
       const lines = body.split("\n")
       const trailers: GitTrailers = {}
       for (const line of lines) {
-        const match = /^MdSpace-([A-Za-z-]+):\s*(.*)$/.exec(line.trim())
+        const match = /^Nocs-([A-Za-z-]+):\s*(.*)$/.exec(line.trim())
         if (match) trailers[match[1]] = match[2].trim()
       }
       return {
@@ -298,7 +298,7 @@ export function sanitizeAuthorName(name: string): string {
 export function authorFor(name: string, id: string): GitAuthor {
   return {
     name: sanitizeAuthorName(name),
-    email: `${id}@mdspace.local`,
+    email: `${id}@nocs.local`,
   }
 }
 
@@ -314,7 +314,7 @@ export async function commitFile(repo: string, input: CommitInput): Promise<stri
   const absolute = path.join(repo, input.relativePath)
   const directory = path.dirname(absolute)
   await fs.mkdir(directory, { recursive: true })
-  const temp = path.join(directory, `.folio-tmp-${randomUUID()}`)
+  const temp = path.join(directory, `.nocs-tmp-${randomUUID()}`)
   const handle = await fs.open(temp, "w", 0o600)
   try {
     await handle.writeFile(input.content, "utf8")
@@ -332,7 +332,7 @@ export async function commitFile(repo: string, input: CommitInput): Promise<stri
 
   await runGit(repo, ["add", "--", input.relativePath])
   const body = Object.entries(input.trailers)
-    .map(([key, value]) => `MdSpace-${key}: ${value}`)
+    .map(([key, value]) => `Nocs-${key}: ${value}`)
     .join("\n")
   const { stdout: staged } = await runGit(repo, [
     "diff",

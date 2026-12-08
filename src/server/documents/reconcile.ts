@@ -43,7 +43,7 @@ import {
 } from "@/server/documents/paths"
 import { normalizeSearchText } from "@/server/search/index"
 
-const SYSTEM_AUTHOR = { name: "Folio Recovery", email: "system@mdspace.local" }
+const SYSTEM_AUTHOR = { name: "Nocs Recovery", email: "system@nocs.local" }
 
 function rootItem(workspaceId: string): ItemRow | undefined {
   return listChildren(workspaceId, null).find((item) => item.kind === "folder" && item.parent_id === null)
@@ -118,7 +118,7 @@ async function walkRepo(repo: string): Promise<string[]> {
     for (const entry of entries) {
       if (entry.name === ".git") continue
       if (entry.name.startsWith(".")) {
-        if (entry.name.startsWith(".folio-tmp-")) {
+        if (entry.name.startsWith(".nocs-tmp-")) {
           await fs.rm(path.join(/* turbopackIgnore: true */ absoluteDir, entry.name), {
             force: true,
           })
@@ -150,15 +150,15 @@ function trailersBody(input: {
   baseRevision?: string | null
 }): string {
   const lines = [
-    `MdSpace-Document: ${input.itemId ?? ""}`,
-    `MdSpace-Actor: ${input.actorId}`,
-    `MdSpace-Actor-Type: ${input.actorType}`,
-    `MdSpace-Source: ${input.source}`,
-    `MdSpace-Content-SHA256: ${input.contentHash}`,
+    `Nocs-Document: ${input.itemId ?? ""}`,
+    `Nocs-Actor: ${input.actorId}`,
+    `Nocs-Actor-Type: ${input.actorType}`,
+    `Nocs-Source: ${input.source}`,
+    `Nocs-Content-SHA256: ${input.contentHash}`,
   ]
-  if (input.tokenId) lines.push(`MdSpace-Token: ${input.tokenId}`)
-  if (input.requestId) lines.push(`MdSpace-Request: ${input.requestId}`)
-  if (input.baseRevision) lines.push(`MdSpace-Base-Revision: ${input.baseRevision}`)
+  if (input.tokenId) lines.push(`Nocs-Token: ${input.tokenId}`)
+  if (input.requestId) lines.push(`Nocs-Request: ${input.requestId}`)
+  if (input.baseRevision) lines.push(`Nocs-Base-Revision: ${input.baseRevision}`)
   return lines.join("\n")
 }
 
@@ -390,7 +390,7 @@ export async function reconcileAll(): Promise<{
     try {
       results.push(await reconcileWorkspace(workspace.id))
     } catch (error) {
-      console.error(`[folio] reconcile failed for workspace ${workspace.id}`, error)
+      console.error(`[nocs] reconcile failed for workspace ${workspace.id}`, error)
     }
   }
 

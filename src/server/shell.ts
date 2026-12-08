@@ -58,7 +58,7 @@ export async function loadOptionalShell(): Promise<ShellData | null> {
   const workspaces = listVisibleWorkspaces(actor)
   if (workspaces.length === 0) return null
   const store = await cookies()
-  const preferred = store.get("folio_last_workspace")?.value
+  const preferred = store.get("nocs_last_workspace")?.value
   const active =
     workspaces.find((workspace) => workspace.slug === preferred) ?? workspaces[0]
   if (!active) return null

@@ -15,25 +15,25 @@ export type StartupReconcileStatus = {
 }
 
 type StartupGlobals = typeof globalThis & {
-  __folioStartupPromise?: Promise<StartupReconcileStatus>
-  __folioStartupStatus?: StartupReconcileStatus
+  __nocsStartupPromise?: Promise<StartupReconcileStatus>
+  __nocsStartupStatus?: StartupReconcileStatus
 }
 
 const globals = globalThis as StartupGlobals
 
 export function getStartupReconcileStatus(): StartupReconcileStatus | null {
-  return globals.__folioStartupStatus ?? null
+  return globals.__nocsStartupStatus ?? null
 }
 
 export function resetStartupReconcileState(): void {
-  globals.__folioStartupPromise = undefined
-  globals.__folioStartupStatus = undefined
+  globals.__nocsStartupPromise = undefined
+  globals.__nocsStartupStatus = undefined
 }
 
 export async function runStartupReconciliation(): Promise<StartupReconcileStatus> {
   if (
     process.env.NEXT_PHASE === "phase-production-build" ||
-    process.env.FOLIO_SKIP_STARTUP_RECONCILE === "1"
+    process.env.NOCS_SKIP_STARTUP_RECONCILE === "1"
   ) {
     return {
       ran: false,
@@ -46,9 +46,9 @@ export async function runStartupReconciliation(): Promise<StartupReconcileStatus
     }
   }
 
-  if (globals.__folioStartupPromise) return globals.__folioStartupPromise
+  if (globals.__nocsStartupPromise) return globals.__nocsStartupPromise
 
-  globals.__folioStartupPromise = (async () => {
+  globals.__nocsStartupPromise = (async () => {
     const dbFile = databasePath()
     if (!existsSync(dbFile)) {
       const skipped: StartupReconcileStatus = {
@@ -60,7 +60,7 @@ export async function runStartupReconciliation(): Promise<StartupReconcileStatus
         committed: 0,
         documents: 0,
       }
-      globals.__folioStartupStatus = skipped
+      globals.__nocsStartupStatus = skipped
       return skipped
     }
 
@@ -71,9 +71,9 @@ export async function runStartupReconciliation(): Promise<StartupReconcileStatus
         at: new Date().toISOString(),
         ...summary,
       }
-      globals.__folioStartupStatus = status
+      globals.__nocsStartupStatus = status
       console.info(
-        `[folio] startup reconciliation complete: workspaces=${summary.workspaces} imported=${summary.imported} repaired=${summary.repaired} committed=${summary.committed} indexed=${summary.documents}`
+        `[nocs] startup reconciliation complete: workspaces=${summary.workspaces} imported=${summary.imported} repaired=${summary.repaired} committed=${summary.committed} indexed=${summary.documents}`
       )
       return status
     } catch (error) {
@@ -88,11 +88,11 @@ export async function runStartupReconciliation(): Promise<StartupReconcileStatus
         documents: 0,
         error: message,
       }
-      globals.__folioStartupStatus = failed
-      console.error("[folio] startup reconciliation failed", error)
+      globals.__nocsStartupStatus = failed
+      console.error("[nocs] startup reconciliation failed", error)
       return failed
     }
   })()
 
-  return globals.__folioStartupPromise
+  return globals.__nocsStartupPromise
 }

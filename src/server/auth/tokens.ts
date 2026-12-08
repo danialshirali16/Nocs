@@ -11,7 +11,7 @@ import {
 } from "@/server/db/repo"
 import { UnauthorizedError } from "@/server/errors"
 
-const TOKEN_PATTERN = /^mdsp_([A-Za-z0-9_-]{8})_([A-Za-z0-9_-]{43})$/
+const TOKEN_PATTERN = /^nocs_([A-Za-z0-9_-]{8})_([A-Za-z0-9_-]{43})$/
 
 export function hashTokenSecret(secret: string): string {
   return createHash("sha256").update(secret, "utf8").digest("hex")
@@ -26,7 +26,7 @@ export function generateToken(): {
   const prefix = randomBytes(6).toString("base64url")
   const secret = randomBytes(32).toString("base64url")
   return {
-    raw: `mdsp_${prefix}_${secret}`,
+    raw: `nocs_${prefix}_${secret}`,
     prefix,
     secretHash: hashTokenSecret(secret),
     id: randomUUID(),

@@ -193,7 +193,7 @@ async function writeFileAtomic(repo: string, relativePath: string, content: stri
   const absolute = path.join(repo, relativePath)
   const directory = path.dirname(absolute)
   await fs.mkdir(directory, { recursive: true })
-  const temp = path.join(directory, `.folio-tmp-${randomUUID()}`)
+  const temp = path.join(directory, `.nocs-tmp-${randomUUID()}`)
   const handle = await fs.open(temp, "w", 0o600)
   try {
     await handle.writeFile(content, "utf8")

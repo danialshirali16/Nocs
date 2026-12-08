@@ -28,8 +28,8 @@ const vazirmatn = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Folio",
-    template: "%s · Folio",
+    default: "Nocs",
+    template: "%s · Nocs",
   },
   description:
     "A self-hosted Markdown workspace for people and agents, with Git history and granular access.",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const store = await cookies()
-  const preference = store.get("folio_theme")?.value
+  const preference = store.get("nocs_theme")?.value
   const themeClass = preference === "dark" ? "dark" : preference === "light" ? "light" : ""
   return (
     <html

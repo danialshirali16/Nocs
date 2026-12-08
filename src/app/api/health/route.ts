@@ -13,8 +13,8 @@ export async function GET(): Promise<Response> {
     const startup = getStartupReconcileStatus()
     return jsonResponse({
       ok: true,
-      service: "folio",
-      version: process.env.FOLIO_APP_VERSION ?? "0.1.0",
+      service: "nocs",
+      version: process.env.NOCS_APP_VERSION ?? "0.1.0",
       dataDir: config.dataDir,
       pendingIntents: await pendingIntents(),
       startupReconciled: startup?.ran ?? false,

@@ -1,6 +1,6 @@
 # Operator Runbook: Write Recovery & Search Reindex
 
-**Applies to:** Nocs / Folio single-instance self-hosted installations (Docker Compose or local Node.js)  
+**Applies to:** Nocs single-instance self-hosted installations (Docker Compose or local Node.js)  
 **Last rehearsed:** 8 December 2026  
 **Audience:** System / platform operators (no source-code reading required)
 
@@ -8,15 +8,15 @@
 
 ## 1. Storage model (what is authoritative)
 
-Every installation keeps its state under `FOLIO_DATA_DIR` (`/data` inside Docker, `./data` by default locally):
+Every installation keeps its state under `NOCS_DATA_DIR` (`/data` inside Docker, `./data` by default locally):
 
 | Path | Role | Recovery property |
 | --- | --- | --- |
 | `workspaces/<workspaceId>/repo/*.md` | **Authoritative document bodies** (ordinary UTF-8 Markdown) | Always readable outside the app |
 | `workspaces/<workspaceId>/repo/.git` | **Authoritative revision history & authorship trailers** | One Git repository per workspace |
-| `mdspace.db` (`users`, `groups`, `items`, `documents`, `acl_entries`, `api_tokens`, `audit_events`) | Accounts, access rules, document IDs/paths, operational metadata | Backed up together with `workspaces/` |
-| `mdspace.db` (`documents_fts`) | **Rebuildable** SQLite FTS5 search index | Rebuilt automatically on startup, on empty runtime search, or via `pnpm reindex` |
-| `mdspace.db` (`write_intents`, `write_requests`) | Crash-recovery journal & idempotency table for in-flight writes | Cleared automatically during reconciliation |
+| `nocs.db` (`users`, `groups`, `items`, `documents`, `acl_entries`, `api_tokens`, `audit_events`) | Accounts, access rules, document IDs/paths, operational metadata | Backed up together with `workspaces/` |
+| `nocs.db` (`documents_fts`) | **Rebuildable** SQLite FTS5 search index | Rebuilt automatically on startup, on empty runtime search, or via `pnpm reindex` |
+| `nocs.db` (`write_intents`, `write_requests`) | Crash-recovery journal & idempotency table for in-flight writes | Cleared automatically during reconciliation |
 
 ---
 
@@ -45,7 +45,7 @@ Expected healthy response:
 ```json
 {
   "ok": true,
-  "service": "folio",
+  "service": "nocs",
   "dataDir": "/data",
   "pendingIntents": 0,
   "startupReconciled": true,
@@ -63,20 +63,20 @@ Stop the running application so no browser or MCP client mutates Git or SQLite w
 
 - **Docker Compose:**
   ```bash
-  docker compose stop folio
+  docker compose stop nocs
   ```
-- **Local / systemd:** Stop the `next start` / `folio` service process.
+- **Local / systemd:** Stop the `next start` / `nocs` service process.
 
 ---
 
 ### Step 3 — Run read-only diagnostics (`diagnose`)
 
-`pnpm diagnose` inspects SQLite integrity (`PRAGMA integrity_check`), pending `write_intents`, pending `write_requests`, FTS alignment, Git cleanliness, leftover `.folio-tmp-*` files, and Git-vs-DB revision/hash alignment without modifying anything.
+`pnpm diagnose` inspects SQLite integrity (`PRAGMA integrity_check`), pending `write_intents`, pending `write_requests`, FTS alignment, Git cleanliness, leftover `.nocs-tmp-*` files, and Git-vs-DB revision/hash alignment without modifying anything.
 
 - **Docker Compose:**
   ```bash
   docker compose run --rm --no-deps --entrypoint pnpm \
-    -e FOLIO_DATA_DIR=/data folio diagnose --data /data
+    -e NOCS_DATA_DIR=/data nocs diagnose --data /data
   ```
 - **Local:**
   ```bash
@@ -101,7 +101,7 @@ Capture a point-in-time snapshot of the current broken state so recovery is alwa
   ```bash
   mkdir -p ./pre-recovery-backup
   docker compose run --rm --no-deps --entrypoint pnpm \
-    -e FOLIO_DATA_DIR=/data -v "$PWD/pre-recovery-backup:/backup" folio \
+    -e NOCS_DATA_DIR=/data -v "$PWD/pre-recovery-backup:/backup" nocs \
     backup --data /data --out /backup --force
   ```
 - **Local:**
@@ -114,8 +114,8 @@ Capture a point-in-time snapshot of the current broken state so recovery is alwa
 ### Step 5 — Run reconciliation and full search reindex (`reindex`)
 
 `scripts/reindex.ts` runs `reconcileAll()`, which:
-1. Deletes orphaned `.folio-tmp-*` atomic-write temp files.
-2. Commits any dirty `.md` working-tree files (preserving the original verified actor, `MdSpace-Actor-Type`, `MdSpace-Source`, `MdSpace-Token`, and `MdSpace-Request` trailers when a matching `write_intent` exists, or recording `source=recovery` for external disk files).
+1. Deletes orphaned `.nocs-tmp-*` atomic-write temp files.
+2. Commits any dirty `.md` working-tree files (preserving the original verified actor, `Nocs-Actor-Type`, `Nocs-Source`, `Nocs-Token`, and `Nocs-Request` trailers when a matching `write_intent` exists, or recording `source=recovery` for external disk files).
 3. Repairs missing `items` (reusing the original document UUID from `write_intents` or Git trailers) and aligns `documents.current_revision` and `documents.content_hash` with Git `HEAD`.
 4. Finalizes or removes resolved/orphaned `write_intents` and `write_requests`.
 5. Rebuilds `documents_fts` from scratch and runs `PRAGMA integrity_check`.
@@ -123,7 +123,7 @@ Capture a point-in-time snapshot of the current broken state so recovery is alwa
 - **Docker Compose:**
   ```bash
   docker compose run --rm --no-deps --entrypoint pnpm \
-    -e FOLIO_DATA_DIR=/data folio reindex --data /data
+    -e NOCS_DATA_DIR=/data nocs reindex --data /data
   ```
 - **Local:**
   ```bash
@@ -152,7 +152,7 @@ Re-run `diagnose` and confirm exit code `0` and `"healthy": true`:
 - **Docker Compose:**
   ```bash
   docker compose run --rm --no-deps --entrypoint pnpm \
-    -e FOLIO_DATA_DIR=/data folio diagnose --data /data
+    -e NOCS_DATA_DIR=/data nocs diagnose --data /data
   ```
 - **Local:**
   ```bash
@@ -172,9 +172,9 @@ All of the following must hold:
 
 - **Docker Compose:**
   ```bash
-  docker compose start folio
+  docker compose start nocs
   ```
-- **Local:** Start the `folio` service process.
+- **Local:** Start the `nocs` service process.
 
 Verify `/api/health`:
 
@@ -204,7 +204,7 @@ node -e '
     fts: db.prepare("SELECT COUNT(*) AS c FROM documents_fts").get().c,
   });
   db.close();
-' /path/to/data/mdspace.db
+' /path/to/data/nocs.db
 ```
 
 ### Inspect Git cleanliness and latest commit trailers
@@ -223,11 +223,11 @@ done
 
 If `PRAGMA integrity_check` returns anything other than `ok`:
 
-1. Keep the app stopped and preserve the damaged `FOLIO_DATA_DIR` in a separate quarantine folder.
+1. Keep the app stopped and preserve the damaged `NOCS_DATA_DIR` in a separate quarantine folder.
 2. Restore the latest known-good backup onto a clean volume using `scripts/restore.ts`:
    ```bash
    docker compose run --rm --no-deps --entrypoint pnpm \
-     -e FOLIO_DATA_DIR=/data -v "$PWD/latest-good-backup:/backup" folio \
+     -e NOCS_DATA_DIR=/data -v "$PWD/latest-good-backup:/backup" nocs \
      restore --data /data --from /backup --force
    ```
 3. If newer `.md` commits exist in the quarantined Git repositories that post-date the backup, copy those verified `.md` files into the restored workspace repository and run `pnpm reindex --data /data` to import and index them cleanly.
@@ -240,7 +240,7 @@ If `PRAGMA integrity_check` returns anything other than `ok`:
 Rehearsed end-to-end against an isolated seeded dataset (`.t04-rehearsal-data`) with **four simultaneous failure modes injected**:
 
 1. **Wiped search index:** `DELETE FROM documents_fts` (`0` of `6` documents indexed).
-2. **Interrupted agent write before Git commit:** Modified `Release Notes/2026-Q4-release.md` on disk, left `.folio-tmp-crash` behind, and left matching pending `write_intents` + `write_requests` rows for `Atlas Agent` (`source=mcp`, `tokenId=rehearsal-token`).
+2. **Interrupted agent write before Git commit:** Modified `Release Notes/2026-Q4-release.md` on disk, left `.nocs-tmp-crash` behind, and left matching pending `write_intents` + `write_requests` rows for `Atlas Agent` (`source=mcp`, `tokenId=rehearsal-token`).
 3. **Stale DB metadata:** Set `documents.current_revision` on `Handbook/onboarding.md` to `0000000000000000000000000000000000000000` (simulating a crash between Git commit and SQLite update).
 4. **Orphaned pending write intent:** Inserted a pending `write_intent` + `write_request` for `Release Notes/never-written.md` that crashed before touching disk.
 
@@ -250,8 +250,8 @@ Rehearsed end-to-end against an isolated seeded dataset (`.t04-rehearsal-data`) 
    - `"sqliteIntegrity": "ok"`
    - `"pendingIntentsCount": 2`, `"pendingWriteRequests": 2`
    - `"fts": { "documentCount": 6, "ftsCount": 0, "missing": 6, "orphaned": 0, "inSync": false }`
-   - `"dirtyFiles"`: `M Release Notes/2026-Q4-release.md`, `?? Release Notes/.folio-tmp-crash`
-   - `"tempFiles"`: `["Release Notes/.folio-tmp-crash"]`
+   - `"dirtyFiles"`: `M Release Notes/2026-Q4-release.md`, `?? Release Notes/.nocs-tmp-crash`
+   - `"tempFiles"`: `["Release Notes/.nocs-tmp-crash"]`
    - `"revisionMismatches"`: `Handbook/onboarding.md` (`0000…` vs Git `89584654…`)
    - `"hashMismatches"`: `["Release Notes/2026-Q4-release.md"]`
 2. **`pnpm backup --data .t04-rehearsal-data --out .t04-rehearsal-backup --force`** → exited **`0`** (`"ok": true, "workspaces": 1`).
@@ -297,15 +297,15 @@ Rehearsed end-to-end against an isolated seeded dataset (`.t04-rehearsal-data`) 
    ```
 5. **Verified Git commit attribution on the recovered interrupted agent write:**
    ```text
-   author=Atlas Agent <8aa708ab-9de6-48f1-a916-68890b9defec@mdspace.local>
+   author=Atlas Agent <8aa708ab-9de6-48f1-a916-68890b9defec@nocs.local>
    Recover Release Notes/2026-Q4-release.md
 
-   MdSpace-Document: bdc7c0c0-bbd0-4050-9844-e4794e8f41c6
-   MdSpace-Actor: 8aa708ab-9de6-48f1-a916-68890b9defec
-   MdSpace-Actor-Type: agent
-   MdSpace-Source: mcp
-   MdSpace-Content-SHA256: 82303a7b29f7c996808efdd01fb4045f6a07a3028ea149cd041b14bff66a778e
-   MdSpace-Token: rehearsal-token
-   MdSpace-Request: 22ec127c0088266136e6fe59bb9a96b4
-   MdSpace-Base-Revision: 562161e2001e52dd08484a6201934b5d1944340a
+   Nocs-Document: bdc7c0c0-bbd0-4050-9844-e4794e8f41c6
+   Nocs-Actor: 8aa708ab-9de6-48f1-a916-68890b9defec
+   Nocs-Actor-Type: agent
+   Nocs-Source: mcp
+   Nocs-Content-SHA256: 82303a7b29f7c996808efdd01fb4045f6a07a3028ea149cd041b14bff66a778e
+   Nocs-Token: rehearsal-token
+   Nocs-Request: 22ec127c0088266136e6fe59bb9a96b4
+   Nocs-Base-Revision: 562161e2001e52dd08484a6201934b5d1944340a
    ```

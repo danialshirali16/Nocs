@@ -105,7 +105,7 @@ export function DiffView({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="overflow-hidden rounded-[6px] border border-border/80 bg-background">
-        <div className="folio-scroll overflow-x-auto" tabIndex={0} aria-label="Scrollable diff">
+        <div className="nocs-scroll overflow-x-auto" tabIndex={0} aria-label="Scrollable diff">
           <div
             role="table"
             aria-label={compact ? "Changes in this version" : "Unified diff"}

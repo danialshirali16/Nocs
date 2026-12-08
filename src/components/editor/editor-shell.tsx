@@ -64,7 +64,7 @@ type DraftRecord = {
 }
 
 function draftKey(documentId: string): string {
-  return `folio:draft:${documentId}`
+  return `nocs:draft:${documentId}`
 }
 
 function clearDrafts(documentId: string): void {
@@ -551,7 +551,7 @@ export function EditorShell({
         }
       />
 
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
           <div className="w-full max-w-[708px]">
             <header>
@@ -712,7 +712,7 @@ export function EditorShell({
                     onChange={(event) => updateMarkdown(event.target.value)}
                     onKeyDown={onSourceKeyDown}
                     spellCheck={false}
-                    className="folio-scroll min-h-[calc(100dvh-16rem)] w-full resize-y bg-transparent px-4 py-4 font-mono text-[13.5px] leading-[1.7] text-foreground outline-none"
+                    className="nocs-scroll min-h-[calc(100dvh-16rem)] w-full resize-y bg-transparent px-4 py-4 font-mono text-[13.5px] leading-[1.7] text-foreground outline-none"
                   />
                 </div>
               ) : null}
@@ -858,7 +858,7 @@ export function EditorShell({
               Read the newer revision without discarding your draft.
             </DialogDescription>
           </DialogHeader>
-          <div className="folio-scroll min-h-0 flex-1 overflow-y-auto rounded-lg border border-border bg-background p-4">
+          <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto rounded-lg border border-border bg-background p-4">
             {latest ? <Markdown content={latest.content} compact /> : null}
           </div>
           <DialogFooter>
@@ -893,7 +893,7 @@ export function EditorShell({
               your draft. This comparison does not change either version.
             </DialogDescription>
           </DialogHeader>
-          <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+          <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
             {latest ? <DraftDiff latest={latest.content} draft={markdown} /> : null}
           </div>
           <DialogFooter>

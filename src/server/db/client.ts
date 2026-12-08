@@ -5,13 +5,13 @@ import { dirname } from "node:path"
 import { config, databasePath } from "@/server/config"
 import { migrations } from "@/server/db/migrations"
 
-type FolioGlobals = typeof globalThis & {
-  __folioDb?: DatabaseSync
-  __folioDbPath?: string
-  __folioTxDepth?: number
+type NocsGlobals = typeof globalThis & {
+  __nocsDb?: DatabaseSync
+  __nocsDbPath?: string
+  __nocsTxDepth?: number
 }
 
-const globals = globalThis as FolioGlobals
+const globals = globalThis as NocsGlobals
 
 function migrate(db: DatabaseSync): void {
   db.exec(`
@@ -54,20 +54,20 @@ function open(): DatabaseSync {
 
 export function getDb(): DatabaseSync {
   const file = databasePath()
-  if (!globals.__folioDb || globals.__folioDbPath !== file) {
-    globals.__folioDb?.close()
-    globals.__folioDb = open()
-    globals.__folioDbPath = file
-    globals.__folioTxDepth = 0
+  if (!globals.__nocsDb || globals.__nocsDbPath !== file) {
+    globals.__nocsDb?.close()
+    globals.__nocsDb = open()
+    globals.__nocsDbPath = file
+    globals.__nocsTxDepth = 0
   }
-  return globals.__folioDb
+  return globals.__nocsDb
 }
 
 export function closeDb(): void {
-  globals.__folioDb?.close()
-  globals.__folioDb = undefined
-  globals.__folioDbPath = undefined
-  globals.__folioTxDepth = 0
+  globals.__nocsDb?.close()
+  globals.__nocsDb = undefined
+  globals.__nocsDbPath = undefined
+  globals.__nocsTxDepth = 0
 }
 
 export function ensureDataDirs(): void {
@@ -78,22 +78,22 @@ export function ensureDataDirs(): void {
 
 export function tx<T>(fn: () => T): T {
   const db = getDb()
-  const depth = globals.__folioTxDepth ?? 0
+  const depth = globals.__nocsTxDepth ?? 0
   const savepoint = `sp_${depth}`
   if (depth === 0) {
     db.exec("BEGIN IMMEDIATE")
   } else {
     db.exec(`SAVEPOINT ${savepoint}`)
   }
-  globals.__folioTxDepth = depth + 1
+  globals.__nocsTxDepth = depth + 1
   try {
     const result = fn()
-    globals.__folioTxDepth = depth
+    globals.__nocsTxDepth = depth
     if (depth === 0) db.exec("COMMIT")
     else db.exec(`RELEASE ${savepoint}`)
     return result
   } catch (error) {
-    globals.__folioTxDepth = depth
+    globals.__nocsTxDepth = depth
     if (depth === 0) db.exec("ROLLBACK")
     else db.exec(`ROLLBACK TO ${savepoint}; RELEASE ${savepoint}`)
     throw error

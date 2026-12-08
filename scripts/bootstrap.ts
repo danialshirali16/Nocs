@@ -9,7 +9,7 @@ async function main() {
   }
   const password = config.bootstrapAdminPassword
   if (!password) {
-    throw new Error("FOLIO_ADMIN_PASSWORD is required to bootstrap the first administrator")
+    throw new Error("NOCS_ADMIN_PASSWORD is required to bootstrap the first administrator")
   }
   const { hashPassword } = await import("@/server/auth/password")
   const { actorFromUser } = await import("@/server/auth/actor")

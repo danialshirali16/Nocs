@@ -17,7 +17,7 @@ export default function WorkspaceError({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageTopBar borderless crumbs={[{ label: "Workspace" }, { label: "Something went wrong" }]} />
-      <div className="folio-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="nocs-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1040px] px-5 py-10 sm:px-8">
           <EmptyState
             title="This page could not be loaded"

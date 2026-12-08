@@ -54,7 +54,7 @@ export function assertSafeRelativePath(relative: string): string[] {
     if (part === "." || part === "..") throw new InvalidInputError("Invalid path segment")
     if (part.startsWith(".")) throw new InvalidInputError("Hidden paths are not allowed")
     if (CONTROL.test(part)) throw new InvalidInputError("Invalid path segment")
-    if (part.startsWith(".folio-tmp-")) throw new InvalidInputError("Temporary paths are not allowed")
+    if (part.startsWith(".nocs-tmp-")) throw new InvalidInputError("Temporary paths are not allowed")
   }
   return parts
 }

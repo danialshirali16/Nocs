@@ -40,7 +40,7 @@ async function walkMarkdownHashes(repo: string): Promise<Record<string, string>>
 }
 
 async function captureSnapshot(dataDir: string): Promise<Snapshot> {
-  const db = new DatabaseSync(path.join(dataDir, "mdspace.db"), { readOnly: true })
+  const db = new DatabaseSync(path.join(dataDir, "nocs.db"), { readOnly: true })
   const count = (table: string) =>
     (db.prepare(`SELECT COUNT(*) AS c FROM ${table}`).get() as { c: number }).c
   const workspaceIds = (
@@ -101,17 +101,17 @@ async function waitForHealth(port: number): Promise<Record<string, unknown>> {
 }
 
 async function main() {
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "folio-t05-rehearse-"))
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "nocs-t05-rehearse-"))
   const sourceDir = path.join(tmpRoot, "source-data")
   const backupDir = path.join(tmpRoot, "backup")
   const restoredDir = path.join(tmpRoot, "restored-data")
-  const port = Number(process.env.FOLIO_REHEARSE_PORT ?? 3109)
+  const port = Number(process.env.NOCS_REHEARSE_PORT ?? 3109)
 
   let serverProc: ReturnType<typeof spawn> | null = null
   try {
     // 1. Seed a realistic source installation (users, groups, ACLs, Git history, .md files).
     runPnpm(["exec", "tsx", "scripts/seed.ts", "--data", sourceDir, "--reset"], {
-      FOLIO_DATA_DIR: sourceDir,
+      NOCS_DATA_DIR: sourceDir,
     })
 
     // Add a custom edit + new group + ACL rule so rehearsal proves post-seed state survives restore.
@@ -128,9 +128,9 @@ async function main() {
         import { createDocument } from "@/server/documents/service"
         import { closeDb } from "@/server/db/client"
         ;(async () => {
-          const admin = actorFromUser(getUserByEmail("admin@folio.local")!, "web")
-          const editor = actorFromUser(getUserByEmail("editor@folio.local")!, "web")
-          const reader = getUserByEmail("reader@folio.local")!
+          const admin = actorFromUser(getUserByEmail("admin@nocs.local")!, "web")
+          const editor = actorFromUser(getUserByEmail("editor@nocs.local")!, "web")
+          const reader = getUserByEmail("reader@nocs.local")!
           const ws = listWorkspaces()[0]!
           const releaseFolder = getItemByPathKey(ws.id, "release notes")!
           const opsGroupId = randomUUID()
@@ -151,7 +151,7 @@ async function main() {
         })().catch((e) => { console.error(e); process.exit(1) })
         `,
       ],
-      { FOLIO_DATA_DIR: sourceDir }
+      { NOCS_DATA_DIR: sourceDir }
     )
 
     const before = await captureSnapshot(sourceDir)
@@ -159,13 +159,13 @@ async function main() {
     // 2. Consistent backup with restricted permissions.
     const backupStart = Date.now()
     runPnpm(["backup", "--data", sourceDir, "--out", backupDir, "--force"], {
-      FOLIO_DATA_DIR: sourceDir,
-      FOLIO_APP_VERSION: "0.2.0",
+      NOCS_DATA_DIR: sourceDir,
+      NOCS_APP_VERSION: "0.2.0",
     })
     const backupDurationMs = Date.now() - backupStart
 
     const backupDirMode = (await fs.stat(backupDir)).mode & 0o777
-    const backupDbMode = (await fs.stat(path.join(backupDir, "mdspace.db"))).mode & 0o777
+    const backupDbMode = (await fs.stat(path.join(backupDir, "nocs.db"))).mode & 0o777
     const backupManifestMode = (await fs.stat(path.join(backupDir, "manifest.json"))).mode & 0o777
     if (backupDirMode !== 0o700 || backupDbMode !== 0o600 || backupManifestMode !== 0o600) {
       throw new Error(
@@ -176,12 +176,12 @@ async function main() {
     // 3. Clean-instance restore onto an empty target directory + boot production server (measure RTO).
     const rtoStart = Date.now()
     runPnpm(["restore", "--data", restoredDir, "--from", backupDir, "--force"], {
-      FOLIO_DATA_DIR: restoredDir,
+      NOCS_DATA_DIR: restoredDir,
     })
     const restoreDurationMs = Date.now() - rtoStart
 
     // Verify read-only diagnostics pass on restored data directory.
-    runPnpm(["diagnose", "--data", restoredDir], { FOLIO_DATA_DIR: restoredDir })
+    runPnpm(["diagnose", "--data", restoredDir], { NOCS_DATA_DIR: restoredDir })
 
     const after = await captureSnapshot(restoredDir)
     if (JSON.stringify(before) !== JSON.stringify(after)) {
@@ -195,11 +195,11 @@ async function main() {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        FOLIO_DATA_DIR: restoredDir,
-        FOLIO_BASE_URL: `http://127.0.0.1:${port}`,
-        FOLIO_ALLOWED_ORIGINS: `http://127.0.0.1:${port}`,
-        FOLIO_ALLOWED_HOSTS: `127.0.0.1:${port}`,
-        FOLIO_APP_VERSION: "0.2.0",
+        NOCS_DATA_DIR: restoredDir,
+        NOCS_BASE_URL: `http://127.0.0.1:${port}`,
+        NOCS_ALLOWED_ORIGINS: `http://127.0.0.1:${port}`,
+        NOCS_ALLOWED_HOSTS: `127.0.0.1:${port}`,
+        NOCS_APP_VERSION: "0.2.0",
       },
       stdio: "pipe",
     })
@@ -207,11 +207,11 @@ async function main() {
     const health = await waitForHealth(port)
     const totalRtoMs = Date.now() - rtoStart
 
-    // Sign in as reader@folio.local, verify authorized search finds custom runbook & HR remains hidden.
+    // Sign in as reader@nocs.local, verify authorized search finds custom runbook & HR remains hidden.
     const loginRes = await fetch(`http://127.0.0.1:${port}/api/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "reader@folio.local", password: "folio-demo-123" }),
+      body: JSON.stringify({ email: "reader@nocs.local", password: "nocs-demo-123" }),
     })
     if (!loginRes.ok) throw new Error(`Login on restored instance failed: ${loginRes.status}`)
     const cookie = loginRes.headers.getSetCookie()[0]?.split(";")[0] ?? ""

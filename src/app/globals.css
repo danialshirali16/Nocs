@@ -274,21 +274,21 @@
 }
 
 /* App scroll regions */
-.folio-scroll {
+.nocs-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
-.folio-scroll::-webkit-scrollbar {
+.nocs-scroll::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
-.folio-scroll::-webkit-scrollbar-thumb {
+.nocs-scroll::-webkit-scrollbar-thumb {
   background: var(--border);
   border: 3px solid transparent;
   background-clip: padding-box;
   border-radius: 999px;
 }
-.folio-scroll::-webkit-scrollbar-track {
+.nocs-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
@@ -474,17 +474,17 @@
 }
 
 /* Sidebar tree — Notion dense neutral rows */
-.folio-tree [data-slot="tree-item"] {
+.nocs-tree [data-slot="tree-item"] {
   outline: none;
 }
 
-.folio-tree [data-slot="tree-item"]:focus-visible > [data-slot="tree-label"],
-.folio-tree [data-slot="tree-item"]:focus-visible > :not([data-slot]) > [data-slot="tree-label"] {
+.nocs-tree [data-slot="tree-item"]:focus-visible > [data-slot="tree-label"],
+.nocs-tree [data-slot="tree-item"]:focus-visible > :not([data-slot]) > [data-slot="tree-label"] {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
 
-.folio-tree [data-slot="tree-label"] {
+.nocs-tree [data-slot="tree-label"] {
   --ui-tree-indent: calc((var(--tree-level, 1) - 1) * 0.875rem);
   display: flex;
   align-items: center;
@@ -503,24 +503,24 @@
   transition: background-color 100ms ease, color 100ms ease;
 }
 
-.folio-tree [data-slot="tree-label"]:hover {
+.nocs-tree [data-slot="tree-label"]:hover {
   background: color-mix(in srgb, var(--sidebar-accent) 72%, transparent);
   color: var(--sidebar-accent-foreground);
 }
 
-.folio-tree [data-slot="tree-item"][data-current] > [data-slot="tree-label"],
-.folio-tree [data-slot="tree-item"][data-current] > :not([data-slot]) > [data-slot="tree-label"] {
+.nocs-tree [data-slot="tree-item"][data-current] > [data-slot="tree-label"],
+.nocs-tree [data-slot="tree-item"][data-current] > :not([data-slot]) > [data-slot="tree-label"] {
   background: var(--sidebar-accent);
   color: var(--sidebar-accent-foreground);
   font-weight: 500;
 }
 
-.folio-tree [data-slot="tree-item"][data-selected]:not([data-current]) > [data-slot="tree-label"] {
+.nocs-tree [data-slot="tree-item"][data-selected]:not([data-current]) > [data-slot="tree-label"] {
   background: var(--sidebar-accent);
   color: var(--sidebar-accent-foreground);
 }
 
-.folio-tree [data-slot="tree-indicator"] {
+.nocs-tree [data-slot="tree-indicator"] {
   display: inline-flex;
   width: 0.875rem;
   height: 0.875rem;
@@ -531,17 +531,17 @@
   transition: transform 150ms ease;
 }
 
-.folio-tree [data-slot="tree-item"][data-expanded] > [data-slot="tree-label"] [data-slot="tree-indicator"] {
+.nocs-tree [data-slot="tree-item"][data-expanded] > [data-slot="tree-label"] [data-slot="tree-indicator"] {
   transform: rotate(90deg);
 }
 
-.folio-tree [data-slot="tree-group"] {
+.nocs-tree [data-slot="tree-group"] {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.folio-tree a {
+.nocs-tree a {
   color: inherit;
   text-decoration: none;
 }
@@ -580,12 +580,12 @@
 }
 
 /* TipTap visual editor — 1:1 continuity with Notion reading surface */
-.folio-tiptap .tiptap {
+.nocs-tiptap .tiptap {
   min-height: 22rem;
   outline: none;
 }
 
-.folio-tiptap .tiptap p.is-editor-empty:first-child::before {
+.nocs-tiptap .tiptap p.is-editor-empty:first-child::before {
   color: color-mix(in srgb, var(--muted-foreground) 65%, transparent);
   content: attr(data-placeholder);
   float: left;
@@ -593,30 +593,30 @@
   pointer-events: none;
 }
 
-.folio-tiptap .tiptap :is(p, h1, h2, h3, li, blockquote, td, th) {
+.nocs-tiptap .tiptap :is(p, h1, h2, h3, li, blockquote, td, th) {
   unicode-bidi: plaintext;
 }
 
-.folio-tiptap .tiptap table {
+.nocs-tiptap .tiptap table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
 
-.folio-tiptap .tiptap :is(th, td) {
+.nocs-tiptap .tiptap :is(th, td) {
   border: 1px solid var(--border);
   padding: 0.45rem 0.65rem;
   text-align: start;
 }
 
-.folio-tiptap .tiptap th {
+.nocs-tiptap .tiptap th {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted-foreground);
   background: var(--muted);
 }
 
-.folio-tiptap .tiptap h2 {
+.nocs-tiptap .tiptap h2 {
   font-size: 1.5rem;
   line-height: 1.3;
   font-weight: 600;
@@ -625,7 +625,7 @@
   margin-bottom: 0.25em;
 }
 
-.folio-tiptap .tiptap h3 {
+.nocs-tiptap .tiptap h3 {
   font-size: 1.25rem;
   line-height: 1.35;
   font-weight: 600;
@@ -634,7 +634,7 @@
   margin-bottom: 0.2em;
 }
 
-.folio-tiptap .tiptap blockquote {
+.nocs-tiptap .tiptap blockquote {
   border-inline-start: 3px solid var(--foreground);
   background: transparent;
   padding-block: 0.2rem;
@@ -642,35 +642,35 @@
   color: var(--foreground);
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] {
+.nocs-tiptap .tiptap ul[data-type="taskList"] {
   list-style: none;
   padding-inline-start: 0;
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] li {
+.nocs-tiptap .tiptap ul[data-type="taskList"] li {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] li > label {
+.nocs-tiptap .tiptap ul[data-type="taskList"] li > label {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   user-select: none;
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] li > label input[type="checkbox"] {
+.nocs-tiptap .tiptap ul[data-type="taskList"] li > label input[type="checkbox"] {
   margin-inline-end: 0;
   cursor: pointer;
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] li > div {
+.nocs-tiptap .tiptap ul[data-type="taskList"] li > div {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.folio-tiptap .tiptap ul[data-type="taskList"] li > div > p {
+.nocs-tiptap .tiptap ul[data-type="taskList"] li > div > p {
   margin: 0;
 }
 
@@ -714,7 +714,7 @@
 }
 
 /* Segmented control built on the UI SDK primitive */
-.folio-segmented {
+.nocs-segmented {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -727,7 +727,7 @@
   isolation: isolate;
 }
 
-.folio-segmented [data-slot="segmented-control-indicator"] {
+.nocs-segmented [data-slot="segmented-control-indicator"] {
   position: absolute;
   z-index: 0;
   top: var(--segmented-control-indicator-top);
@@ -745,11 +745,11 @@
     height 150ms ease;
 }
 
-.folio-segmented [data-slot="segmented-control-indicator"][data-activation-direction="none"] {
+.nocs-segmented [data-slot="segmented-control-indicator"][data-activation-direction="none"] {
   transition: none;
 }
 
-.folio-segmented [data-slot="segmented-control-item"] {
+.nocs-segmented [data-slot="segmented-control-item"] {
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -770,21 +770,21 @@
   user-select: none;
 }
 
-.folio-segmented [data-slot="segmented-control-item"]:is(:hover, [data-checked]) {
+.nocs-segmented [data-slot="segmented-control-item"]:is(:hover, [data-checked]) {
   color: var(--foreground);
 }
 
-.folio-segmented [data-slot="segmented-control-item"]:focus-visible {
+.nocs-segmented [data-slot="segmented-control-item"]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 
-.folio-segmented [data-slot="segmented-control-item"][data-disabled] {
+.nocs-segmented [data-slot="segmented-control-item"][data-disabled] {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.folio-segmented-icon {
+.nocs-segmented-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -830,7 +830,7 @@
     transition-duration: 0.01ms !important;
   }
 
-  .folio-segmented [data-slot="segmented-control-indicator"] {
+  .nocs-segmented [data-slot="segmented-control-indicator"] {
     transition: none;
   }
 }

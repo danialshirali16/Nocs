@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { actorFromUser } from "@/server/auth/actor"
 import { requirePageUser } from "@/server/auth/current"
 import { listVisibleWorkspaces } from "@/server/documents/service"
-import { FolioMark } from "@/components/shared/folio-mark"
+import { NocsMark } from "@/components/shared/nocs-mark"
 import { Button } from "@/components/ui/button"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 
@@ -20,9 +20,9 @@ export default async function HomePage() {
     <main className="flex min-h-dvh items-center justify-center bg-background px-5 py-12">
       <div className="w-full max-w-md">
         <div className="flex items-center gap-2.5">
-          <FolioMark />
+          <NocsMark />
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-            Folio
+            Nocs
           </span>
         </div>
         <h1 className="mt-8 text-[26px] leading-8 font-bold tracking-[-0.025em] text-foreground">

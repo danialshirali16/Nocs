@@ -1,6 +1,6 @@
 import { cn } from "cn"
 
-export function FolioMark({
+export function NocsMark({
   size = "sm",
   className,
 }: {
