@@ -1,6 +1,6 @@
 # Migration & Clean Markdown Export Guide
 
-**Applies to:** MD Space / Folio `v0.2.0`+  
+**Applies to:** Nocs / Folio `v0.2.0`+  
 **Last rehearsed:** 8 December 2026  
 **Sample runbook dataset:** [docs/sample-runbooks/platform-runbooks](../sample-runbooks/platform-runbooks)
 
@@ -10,7 +10,7 @@
 
 To avoid stale duplicate runbooks across tools, agree on three explicit rules with the document owner before running a live import:
 
-1. **Canonical edit location:** Once imported, all day-to-day human edits happen in MD Space (and scoped agent edits happen only in the approved draft folder).
+1. **Canonical edit location:** Once imported, all day-to-day human edits happen in Nocs (and scoped agent edits happen only in the approved draft folder).
 2. **Old source folder:** Switch the legacy repository/folder to **reference-only** (archived banner, read-only branch protection, or frozen copy) so edits do not diverge.
 3. **Exit path:** Any document owner or operator can export standalone UTF-8 `.md` files at any time (`pnpm export:markdown`) and open them directly in VS Code, Obsidian, Typora, or Git without lock-in, and operators can capture a full backup archive (`--with-backup`) preserving Git history and ACL metadata.
 

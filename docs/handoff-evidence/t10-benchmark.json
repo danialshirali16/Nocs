@@ -7,7 +7,7 @@
     "newLink": "https://status.internal/oncall-v2"
   },
   "mdSpace": {
-    "product": "MD Space (Folio)",
+    "product": "Nocs (Folio)",
     "version": "0.2.0",
     "measurementType": "measured_live_isolated_instance",
     "setup": {

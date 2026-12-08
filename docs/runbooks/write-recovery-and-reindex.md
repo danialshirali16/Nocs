@@ -1,6 +1,6 @@
 # Operator Runbook: Write Recovery & Search Reindex
 
-**Applies to:** MD Space / Folio single-instance self-hosted installations (Docker Compose or local Node.js)  
+**Applies to:** Nocs / Folio single-instance self-hosted installations (Docker Compose or local Node.js)  
 **Last rehearsed:** 8 December 2026  
 **Audience:** System / platform operators (no source-code reading required)
 

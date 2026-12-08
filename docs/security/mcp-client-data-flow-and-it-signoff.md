@@ -1,6 +1,6 @@
 # Qualified MCP Client Setup, Data Flow & Customer IT Sign-Off
 
-**Applies to:** MD Space / Folio `v0.2.0` private pilots  
+**Applies to:** Nocs / Folio `v0.2.0` private pilots  
 **Last qualified:** 8 December 2026  
 **Qualification evidence:** [docs/handoff-evidence/mcp-qualification.json](../handoff-evidence/mcp-qualification.json)
 
@@ -10,7 +10,7 @@
 
 | Layer | Qualified Version / Setup | Notes |
 | --- | --- | --- |
-| **Workspace Host (MCP Server)** | MD Space / Folio `v0.2.0` (`@modelcontextprotocol/server` `2.4.0`, Streamable HTTP `POST /api/mcp`) | Self-hosted on customer infrastructure. Protocol revision **2026-07-28** (with stateless 2025 fallback). Makes **zero** outbound calls to external SaaS or model APIs. |
+| **Workspace Host (MCP Server)** | Nocs / Folio `v0.2.0` (`@modelcontextprotocol/server` `2.4.0`, Streamable HTTP `POST /api/mcp`) | Self-hosted on customer infrastructure. Protocol revision **2026-07-28** (with stateless 2025 fallback). Makes **zero** outbound calls to external SaaS or model APIs. |
 | **Verified MCP Transport SDK** | `@modelcontextprotocol/client` `2.4.0` (`pnpm verify:mcp-qualify`) | Verified **10/10** end-to-end scoped draft-edit, ACL boundary, Git trailer, and instant revocation checks against a private production instance. |
 | **Recommended Pilot Operator Client** | **Claude Code `2.1.339`** (HTTP MCP transport) | Connects directly to `https://<your-host>/api/mcp` with `Authorization: Bearer <token>`. |
 | **Model Provider (Customer-Selected)** | **Claude Sonnet 4.6** via customer-approved commercial / zero-data-retention endpoint (Anthropic Commercial API, AWS Bedrock, or Google Vertex AI) — or a customer-hosted VPC model behind an HTTP-MCP-capable client | Customer IT selects and approves the exact model provider, data-residency region, and retention policy **before** importing live customer documents. |
@@ -34,7 +34,7 @@ Verify the endpoint only exposes the four document tools (`search_documents`, `r
 ┌────────────────────────────────────────────────────────────────────────────┐
 │  1. CUSTOMER SERVER (Private Host / VPC)                                   │
 │                                                                            │
-│   [Caddy HTTPS Proxy] ──▶ [MD Space / Folio v0.2.0]                        │
+│   [Caddy HTTPS Proxy] ──▶ [Nocs / Folio v0.2.0]                            │
 │                             ├─ /data/workspaces/<id>/repo/*.md + .git      │
 │                             ├─ /data/mdspace.db (ACLs, SHA-256 token hash) │
 │                             └─ Zero outbound SaaS or LLM API calls         │
@@ -122,7 +122,7 @@ Executed `pnpm verify:mcp-qualify` ([scripts/qualify-mcp-draft-edit.ts](../../sc
 Complete before importing customer documents into a `v0.2` private pilot.
 
 ### A. Hosting, Network & Transport
-- [ ] MD Space is deployed on customer-controlled infrastructure behind HTTPS (Caddy or internal reverse proxy) with `FOLIO_BASE_URL`, `FOLIO_ALLOWED_ORIGINS`, and `FOLIO_ALLOWED_HOSTS` pinned to the deployment origin.
+- [ ] Nocs is deployed on customer-controlled infrastructure behind HTTPS (Caddy or internal reverse proxy) with `FOLIO_BASE_URL`, `FOLIO_ALLOWED_ORIGINS`, and `FOLIO_ALLOWED_HOSTS` pinned to the deployment origin.
 - [ ] Host port `3000` is not publicly exposed (`deploy/docker-compose.https.yml` or loopback firewall).
 - [ ] `FOLIO_SEED_DEMO=0` and default demo accounts do not exist on the pilot instance.
 - [ ] **Long-lived sensitive documents (hybrid TLS 1.3 gate):** If the pilot carries documents that must remain confidential for years, run the workflow from the supported browser and MCP client against the deployed hostname and verify every external connection (browser → proxy, MCP client → proxy, and MCP connector → model provider) negotiates **TLS 1.3 with `X25519MLKEM768`** (or another IT-approved post-quantum hybrid key exchange). Record client versions, TLS termination points, and negotiated groups below, and repeat whenever the client, proxy, or model path changes. If any required hop falls back to classical key exchange or cannot be verified, keep that workflow on sample data until the path passes:
@@ -133,7 +133,7 @@ Complete before importing customer documents into a `v0.2` private pilot.
 ### B. Client, Model Provider & Data Path
 - [ ] Named MCP client and version approved: `______________________________` (e.g. Claude Code `2.1.339`)
 - [ ] Model provider, model ID, and retention terms (zero-data-retention / enterprise DPA) approved: `______________________________`
-- [ ] IT owner confirmed MD Space makes no outbound model calls and only authorized draft text retrieved by the MCP client is sent to the model provider.
+- [ ] IT owner confirmed Nocs makes no outbound model calls and only authorized draft text retrieved by the MCP client is sent to the model provider.
 
 ### C. Credentials, Permissions & Kill-Switch
 - [ ] Dedicated named AI agent service account created (no password login).

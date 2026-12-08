@@ -1,6 +1,6 @@
 # Private Deployment, HTTPS, Backup, Upgrade & Rollback Guide
 
-**Applies to:** MD Space / Folio `v0.2.0`+ single-instance self-hosted installations  
+**Applies to:** Nocs / Folio `v0.2.0`+ single-instance self-hosted installations  
 **Assigned operator role:** One named platform/infrastructure operator owns host access, TLS certificates, backups, upgrades, and restores.
 
 ---

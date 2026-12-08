@@ -23,7 +23,7 @@ This benchmark evaluates one concrete private runbook workflow across five setup
   - **Folio Wiki** — open-source MIT self-hosted workspace ([foliowiki.online](https://foliowiki.online/), `github.com/evergreen-it-dev/folio`), Git-first Markdown + PostgreSQL + Redis, built-in MCP server, **"On Review"** agent edit queue.
   - **Thousand** — Git-backed Markdown docs for humans and agents with folder-level access control and scoped agent tokens ([Product Hunt](https://www.producthunt.com/products/thousand)).
 
-> **Measurement integrity note:** MD Space (`v0.2.0`) and local Git mechanics (`git 2.54.0`) were **measured live** by `pnpm benchmark:runbook` on this host (`Node v26.14.0`, macOS arm64). Because the local Docker daemon was not running on this machine during T10 (`dockerDaemonAvailableLocally: false`), Wiki.js 3.0, Folio Wiki, and GitHub/GitLab web forge UI timings are **documented baselines from official documentation**, not fabricated runtime numbers. Human wall-clock review minutes and pilot support minutes remain **open hypotheses to measure with real teams in T12**.
+> **Measurement integrity note:** Nocs (`v0.2.0`) and local Git mechanics (`git 2.54.0`) were **measured live** by `pnpm benchmark:runbook` on this host (`Node v26.14.0`, macOS arm64). Because the local Docker daemon was not running on this machine during T10 (`dockerDaemonAvailableLocally: false`), Wiki.js 3.0, Folio Wiki, and GitHub/GitLab web forge UI timings are **documented baselines from official documentation**, not fabricated runtime numbers. Human wall-clock review minutes and pilot support minutes remain **open hypotheses to measure with real teams in T12**.
 
 ---
 
@@ -31,7 +31,7 @@ This benchmark evaluates one concrete private runbook workflow across five setup
 
 ### 2A. Shipping Product Comparison (`Current Capabilities Only`)
 
-| Metric | **MD Space (`v0.2.0`)** *(Measured live)* | **Git PR Workflow (`git 2.54.0` + GitHub/GitLab)** *(Local Git measured; forge UI documented)* | **Wiki.js `3.0`** *(Documented baseline; Docker pending)* | **Folio Wiki (MIT)** *(Documented baseline; Docker pending)* | **Thousand** *(Documented baseline)* |
+| Metric | **Nocs (`v0.2.0`)** *(Measured live)* | **Git PR Workflow (`git 2.54.0` + GitHub/GitLab)** *(Local Git measured; forge UI documented)* | **Wiki.js `3.0`** *(Documented baseline; Docker pending)* | **Folio Wiki (MIT)** *(Documented baseline; Docker pending)* | **Thousand** *(Documented baseline)* |
 | --- | --- | --- | --- | --- | --- |
 | **Measurement basis** | Live isolated prod server + MCP client + Playwright browser | Live local Git CLI + documented GitHub/GitLab web UI | Official docs (`docs.js.wiki`, v3.0 Nov 2026) | Official docs & repo (`foliowiki.online`) | Public product listing (Product Hunt) |
 | **Infrastructure footprint** | **1 service** (Node.js + SQLite + local `.md`/Git on one volume) | Hosted SaaS forge **or** self-hosted GitLab/Gitea + runner | **2+ services** (Node.js + PostgreSQL 17/18 + optional Git remote) | **3 services** (Fastify/React + PostgreSQL + Redis + Git) | Hosted / managed service (not single-container self-hosted) |
@@ -60,7 +60,7 @@ This benchmark evaluates one concrete private runbook workflow across five setup
 | Substantive operational change (`PR-02`, `database-failover.md`) | **PASS** (`flagsUnverifiedOperationalClaim: true`) | Explicitly separates verified source facts from **inferred / unverified claims** (`Inferred · verify`) and gives the reviewer a verification checklist |
 | Stale base revision + conflicting evidence (`PR-03`, `incident-escalation.md`) | **PASS** (`blocksApproveOnStaleConflictingProposal: true`) | Disables **Approve & publish** when the underlying runbook advanced or a cited source conflicts, while keeping **Decline** / **Request changes** available |
 
-**Why this separation matters:** Wiki.js 3.0 (`suggest_edit`) and Folio Wiki (`On Review`) already ship basic pre-publication diff queues today. If MD Space builds `v0.3` (`T13–T15`) as *just another line-diff approval queue*, it will only reach feature parity. The differentiated hypothesis to test in `T12` pilots is whether **evidence-backed, ACL-filtered source citations + stale-source & inferred-claim verification** measurably reduce reviewer verification errors on operational runbooks.
+**Why this separation matters:** Wiki.js 3.0 (`suggest_edit`) and Folio Wiki (`On Review`) already ship basic pre-publication diff queues today. If Nocs builds `v0.3` (`T13–T15`) as *just another line-diff approval queue*, it will only reach feature parity. The differentiated hypothesis to test in `T12` pilots is whether **evidence-backed, ACL-filtered source citations + stale-source & inferred-claim verification** measurably reduce reviewer verification errors on operational runbooks.
 
 ---
 
@@ -68,7 +68,7 @@ This benchmark evaluates one concrete private runbook workflow across five setup
 
 | System | What Is Backed Up | Measured / Documented Recovery | What Survives vs. What Is Missing |
 | --- | --- | --- | --- |
-| **MD Space (`v0.2.0`)** *(Measured live)* | Single `pnpm backup` directory (`0700`/`0600`): `mdspace.db` (users, groups, ACLs, tokens, metadata) + all workspace `.md` files & Git repos + `manifest.json` | **Backup:** `269 ms`<br>**Clean-instance restore + `pnpm diagnose` RTO:** **`965 ms`**<br>**RPO:** `0` (stopped snapshot) | **100% parity verified:** 11 docs, 13 Git commits, 3 groups, 15 ACL entries, 11 FTS rows, `diagnoseHealthy: true`. Standalone Markdown export (`pnpm export:markdown`) also verified openable outside MD Space in T08. |
+| **Nocs (`v0.2.0`)** *(Measured live)* | Single `pnpm backup` directory (`0700`/`0600`): `mdspace.db` (users, groups, ACLs, tokens, metadata) + all workspace `.md` files & Git repos + `manifest.json` | **Backup:** `269 ms`<br>**Clean-instance restore + `pnpm diagnose` RTO:** **`965 ms`**<br>**RPO:** `0` (stopped snapshot) | **100% parity verified:** 11 docs, 13 Git commits, 3 groups, 15 ACL entries, 11 FTS rows, `diagnoseHealthy: true`. Standalone Markdown export (`pnpm export:markdown`) also verified openable outside Nocs in T08. |
 | **Git PR Workflow (`git 2.54.0`)** *(Measured local Git)* | `git clone --mirror` of `runbooks-origin.git` | **Backup:** `26 ms`<br>**Restore:** `43 ms`<br>**HEAD parity:** verified | **Content & commits survive**, but **forge metadata is MISSING (`includesForgePermissionsAndBranchRules: false`)**: teams, repo ACLs, branch protection rules, open PR discussions, and PATs require separate forge backup or Terraform/IaC. |
 | **Wiki.js `3.0`** *(Documented)* | PostgreSQL dump (`pg_dump`) **plus** Git Storage remote | Two-stage restore: provision Postgres 17/18 + `pg_restore`, restart Wiki.js, re-attach Git target & pull if DB dump lagged *(unmeasured locally)* | Database holds users/groups/ACLs/pages; Git holds synced Markdown only. Requires coordinating two state stores and verifying no sync conflict after restore. |
 | **Folio Wiki (MIT)** *(Documented)* | PostgreSQL dump + Git repos + Redis (ephemeral/cache/queues) | Provision Postgres + Redis + app, restore Postgres + Git volume *(unmeasured locally)* | Plain Markdown/Git survives cleanly; permissions, review state, and SSO config live in PostgreSQL and must stay consistent with Git repo state. |
@@ -77,7 +77,7 @@ This benchmark evaluates one concrete private runbook workflow across five setup
 
 ## 5. Unsupported Controls & Extra-Configuration Gaps
 
-| Control / Requirement | MD Space (`v0.2.0`) | Git PR Workflow | Wiki.js `3.0` | Folio Wiki |
+| Control / Requirement | Nocs (`v0.2.0`) | Git PR Workflow | Wiki.js `3.0` | Folio Wiki |
 | --- | --- | --- | --- | --- |
 | **Pre-publication approval on protected paths** | **Unsupported in `v0.2.0`** (draft folder direct writes only; planned `v0.3`) | Supported natively (branch protection + CODEOWNERS) | Supported natively (`suggest_edit` + `review:pages`) | Supported natively ("On Review" queue) |
 | **Folder-level read confidentiality inside one workspace/repo** | **Supported & A3-verified** | **Unsupported in 1 repo** (requires repo-per-boundary split) | Supported via path page rules (A3 search leak equivalence unverified) | Supported via page ACLs (A3 search leak equivalence unverified) |
@@ -95,15 +95,15 @@ To avoid overclaiming before real customer pilots (`T12`), the following items r
 
 1. **Live Wiki.js 3.0 & Folio Wiki container timings:** Docker Desktop daemon was not running locally during T10. Before publishing any external speed claims against Wiki.js 3.0 or Folio Wiki, run both containers locally against the same `docs/sample-runbooks/platform-runbooks/` folder and record actual setup minutes, click counts, A3 restricted-search behavior, and `pg_restore` RTO.
 2. **Real human reviewer time & verification accuracy:** Automated Playwright execution took `518 ms` (review) + `513 ms` (undo), which measures UI responsiveness, **not** human cognitive verification time. Real document-owner timings, unaided success rate, and whether reviewers catch a subtle operational error (`PR-02` / `PR-03`) must be measured with external users in `T12`.
-3. **One actionable UX friction spotted in MD Space during T10:** Clicking **History** on `oncall-triage.md` currently opens the `Preview` tab by default (`defaultTab={query.revision ? "changes" : "preview"}`), requiring a 4th click on **Changes** to see the diff. Switching the default tab to **Changes** when the document has `>= 2` revisions would drop browser diff review from **4 clicks to 3 clicks**.
+3. **One actionable UX friction spotted in Nocs during T10:** Clicking **History** on `oncall-triage.md` currently opens the `Preview` tab by default (`defaultTab={query.revision ? "changes" : "preview"}`), requiring a 4th click on **Changes** to see the diff. Switching the default tab to **Changes** when the document has `>= 2` revisions would drop browser diff review from **4 clicks to 3 clicks**.
 4. **Support minutes per installation:** Still unknown (`0` pilots completed). Must be tracked separately from setup/subscription pricing during `T12`.
 5. **Naming collision with `Folio Wiki`:** Confirmed during T10 research — `foliowiki.online` (`github.com/evergreen-it-dev/folio`) is an active, MIT-licensed, Git-first Markdown + MCP wiki with an "On Review" queue. Public branding **must** be renamed and screened before `v1.0` (`T19`).
 
 ---
 
-## 7. Strategic Verdict: Where Each Tool Fits & Where MD Space Earns a Trial
+## 7. Strategic Verdict: Where Each Tool Fits & Where Nocs Earns a Trial
 
-The competitive check shows that **alternatives already serve parts of this workflow well** — so MD Space should **narrow its pilot positioning** rather than claiming generic superiority:
+The competitive check shows that **alternatives already serve parts of this workflow well** — so Nocs should **narrow its pilot positioning** rather than claiming generic superiority:
 
 - **Choose a Git Pull Request workflow when:**
   - Runbooks must ship in lockstep with infrastructure/application code (CI checks, Terraform/Helm coupling), **and** every reviewer already works comfortably in GitHub/GitLab PRs, **and** repo-level boundaries match confidentiality boundaries.
@@ -114,9 +114,9 @@ The competitive check shows that **alternatives already serve parts of this work
 - **Choose Thousand when:**
   - The team wants hosted/managed Git-backed docs with folder-level agent access and does not require self-hosting on its own server.
 
-### Where MD Space (`v0.2.0` → `v0.3`) Genuinely Earns a Private Pilot Trial
+### Where Nocs (`v0.2.0` → `v0.3`) Genuinely Earns a Private Pilot Trial
 
 1. **Strict sibling-folder confidentiality without repo sprawl:** Small platform and support teams keeping mixed-sensitivity runbooks in one workspace where a named agent must edit one approved folder while sibling confidential folders remain **mathematically invisible across navigation, search, counts, pagination, direct URLs, and MCP** (verified A3).
 2. **Lowest self-hosted operational footprint & fastest complete recovery:** Teams without a dedicated DBA/platform team for PostgreSQL + Redis who want **one container, plain UTF-8 `.md` files, local Git attribution, and ~1-second full clean-instance recovery** (including ACLs, groups, Git history, and search).
 3. **Browser-native review & 2-click undo for non-Git runbook owners:** Document owners who refuse to wrestle with Git branches, rebase conflicts, and Revert PRs, and want immediate named-agent visibility (`Runbook Triage Agent · via MCP`), exact diff inspection, and non-destructive 2-click restore.
-4. **Clear `v0.3` wedge to validate in `T12` (not just another diff queue):** Because Wiki.js 3 and Folio Wiki already offer basic pre-publication diff queues, MD Space's paid **Business (`v0.3`)** wedge should center on **evidence-backed operational review** — verifying cited internal sources (under the reviewer's ACLs), surfacing unverified/inferred agent claims, and automatically blocking approval when the base revision or cited source goes stale. Keep prospects requiring mandatory day-one pre-publication approval on sample data (`/prototype/review`) until `T12` validates paid willingness and `T13–T15` ship in `v0.3`.
+4. **Clear `v0.3` wedge to validate in `T12` (not just another diff queue):** Because Wiki.js 3 and Folio Wiki already offer basic pre-publication diff queues, Nocs's paid **Business (`v0.3`)** wedge should center on **evidence-backed operational review** — verifying cited internal sources (under the reviewer's ACLs), surfacing unverified/inferred agent claims, and automatically blocking approval when the base revision or cited source goes stale. Keep prospects requiring mandatory day-one pre-publication approval on sample data (`/prototype/review`) until `T12` validates paid willingness and `T13–T15` ship in `v0.3`.

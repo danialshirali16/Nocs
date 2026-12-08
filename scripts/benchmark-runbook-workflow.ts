@@ -515,7 +515,7 @@ async function benchmarkMdSpace(tmpRoot: string) {
     )
 
     return {
-      product: "MD Space (Folio)",
+      product: "Nocs (Folio)",
       version: String(health.version ?? "0.2.0"),
       measurementType: "measured_live_isolated_instance",
       setup: {

@@ -1,8 +1,8 @@
-# MD Space Product Brief
+# Nocs Product Brief
 
 ## Product definition
 
-**MD Space is a self-hosted workspace for maintaining private runbooks and standard operating procedures as Markdown.** People work in the browser, and AI agents work through MCP. They use the same authoritative `.md` files on the organization’s server. File and folder permissions control what each person or agent can see or change. Git records who made each saved change, and document owners can inspect the diff and restore a revision from the browser.
+**Nocs is a self-hosted workspace for maintaining private runbooks and standard operating procedures as Markdown.** People work in the browser, and AI agents work through MCP. They use the same authoritative `.md` files on the organization’s server. File and folder permissions control what each person or agent can see or change. Git records who made each saved change, and document owners can inspect the diff and restore a revision from the browser.
 
 The initial audience is small platform and support teams with an existing Markdown runbook they update regularly, a document owner who reviews in the browser, and an operator responsible for the installation and access rules. Start with one runbook, one agent, and one reviewer.
 
@@ -10,7 +10,7 @@ The initial audience is small platform and support teams with an existing Markdo
 
 ## Product goals
 
-- **Keep one authoritative copy the team can take with it.** Use ordinary UTF-8 Markdown for the document body. Let the team open exported files outside MD Space and recover Git history and permissions from a full backup.
+- **Keep one authoritative copy the team can take with it.** Use ordinary UTF-8 Markdown for the document body. Let the team open exported files outside Nocs and recover Git history and permissions from a full backup.
 - **Make agent involvement visible and controllable.** Give the agent a named identity with revocable access. Let the document owner see exactly what changed and undo a bad edit in the browser.
 - **Reduce the work of maintaining a runbook.** Compare the same sample update with a Git pull request and a self-hosted wiki. Measure setup, unaided browser review, and recovery while checking that access boundaries and review quality hold. In pilots, measure repeat usage and track purchases of support and plan subscriptions separately. [Roadmap and readiness checks](docs/ROADMAP.md#priorities-and-readiness-checks)
 

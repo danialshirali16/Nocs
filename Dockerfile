@@ -22,7 +22,7 @@ ARG APP_VERSION=0.2.0
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
-LABEL org.opencontainers.image.title="MD Space (Folio)" \
+LABEL org.opencontainers.image.title="Nocs (Folio)" \
       org.opencontainers.image.description="Self-hosted private Markdown runbook workspace for teams and MCP agents" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
