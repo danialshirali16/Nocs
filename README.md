@@ -268,3 +268,7 @@ tests/                   Vitest server and jsdom UI suites
 e2e/                     Playwright acceptance flows
 docs/                    design notes and handoff evidence
 ```
+
+## License
+
+Nocs Free is open source under the [Apache License 2.0](LICENSE). See [Licensing & Brand Screening](docs/legal/licensing-and-brand-screening.md) for the open-core boundary between Nocs Free and future paid Business/Enterprise modules.

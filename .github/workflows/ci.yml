@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Build, Tests & MCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Server unit & integration tests
+        run: pnpm test
+
+      - name: UI component tests
+        run: pnpm test:ui
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end Playwright tests
+        run: pnpm test:e2e
+
+      - name: Sample-folder migration & export rehearsal
+        run: pnpm verify:migration
+
+      - name: Clean-instance backup & restore rehearsal
+        run: pnpm verify:recovery
+
+      - name: Live MCP smoke & draft-folder qualification
+        run: |
+          set -euo pipefail
+          TMP_MCP="$(mktemp -d "${TMPDIR:-/tmp}/nocs-ci-mcp.XXXXXX")"
+          cleanup() {
+            if [ -n "${SRV_PID:-}" ]; then kill "$SRV_PID" 2>/dev/null || true; wait "$SRV_PID" 2>/dev/null || true; fi
+            rm -rf "$TMP_MCP"
+          }
+          trap cleanup EXIT
+          NOCS_DATA_DIR="$TMP_MCP" pnpm exec tsx scripts/seed.ts --data "$TMP_MCP" --reset >/dev/null
+          NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 NOCS_APP_VERSION=0.2.1 pnpm start --port 3110 >/dev/null 2>&1 &
+          SRV_PID=$!
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3110/api/health >/dev/null && break
+            sleep 0.25
+          done
+          NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 pnpm verify:mcp
+          NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 pnpm verify:mcp-qualify
+
+  docker:
+    name: Docker Compose & Image Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose standalone + HTTPS overlay
+        run: NOCS_DOMAIN=docs.example.com docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml config >/dev/null
+
+      - name: Build production Docker image
+        run: |
+          docker build \
+            --build-arg APP_VERSION=0.2.1 \
+            --build-arg VCS_REF="${GITHUB_SHA::7}" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            -t nocs:ci .

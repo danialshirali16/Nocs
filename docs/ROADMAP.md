@@ -188,7 +188,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
 
 ### Pre-P1 · Pilot-Ready Release Hygiene, CI & Reviewer Handoff *(Target: `v0.2.1` before `T12`)*
 
-- [ ] **T11a · `[Ops / Engineering / Legal]` Post-rename Docker re-verification, `LICENSE`, GitHub Actions CI, and `v0.2.1` tag (Rank 8.5)**
+- [x] **T11a · `[Ops / Engineering / Legal]` Post-rename Docker re-verification, `LICENSE`, GitHub Actions CI, and `v0.2.1` tag (Rank 8.5)**
   - Re-run `./scripts/docker-rehearse.sh` and the cleared-FTS container restart check on the renamed `nocs:0.2.1` image (`HEAD` is ahead of pre-rename `v0.2.0` tag).
   - Add a repository `LICENSE` file, review `"private"` in `package.json`, define the OSS-vs-commercial license boundary before building paid `v0.3` features, and perform early trademark/domain screening on **`Nocs`** (pulled forward from `T19` since the GitHub repo is already public).
   - Add `.github/workflows/ci.yml` running `typecheck`, `lint`, `test:all`, `verify:mcp`, and Docker build verification on PRs and pushes to `main`.

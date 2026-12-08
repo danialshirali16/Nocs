@@ -7,8 +7,8 @@ set -euo pipefail
 PROJECT="nocs-rehearse-$$"
 BACKUP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nocs-docker-backup.XXXXXX")"
 PORT="${NOCS_REHEARSE_PORT:-3188}"
-PREV_VERSION="${NOCS_PREV_VERSION:-0.2.0-rc1}"
-NEXT_VERSION="${NOCS_NEXT_VERSION:-0.2.0}"
+PREV_VERSION="${NOCS_PREV_VERSION:-0.2.0}"
+NEXT_VERSION="${NOCS_NEXT_VERSION:-0.2.1}"
 
 cleanup() {
   docker compose -p "$PROJECT" down -v >/dev/null 2>&1 || true

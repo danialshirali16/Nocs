@@ -18,12 +18,14 @@ COPY . .
 RUN pnpm build
 
 FROM base AS runner
-ARG APP_VERSION=0.2.0
+ARG APP_VERSION=0.2.1
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
 LABEL org.opencontainers.image.title="Nocs" \
       org.opencontainers.image.description="Self-hosted private Markdown runbook workspace for teams and MCP agents" \
+      org.opencontainers.image.source="https://github.com/danialshirali16/Nocs" \
+      org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-0.2.0}"
+VERSION="${1:-0.2.1}"
 IMAGE="${NOCS_IMAGE:-nocs}"
 VCS_REF="$(git rev-parse --short HEAD 2>/dev/null || echo 'local')"
 BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
