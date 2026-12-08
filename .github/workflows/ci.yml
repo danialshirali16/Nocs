@@ -59,19 +59,21 @@ jobs:
         run: pnpm verify:migration
 
       - name: Clean-instance backup & restore rehearsal
+        timeout-minutes: 5
         run: pnpm verify:recovery
 
       - name: Live MCP smoke & draft-folder qualification
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           TMP_MCP="$(mktemp -d "${TMPDIR:-/tmp}/nocs-ci-mcp.XXXXXX")"
           cleanup() {
-            if [ -n "${SRV_PID:-}" ]; then kill "$SRV_PID" 2>/dev/null || true; wait "$SRV_PID" 2>/dev/null || true; fi
+            if [ -n "${SRV_PID:-}" ]; then kill -TERM "$SRV_PID" 2>/dev/null || true; wait "$SRV_PID" 2>/dev/null || true; fi
             rm -rf "$TMP_MCP"
           }
           trap cleanup EXIT
           NOCS_DATA_DIR="$TMP_MCP" pnpm exec tsx scripts/seed.ts --data "$TMP_MCP" --reset >/dev/null
-          NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 NOCS_APP_VERSION=0.2.1 pnpm start --port 3110 >/dev/null 2>&1 &
+          NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 NOCS_APP_VERSION=0.2.1 ./node_modules/.bin/next start --port 3110 </dev/null >/dev/null 2>&1 &
           SRV_PID=$!
           for i in $(seq 1 60); do
             curl -sf http://localhost:3110/api/health >/dev/null && break

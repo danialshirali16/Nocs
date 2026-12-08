@@ -160,7 +160,7 @@ async function main() {
     const backupStart = Date.now()
     runPnpm(["backup", "--data", sourceDir, "--out", backupDir, "--force"], {
       NOCS_DATA_DIR: sourceDir,
-      NOCS_APP_VERSION: "0.2.0",
+      NOCS_APP_VERSION: "0.2.1",
     })
     const backupDurationMs = Date.now() - backupStart
 
@@ -190,18 +190,20 @@ async function main() {
       )
     }
 
-    // Boot production server against the restored volume to measure end-to-end RTO and verify live login + search + ACLs.
-    serverProc = spawn("pnpm", ["start", "--port", String(port)], {
+    // Boot production server directly (detached process group, stdio ignored) so Linux CI never hangs on orphan grandchildren.
+    const nextBin = path.join(process.cwd(), "node_modules/.bin/next")
+    serverProc = spawn(nextBin, ["start", "--port", String(port)], {
       cwd: process.cwd(),
+      detached: true,
       env: {
         ...process.env,
         NOCS_DATA_DIR: restoredDir,
         NOCS_BASE_URL: `http://127.0.0.1:${port}`,
         NOCS_ALLOWED_ORIGINS: `http://127.0.0.1:${port}`,
         NOCS_ALLOWED_HOSTS: `127.0.0.1:${port}`,
-        NOCS_APP_VERSION: "0.2.0",
+        NOCS_APP_VERSION: "0.2.1",
       },
-      stdio: "pipe",
+      stdio: "ignore",
     })
 
     const health = await waitForHealth(port)
@@ -271,7 +273,28 @@ async function main() {
 
     console.log(JSON.stringify(report, null, 2))
   } finally {
-    if (serverProc && !serverProc.killed) serverProc.kill("SIGTERM")
+    if (serverProc && serverProc.pid && serverProc.exitCode === null) {
+      const pid = serverProc.pid
+      try {
+        process.kill(-pid, "SIGTERM")
+      } catch {
+        serverProc.kill("SIGTERM")
+      }
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(() => {
+          try {
+            process.kill(-pid, "SIGKILL")
+          } catch {
+            serverProc?.kill("SIGKILL")
+          }
+          resolve()
+        }, 3_000)
+        serverProc?.once("exit", () => {
+          clearTimeout(timer)
+          resolve()
+        })
+      })
+    }
     await fs.rm(tmpRoot, { recursive: true, force: true })
   }
 }
