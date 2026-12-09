@@ -45,6 +45,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${instrument.variable} ${jetbrains.variable} ${vazirmatn.variable} ${themeClass}`}
     >
+      {!themeClass ? (
+        <head>
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "(function(){try{if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();",
+            }}
+          />
+        </head>
+      ) : null}
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <Toaster>{children}</Toaster>
       </body>

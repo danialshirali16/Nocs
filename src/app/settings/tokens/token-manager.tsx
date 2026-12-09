@@ -185,7 +185,7 @@ export function TokenManager({
       {created ? (
         <div
           data-agent-hidden
-          className="mb-6 rounded-[8px] border border-primary/30 bg-[#e7f3f8]/60 p-4 dark:bg-[#1e3142]/45"
+          className="mb-6 rounded-[8px] border border-primary/30 bg-accent-subtle/60 p-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -318,7 +318,7 @@ export function TokenManager({
                           {token.name}
                         </p>
                         {token.ownerIsAgent ? (
-                          <span className="inline-flex h-4.5 items-center rounded bg-[#e7f3f8] px-1.5 text-[10.5px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]">
+                          <span className="inline-flex h-4.5 items-center rounded bg-accent-subtle px-1.5 text-[10.5px] font-medium text-accent-subtle-foreground">
                             AI agent · {token.ownerName}
                           </span>
                         ) : null}

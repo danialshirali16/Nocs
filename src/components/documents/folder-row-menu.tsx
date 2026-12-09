@@ -80,11 +80,30 @@ export function FolderRowItem({
   const router = useRouter()
   const [contextPos, setContextPos] = React.useState<{ x: number; y: number } | null>(null)
   const menuRef = React.useRef<HTMLDivElement>(null)
+  const returnFocusRef = React.useRef<HTMLElement | null>(null)
+
+  const closeContextMenu = React.useCallback((restoreFocus = false) => {
+    setContextPos(null)
+    const prev = returnFocusRef.current
+    returnFocusRef.current = null
+    if (restoreFocus && prev && document.contains(prev)) {
+      requestAnimationFrame(() => prev.focus())
+    }
+  }, [])
 
   React.useEffect(() => {
     if (!contextPos) return
+    requestAnimationFrame(() => {
+      menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    })
     function close(event: MouseEvent | KeyboardEvent) {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") {
+          event.preventDefault()
+          closeContextMenu(true)
+        }
+        return
+      }
       if (
         event instanceof MouseEvent &&
         menuRef.current &&
@@ -92,16 +111,39 @@ export function FolderRowItem({
       ) {
         return
       }
-      setContextPos(null)
+      closeContextMenu(false)
     }
+    const onScroll = () => closeContextMenu(false)
     window.addEventListener("mousedown", close)
     window.addEventListener("keydown", close)
-    window.addEventListener("scroll", () => setContextPos(null), { capture: true, once: true })
+    window.addEventListener("scroll", onScroll, { capture: true, once: true })
     return () => {
       window.removeEventListener("mousedown", close)
       window.removeEventListener("keydown", close)
+      window.removeEventListener("scroll", onScroll, { capture: true })
     }
-  }, [contextPos])
+  }, [contextPos, closeContextMenu])
+
+  function handleContextMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+    )
+    if (items.length === 0) return
+    const current = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      items[(current + 1) % items.length]?.focus()
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      items[(current - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === "Home") {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === "End") {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    }
+  }
 
   const isAgent = author?.actorType === "agent"
   const relativeTime = formatRelativeTime(updatedAt)
@@ -110,6 +152,9 @@ export function FolderRowItem({
     <div
       onContextMenu={(event) => {
         event.preventDefault()
+        if (document.activeElement instanceof HTMLElement) {
+          returnFocusRef.current = document.activeElement
+        }
         setContextPos({ x: event.clientX, y: event.clientY })
       }}
       className="group relative flex min-h-[42px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/65 px-2 py-1.5 transition-colors hover:bg-accent/60 sm:flex-nowrap"
@@ -188,7 +233,7 @@ export function FolderRowItem({
               {author.name}
             </span>
             {isAgent ? (
-              <span className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded bg-[#e7f3f8] px-1.5 text-[10.5px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]">
+              <span className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded bg-accent-subtle px-1.5 text-[10.5px] font-medium text-accent-subtle-foreground">
                 <BotIcon aria-hidden="true" className="size-2.5" />
                 AI
               </span>
@@ -209,7 +254,7 @@ export function FolderRowItem({
             locationHref ? (
               <Link
                 href={locationHref}
-                className="inline-flex max-w-full items-center gap-1.5 truncate rounded-[5px] px-1.5 py-0.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="inline-flex min-h-6 max-w-full items-center gap-1.5 truncate rounded-[5px] px-1.5 py-0.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <FolderIcon aria-hidden="true" className="size-3.5 shrink-0 opacity-75" />
                 <span className="truncate">{locationLabel}</span>
@@ -338,6 +383,7 @@ export function FolderRowItem({
           ref={menuRef}
           role="menu"
           aria-label={`Context actions for ${title}`}
+          onKeyDown={handleContextMenuKeyDown}
           style={{
             position: "fixed",
             left: Math.min(
@@ -349,7 +395,7 @@ export function FolderRowItem({
               typeof window !== "undefined" ? window.innerHeight - 220 : contextPos.y
             ),
           }}
-          className="z-50 w-48 rounded-[8px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_24px_rgba(15,15,15,0.1)]"
+          className="z-50 w-48 overscroll-contain rounded-[8px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_24px_rgba(15,15,15,0.1)]"
         >
           <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
             {kind === "folder" ? "Folder" : "Document"}

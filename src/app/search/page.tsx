@@ -4,6 +4,7 @@ import { LockIcon, SearchIcon } from "lucide-react"
 
 import { AppShell } from "@/components/shell/app-shell"
 import { PageTopBar } from "@/components/shell/page-top-bar"
+import { PlatformKbd } from "@/components/shared/platform-kbd"
 import {
   SearchResultRowContent,
   type SearchResultItem,
@@ -55,7 +56,9 @@ export default async function SearchPage({
       })
       count = page.count
     } catch (caught) {
-      error = isAppError(caught) ? caught.message : "Search failed"
+      error = isAppError(caught)
+        ? caught.message
+        : "Unable to run search. Check your query and try again."
     }
   }
 
@@ -95,7 +98,7 @@ export default async function SearchPage({
                   placeholder={`Search ${active.name}…`}
                   aria-label="Search documents"
                   autoFocus
-                  className="h-9 pl-9 text-sm"
+                  className="h-9 pl-9 text-base sm:text-sm"
                 />
               </div>
               <Button type="submit" size="lg">
@@ -122,9 +125,10 @@ export default async function SearchPage({
                 <p className="text-sm font-medium">Find a document</p>
                 <p className="mt-1 max-w-md text-[13px] leading-6 text-muted-foreground">
                   Search matches document titles and content. Use{" "}
-                  <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px]">
-                    ⌘K
-                  </kbd>{" "}
+                  <PlatformKbd
+                    keyName="K"
+                    className="inline-flex h-5 items-center rounded border border-border bg-muted px-1.5 font-mono text-[11px]"
+                  />{" "}
                   anywhere in Nocs to search without leaving the page.
                 </p>
               </div>

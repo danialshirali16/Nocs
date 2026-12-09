@@ -26,6 +26,8 @@ export function CreateDialogs({
   folderId: string
 }) {
   const router = useRouter()
+  const folderInputRef = React.useRef<HTMLInputElement>(null)
+  const docInputRef = React.useRef<HTMLInputElement>(null)
   const [docOpen, setDocOpen] = React.useState(false)
   const [folderOpen, setFolderOpen] = React.useState(false)
   const [filename, setFilename] = React.useState("")
@@ -47,6 +49,7 @@ export function CreateDialogs({
     setPending(false)
     if (!result.ok) {
       setError(result.error.message)
+      docInputRef.current?.focus()
       return
     }
     setDocOpen(false)
@@ -62,6 +65,7 @@ export function CreateDialogs({
     setPending(false)
     if (!result.ok) {
       setError(result.error.message)
+      folderInputRef.current?.focus()
       return
     }
     setFolderOpen(false)
@@ -106,18 +110,21 @@ export function CreateDialogs({
                 Folders inherit access from their parent unless you change it later.
               </DialogDescription>
             </DialogHeader>
-            <Field name="folder-name">
+            <Field name="folder-name" data-invalid={Boolean(error)}>
               <FieldLabel>Folder name</FieldLabel>
               <Input
+                ref={folderInputRef}
                 value={folderName}
                 onValueChange={setFolderName}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "create-folder-error" : undefined}
                 placeholder="Planning"
                 required
                 autoFocus
               />
               <FieldDescription>Use a short name without slashes.</FieldDescription>
             </Field>
-            {error ? <FieldError>{error}</FieldError> : null}
+            {error ? <FieldError id="create-folder-error">{error}</FieldError> : null}
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setFolderOpen(false)}>
                 Cancel
@@ -139,11 +146,14 @@ export function CreateDialogs({
                 Saved as a Markdown file in this folder with full version history.
               </DialogDescription>
             </DialogHeader>
-            <Field name="filename">
+            <Field name="filename" data-invalid={Boolean(error)}>
               <FieldLabel>File name</FieldLabel>
               <Input
+                ref={docInputRef}
                 value={filename}
                 onValueChange={setFilename}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "create-document-error" : undefined}
                 placeholder="release-notes.md"
                 required
                 autoFocus
@@ -155,11 +165,11 @@ export function CreateDialogs({
                 value={markdown}
                 onValueChange={setMarkdown}
                 rows={8}
-                className="font-mono text-sm"
+                className="font-mono text-base sm:text-sm"
                 placeholder={"# Title\n\nStart writing…"}
               />
             </Field>
-            {error ? <FieldError>{error}</FieldError> : null}
+            {error ? <FieldError id="create-document-error">{error}</FieldError> : null}
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setDocOpen(false)}>
                 Cancel

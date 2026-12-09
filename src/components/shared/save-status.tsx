@@ -64,7 +64,8 @@ export function SaveStatus({
     <span
       data-slot="save-status"
       data-state={state}
-      className={cn("inline-flex items-center gap-1.5 text-[11.5px] font-medium", tone, className)}
+      title={full}
+      className={cn("inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium", tone, className)}
     >
       {state === "saving" ? <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" /> : null}
       {state === "conflict" || state === "error" ? (
@@ -78,7 +79,7 @@ export function SaveStatus({
         )
       ) : null}
       <span className="hidden sm:inline">{full}</span>
-      <span className="sm:hidden">{short}</span>
+      <span className="hidden min-[400px]:inline sm:hidden">{short}</span>
       <span className="sr-only" aria-live="polite">
         {state === "conflict"
           ? "Version conflict"

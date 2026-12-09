@@ -197,7 +197,7 @@ export function GroupsAdmin({
                             {member.name}
                           </span>
                           {member.isAgent ? (
-                            <span className="inline-flex h-4.5 items-center gap-0.5 rounded bg-[#e7f3f8] px-1.5 text-[10.5px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]">
+                            <span className="inline-flex h-4.5 items-center gap-0.5 rounded bg-accent-subtle px-1.5 text-[10.5px] font-medium text-accent-subtle-foreground">
                               <BotIcon aria-hidden="true" className="size-2.5" />
                               AI agent
                             </span>

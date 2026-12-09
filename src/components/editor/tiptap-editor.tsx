@@ -3,6 +3,8 @@
 import * as React from "react"
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react"
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BoldIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -471,6 +473,7 @@ export const TiptapEditor = React.forwardRef<
     editorProps: {
       attributes: {
         class: "reading max-w-none outline-none",
+        dir: "auto",
         "aria-label": "Visual Markdown editor",
       },
       handleKeyDown: (_view, event) => {
@@ -800,24 +803,9 @@ export const TiptapEditor = React.forwardRef<
       }
 
       if (!editor) return
-      if (targetPos === sourcePos || targetPos === sourceEndPos) return
-
-      const { state: pmState, dispatch } = editor.view
-      const movingNode = pmState.doc.nodeAt(sourcePos)
-      if (!movingNode) return
-
-      const from = sourcePos
-      const to = sourcePos + movingNode.nodeSize
-      const tr = pmState.tr
-      if (targetPos > from) {
-        tr.insert(targetPos, movingNode)
-        tr.delete(from, to)
-      } else {
-        tr.delete(from, to)
-        tr.insert(targetPos, movingNode)
+      if (moveTopLevelBlock(sourcePos, targetPos)) {
+        setHoveredBlock(null)
       }
-      dispatch(tr.scrollIntoView())
-      setHoveredBlock(null)
     }
 
     dragCleanupRef.current?.()
@@ -826,6 +814,45 @@ export const TiptapEditor = React.forwardRef<
     window.addEventListener("pointerup", onUp)
     window.addEventListener("pointercancel", onCancel)
     window.addEventListener("keydown", onKeyDown)
+  }
+
+  function moveTopLevelBlock(sourcePos: number, targetPos: number): boolean {
+    if (!editor) return false
+    const { state: pmState, dispatch } = editor.view
+    const movingNode = pmState.doc.nodeAt(sourcePos)
+    if (!movingNode) return false
+
+    const from = sourcePos
+    const to = sourcePos + movingNode.nodeSize
+    if (targetPos === from || targetPos === to) return false
+
+    const tr = pmState.tr
+    if (targetPos > from) {
+      tr.insert(targetPos, movingNode)
+      tr.delete(from, to)
+    } else {
+      tr.delete(from, to)
+      tr.insert(targetPos, movingNode)
+    }
+    dispatch(tr.scrollIntoView())
+    return true
+  }
+
+  function getAdjacentBlockTargets(blockPos: number): {
+    prevPos: number | null
+    nextEndPos: number | null
+  } {
+    if (!editor) return { prevPos: null, nextEndPos: null }
+    const spans: Array<{ pos: number; endPos: number }> = []
+    editor.state.doc.forEach((node, offset) => {
+      spans.push({ pos: offset, endPos: offset + node.nodeSize })
+    })
+    const idx = spans.findIndex((span) => span.pos === blockPos)
+    if (idx === -1) return { prevPos: null, nextEndPos: null }
+    return {
+      prevPos: idx > 0 ? spans[idx - 1]!.pos : null,
+      nextEndPos: idx < spans.length - 1 ? spans[idx + 1]!.endPos : null,
+    }
   }
 
   function selectBlockText(block: HoveredBlock) {
@@ -858,8 +885,11 @@ export const TiptapEditor = React.forwardRef<
   const activeBlock = blockMenu?.block ?? hoveredBlock
   const actionQuery = blockActionQuery.trim().toLowerCase()
   const showTurnIntoAction = !actionQuery || "turn into".includes(actionQuery)
+  const showMoveUpAction = !actionQuery || "move up".includes(actionQuery)
+  const showMoveDownAction = !actionQuery || "move down".includes(actionQuery)
   const showDuplicateAction = !actionQuery || "duplicate".includes(actionQuery)
   const showDeleteAction = !actionQuery || "delete".includes(actionQuery)
+  const blockMoveTargets = blockMenu ? getAdjacentBlockTargets(blockMenu.block.pos) : null
   const matchingTurnInto = actionQuery
     ? TURN_INTO_ITEMS.filter(
         (item) =>
@@ -892,7 +922,7 @@ export const TiptapEditor = React.forwardRef<
             top: blockMenu.block.top - 3,
             height: blockMenu.block.height + 6,
           }}
-          className="pointer-events-none absolute -right-2 left-10 z-0 rounded-[4px] bg-[#2383e2]/14 dark:bg-[#2383e2]/22"
+          className="pointer-events-none absolute -right-2 left-10 z-0 rounded-[4px] bg-primary/14 dark:bg-primary/22"
         />
       ) : null}
 
@@ -1010,7 +1040,7 @@ export const TiptapEditor = React.forwardRef<
                 <div
                   role="menu"
                   aria-label="Turn into"
-                  className="nocs-scroll max-h-80 w-[200px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                  className="nocs-scroll max-h-80 w-[200px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
                 >
                   {TURN_INTO_ITEMS.map((item) => {
                     const active = item.isActive?.(editor) ?? false
@@ -1049,7 +1079,7 @@ export const TiptapEditor = React.forwardRef<
               onClick={() => chain().toggleBold().run()}
               className={cn(
                 "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.bold && "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                state?.bold && "bg-accent-subtle text-accent-subtle-foreground"
               )}
             >
               <BoldIcon className="size-3.5" />
@@ -1061,7 +1091,7 @@ export const TiptapEditor = React.forwardRef<
               onClick={() => chain().toggleItalic().run()}
               className={cn(
                 "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.italic && "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                state?.italic && "bg-accent-subtle text-accent-subtle-foreground"
               )}
             >
               <ItalicIcon className="size-3.5" />
@@ -1073,7 +1103,7 @@ export const TiptapEditor = React.forwardRef<
               onClick={() => chain().toggleStrike().run()}
               className={cn(
                 "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.strike && "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                state?.strike && "bg-accent-subtle text-accent-subtle-foreground"
               )}
             >
               <StrikethroughIcon className="size-3.5" />
@@ -1085,7 +1115,7 @@ export const TiptapEditor = React.forwardRef<
               onClick={() => chain().toggleCode().run()}
               className={cn(
                 "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.code && "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                state?.code && "bg-accent-subtle text-accent-subtle-foreground"
               )}
             >
               <Code2Icon className="size-3.5" />
@@ -1097,7 +1127,7 @@ export const TiptapEditor = React.forwardRef<
               onClick={openLinkDialog}
               className={cn(
                 "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.link && "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+                state?.link && "bg-accent-subtle text-accent-subtle-foreground"
               )}
             >
               <Link2Icon className="size-3.5" />
@@ -1182,7 +1212,7 @@ export const TiptapEditor = React.forwardRef<
                     <div
                       role="menu"
                       aria-label="Turn block into"
-                      className="nocs-scroll max-h-72 w-[196px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+                      className="nocs-scroll max-h-72 w-[196px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
                     >
                       {TURN_INTO_ITEMS.map((item) => (
                         <button
@@ -1229,6 +1259,46 @@ export const TiptapEditor = React.forwardRef<
               </button>
             ))}
 
+            {showMoveUpAction ? (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={blockMoveTargets?.prevPos === null}
+                onMouseEnter={closeBlockTurnIntoImmediately}
+                onClick={() => {
+                  if (blockMoveTargets?.prevPos !== null && blockMoveTargets !== null) {
+                    moveTopLevelBlock(blockMenu.block.pos, blockMoveTargets.prevPos)
+                    setBlockMenu(null)
+                    setHoveredBlock(null)
+                  }
+                }}
+                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-45"
+              >
+                <ArrowUpIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span className="min-w-0 flex-1">Move up</span>
+              </button>
+            ) : null}
+
+            {showMoveDownAction ? (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={blockMoveTargets?.nextEndPos === null}
+                onMouseEnter={closeBlockTurnIntoImmediately}
+                onClick={() => {
+                  if (blockMoveTargets?.nextEndPos !== null && blockMoveTargets !== null) {
+                    moveTopLevelBlock(blockMenu.block.pos, blockMoveTargets.nextEndPos)
+                    setBlockMenu(null)
+                    setHoveredBlock(null)
+                  }
+                }}
+                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-45"
+              >
+                <ArrowDownIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span className="min-w-0 flex-1">Move down</span>
+              </button>
+            ) : null}
+
             {showDuplicateAction ? (
               <button
                 type="button"
@@ -1271,7 +1341,7 @@ export const TiptapEditor = React.forwardRef<
           aria-label="Slash commands"
           style={{ left: slash.left, top: slash.top }}
           onMouseDown={(event) => event.preventDefault()}
-          className="nocs-scroll fixed z-50 max-h-72 w-[256px] overflow-y-auto rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
+          className="nocs-scroll fixed z-50 max-h-72 w-[256px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
         >
           <p className="px-2 py-1 text-[11.5px] font-medium text-muted-foreground">
             Basic blocks

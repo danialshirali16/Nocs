@@ -8,6 +8,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 export function LoginForm() {
+  const emailRef = React.useRef<HTMLInputElement>(null)
+  const passwordRef = React.useRef<HTMLInputElement>(null)
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
@@ -16,23 +18,27 @@ export function LoginForm() {
   const [pending, setPending] = React.useState(false)
 
   function validate(): boolean {
-    let valid = true
+    let firstInvalid: HTMLInputElement | null = null
     if (!email.trim()) {
       setEmailError("Enter your email address")
-      valid = false
+      firstInvalid = emailRef.current
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setEmailError("Enter a valid email address")
-      valid = false
+      firstInvalid = emailRef.current
     } else {
       setEmailError(null)
     }
     if (!password) {
       setPasswordError("Enter your password")
-      valid = false
+      if (!firstInvalid) firstInvalid = passwordRef.current
     } else {
       setPasswordError(null)
     }
-    return valid
+    if (firstInvalid) {
+      firstInvalid.focus()
+      return false
+    }
+    return true
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -66,6 +72,7 @@ export function LoginForm() {
       <Field name="email" data-invalid={Boolean(emailError)}>
         <FieldLabel htmlFor="login-email">Email</FieldLabel>
         <Input
+          ref={emailRef}
           id="login-email"
           type="email"
           autoComplete="username"
@@ -74,12 +81,6 @@ export function LoginForm() {
           onValueChange={(value) => {
             setEmail(value)
             if (emailError) setEmailError(null)
-          }}
-          onBlur={() => {
-            if (!email.trim()) setEmailError("Enter your email address")
-            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-              setEmailError("Enter a valid email address")
-            else setEmailError(null)
           }}
           aria-invalid={Boolean(emailError)}
           aria-describedby={emailError ? "email-error" : undefined}
@@ -91,6 +92,7 @@ export function LoginForm() {
       <Field name="password" data-invalid={Boolean(passwordError)}>
         <FieldLabel htmlFor="login-password">Password</FieldLabel>
         <Input
+          ref={passwordRef}
           id="login-password"
           type="password"
           autoComplete="current-password"
@@ -99,10 +101,6 @@ export function LoginForm() {
           onValueChange={(value) => {
             setPassword(value)
             if (passwordError) setPasswordError(null)
-          }}
-          onBlur={() => {
-            if (!password) setPasswordError("Enter your password")
-            else setPasswordError(null)
           }}
           aria-invalid={Boolean(passwordError)}
           aria-describedby={passwordError ? "password-error" : undefined}

@@ -389,6 +389,21 @@ test("Visual editor: leave dialog fits cleanly, Turn into submenus open on hover
   await expect.poll(async () => (await blocks.nth(0).textContent())?.trim()).toBe(secondTextBefore)
   await expect.poll(async () => (await blocks.nth(1).textContent())?.trim()).toBe(firstTextBefore)
 
+  // 3b. Single-pointer / keyboard alternative: Move down in Block actions menu restores original order.
+  await blocks.nth(0).hover()
+  await expect(handle).toBeVisible()
+  await handle.click()
+  const reorderMenu = page.getByRole("menu", { name: "Block actions menu" })
+  await expect(reorderMenu).toBeVisible()
+  await reorderMenu.getByRole("menuitem", { name: "Move down" }).click()
+  await expect.poll(async () => (await blocks.nth(0).textContent())?.trim()).toBe(firstTextBefore)
+  await expect.poll(async () => (await blocks.nth(1).textContent())?.trim()).toBe(secondTextBefore)
+
+  // Make one drag edit again so the editor is dirty for the leave-dialog check below.
+  await blocks.nth(0).hover()
+  await handle.click()
+  await page.getByRole("menu", { name: "Block actions menu" }).getByRole("menuitem", { name: "Move down" }).click()
+
   // 4. Unsaved-draft leave dialog keeps all 3 buttons strictly inside AlertDialogContent bounds.
   // Reordering above made the editor dirty; trigger the route-guard leave dialog via the breadcrumb link.
   await page.getByRole("link", { name: "Product" }).first().click()

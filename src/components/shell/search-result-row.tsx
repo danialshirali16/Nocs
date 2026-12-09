@@ -59,7 +59,7 @@ export function SearchResultRowContent({
   showUpdated?: boolean
 }) {
   const title = resolveDocumentTitle(result.title, result.filename ?? result.title)
-  const plainSnippet = stripMarkdownToPlainText(result.snippet)
+  const plainSnippet = stripMarkdownToPlainText(result.snippet).replace(/\.{3}/g, "…")
 
   return (
     <>

@@ -375,7 +375,7 @@ export function AccessPanel({
                             {row.name}
                           </span>
                           {row.isAgent ? (
-                            <span className="shrink-0 rounded bg-[#e7f3f8] px-1 py-0.5 text-[10px] font-medium text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]">
+                            <span className="shrink-0 rounded bg-accent-subtle px-1 py-0.5 text-[10px] font-medium text-accent-subtle-foreground">
                               AI agent
                             </span>
                           ) : null}
@@ -408,7 +408,10 @@ export function AccessPanel({
             <h2 id="direct-heading" className="text-[13px] font-semibold text-foreground">
               Direct rules
             </h2>
-            <a href="#add-rule" className="text-xs font-medium text-primary hover:underline">
+            <a
+              href="#add-rule"
+              className="inline-flex min-h-6 items-center text-xs font-medium text-primary hover:underline"
+            >
               Add rule
             </a>
           </div>
@@ -628,7 +631,7 @@ export function AccessPanel({
               type="submit"
               size="sm"
               className="mt-3 h-8 w-full rounded-[6px] bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
-              disabled={pending || !principalValue}
+              disabled={pending}
             >
               {pending ? "Saving…" : "Add rule"}
             </Button>

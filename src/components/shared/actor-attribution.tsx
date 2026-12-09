@@ -98,7 +98,7 @@ export function ActorAttribution({
           className={cn(
             "h-5 gap-1 rounded px-1.5 text-[11px] font-medium",
             kind === "agent"
-              ? "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+              ? "bg-accent-subtle text-accent-subtle-foreground"
               : "bg-secondary text-muted-foreground"
           )}
         >
@@ -129,13 +129,13 @@ export function ActorAttribution({
         <Tooltip>
           <TooltipTrigger
             render={
-              <span
-                tabIndex={0}
+              <button
+                type="button"
                 aria-label="Author identity verified by the server"
-                className="inline-flex items-center rounded-sm text-muted-foreground/80"
+                className="relative inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground/85 hover:text-foreground"
               >
                 <BadgeCheckIcon aria-hidden="true" className="size-3.5" />
-              </span>
+              </button>
             }
           />
           <TooltipContent>Author identity verified by the server</TooltipContent>

@@ -477,6 +477,27 @@ export function EditorShell({
 
   const words = markdown.trim() ? markdown.trim().split(/\s+/).length : 0
   const lines = markdown.split("\n").length
+  const modeRefs = React.useRef<Array<HTMLButtonElement | null>>([])
+
+  function handleModeKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % MODES.length
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + MODES.length) % MODES.length
+    } else if (event.key === "Home") {
+      nextIndex = 0
+    } else if (event.key === "End") {
+      nextIndex = MODES.length - 1
+    }
+    if (nextIndex === null) return
+    event.preventDefault()
+    const nextMode = MODES[nextIndex]
+    if (!nextMode) return
+    changeMode(nextMode.value)
+    modeRefs.current[nextIndex]?.focus()
+  }
+
   const liveCrumbs =
     crumbs.length === 0
       ? crumbs
@@ -492,20 +513,25 @@ export function EditorShell({
             <div
               role="radiogroup"
               aria-label="Editor mode"
-              className="mr-1 inline-flex h-7 items-center rounded-[6px] bg-secondary/80 p-0.5"
+              className="inline-flex h-7 items-center rounded-[6px] bg-secondary/80 p-0.5 sm:mr-1"
             >
-              {MODES.map((item) => {
+              {MODES.map((item, index) => {
                 const selected = mode === item.value
                 return (
                   <button
                     key={item.value}
+                    ref={(el) => {
+                      modeRefs.current[index] = el
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={selected}
+                    tabIndex={selected ? 0 : -1}
                     aria-label={item.label}
+                    onKeyDown={(event) => handleModeKeyDown(event, index)}
                     onClick={() => changeMode(item.value)}
                     className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-[5px] px-2 text-[12.5px] transition-colors",
+                      "inline-flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[12.5px] transition-colors sm:px-2",
                       selected
                         ? "bg-background font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
                         : "text-muted-foreground hover:text-foreground"
@@ -517,7 +543,7 @@ export function EditorShell({
                 )
               })}
             </div>
-            <SaveStatus state={status} dirty={dirty} savedAt={savedAt} className="mr-1" />
+            <SaveStatus state={status} dirty={dirty} savedAt={savedAt} className="sm:mr-1" />
             <Button
               type="button"
               variant="ghost"
@@ -568,7 +594,7 @@ export function EditorShell({
                       visualRef.current?.focusStart()
                     }
                   }}
-                  placeholder="New page"
+                  placeholder="Untitled document"
                   className="w-full border-0 bg-transparent text-[2rem] leading-[1.2] font-bold tracking-[-0.025em] text-foreground outline-none placeholder:text-foreground/20 sm:text-[2.5rem] sm:leading-[1.18]"
                 />
               ) : (

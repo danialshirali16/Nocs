@@ -182,7 +182,7 @@ export function SearchDialog({
             role="combobox"
             aria-expanded
             aria-autocomplete="list"
-            className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
           />
           <Kbd className="h-5 border border-border bg-background px-1.5 text-[10px]">esc</Kbd>
         </div>
@@ -191,7 +191,7 @@ export function SearchDialog({
           id="search-results"
           role="listbox"
           aria-label="Search results"
-          className="nocs-scroll max-h-[min(58vh,480px)] min-h-[84px] overflow-y-auto p-1.5"
+          className="nocs-scroll max-h-[min(58vh,480px)] min-h-[84px] overscroll-contain overflow-y-auto p-1.5"
         >
           {state.status === "idle" ? (
             <div className="px-3 py-8 text-center text-[13px] leading-6 text-muted-foreground">

@@ -199,20 +199,64 @@ export function FolderListTable({
     })
   }
 
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([])
+  const sortRefs = React.useRef<Array<HTMLButtonElement | null>>([])
+
+  function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length
+    else if (event.key === "Home") nextIndex = 0
+    else if (event.key === "End") nextIndex = tabs.length - 1
+    if (nextIndex === null) return
+    event.preventDefault()
+    const nextTab = tabs[nextIndex]
+    if (!nextTab) return
+    setTab(nextTab.id)
+    setLimit(PAGE_SIZE)
+    tabRefs.current[nextIndex]?.focus()
+  }
+
+  function handleSortKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+    const order: Array<"updated" | "name"> = ["updated", "name"]
+    const currentIndex = order.indexOf(sort)
+    let nextIndex: number | null = null
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % order.length
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + order.length) % order.length
+    } else if (event.key === "Home") {
+      nextIndex = 0
+    } else if (event.key === "End") {
+      nextIndex = order.length - 1
+    }
+    if (nextIndex === null) return
+    event.preventDefault()
+    const nextSort = order[nextIndex]
+    if (!nextSort) return
+    setSort(nextSort)
+    sortRefs.current[nextIndex]?.focus()
+  }
+
   return (
     <div>
       {/* Notion Library-style pill tabs + compact inline filter & sort controls */}
       {totalCount > 0 ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter view">
-            {tabs.map((item) => {
+            {tabs.map((item, index) => {
               const selected = activeTab === item.id
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                   onClick={() => {
                     setTab(item.id)
                     setLimit(PAGE_SIZE)
@@ -233,10 +277,10 @@ export function FolderListTable({
             })}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
             {totalCount > 1 ? (
               <>
-                <div className="relative flex items-center">
+                <div className="relative flex min-w-[150px] flex-1 items-center sm:min-w-0 sm:flex-initial">
                   <SearchIcon
                     aria-hidden="true"
                     className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground"
@@ -250,16 +294,16 @@ export function FolderListTable({
                     }}
                     placeholder={`Filter in ${folderName}…`}
                     aria-label={`Filter in ${folderName}`}
-                    className="h-7 w-44 rounded-[6px] border border-transparent bg-transparent pl-7 pr-6 text-[13px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 hover:bg-accent/60 focus:border-border focus:bg-background sm:w-52"
+                    className="h-8 w-full min-w-0 rounded-[6px] border border-transparent bg-transparent pl-7 pr-7 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 hover:bg-accent/60 focus:border-input focus:bg-background sm:h-7 sm:w-52 sm:text-[13px]"
                   />
                   {filter ? (
                     <button
                       type="button"
                       aria-label="Clear filter"
                       onClick={() => setFilter("")}
-                      className="absolute right-1.5 inline-flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+                      className="absolute right-1 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
                     >
-                      <XIcon className="size-3" />
+                      <XIcon className="size-3.5" aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
@@ -267,12 +311,17 @@ export function FolderListTable({
                 <div
                   role="radiogroup"
                   aria-label="Sort items"
-                  className="inline-flex items-center rounded-[6px] p-0.5 text-[12.5px]"
+                  className="inline-flex shrink-0 items-center rounded-[6px] p-0.5 text-[12.5px]"
                 >
                   <button
+                    ref={(el) => {
+                      sortRefs.current[0] = el
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={sort === "updated"}
+                    tabIndex={sort === "updated" ? 0 : -1}
+                    onKeyDown={handleSortKeyDown}
                     onClick={() => setSort("updated")}
                     className={cn(
                       "inline-flex h-7 items-center gap-1 rounded-[5px] px-2 transition-colors",
@@ -281,13 +330,18 @@ export function FolderListTable({
                         : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                     )}
                   >
-                    <ClockIcon className="size-3.5" />
+                    <ClockIcon className="size-3.5" aria-hidden="true" />
                     <span>Updated</span>
                   </button>
                   <button
+                    ref={(el) => {
+                      sortRefs.current[1] = el
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={sort === "name"}
+                    tabIndex={sort === "name" ? 0 : -1}
+                    onKeyDown={handleSortKeyDown}
                     onClick={() => setSort("name")}
                     className={cn(
                       "inline-flex h-7 items-center gap-1 rounded-[5px] px-2 transition-colors",
@@ -296,7 +350,7 @@ export function FolderListTable({
                         : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                     )}
                   >
-                    <ArrowDownAZIcon className="size-3.5" />
+                    <ArrowDownAZIcon className="size-3.5" aria-hidden="true" />
                     <span>Name</span>
                   </button>
                 </div>
@@ -311,7 +365,7 @@ export function FolderListTable({
         <div className="hidden h-9 items-center gap-3 border-b border-border/80 px-2 text-[12px] font-normal text-muted-foreground sm:flex">
           <span className="flex min-w-0 flex-1 items-center gap-1.5">
             <FileTextIcon aria-hidden="true" className="size-3.5 opacity-75" />
-            <span>Page name</span>
+            <span>Document name</span>
           </span>
           <span className="hidden w-[216px] shrink-0 items-center gap-1.5 md:flex">
             <UserIcon aria-hidden="true" className="size-3.5 opacity-75" />

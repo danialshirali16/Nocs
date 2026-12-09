@@ -58,7 +58,7 @@ export function DocumentOutlineRail({
       {/* Floating Notion TOC popover revealed on hover or keyboard focus */}
       <div
         className={cn(
-          "pointer-events-auto mr-2 w-[204px] origin-top-right rounded-[10px] border border-border bg-popover p-1.5 shadow-[0_8px_24px_rgba(15,15,15,0.08)] transition-all duration-150 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]",
+          "pointer-events-auto mr-2 w-[204px] origin-top-right rounded-[10px] border border-border bg-popover p-1.5 shadow-[0_8px_24px_rgba(15,15,15,0.08)] transition-[opacity,transform] duration-150 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]",
           open
             ? "translate-x-0 scale-100 opacity-100"
             : "pointer-events-none translate-x-1 scale-[0.98] opacity-0"
@@ -92,25 +92,28 @@ export function DocumentOutlineRail({
       </div>
 
       {/* Minimalist right-edge Notion tick-mark minimap */}
-      <div
-        tabIndex={0}
+      <button
+        type="button"
         aria-label="Show table of contents"
-        className="pointer-events-auto flex cursor-pointer flex-col items-end gap-2.5 rounded-md px-1.5 py-2 outline-none"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="pointer-events-auto flex min-h-6 min-w-6 cursor-pointer flex-col items-end gap-2.5 rounded-md px-1.5 py-2"
       >
         {headings.map((heading) => {
           const active = heading.id === activeId
           return (
             <span
               key={heading.id}
+              aria-hidden="true"
               className={cn(
-                "block h-[2px] rounded-full transition-all duration-150",
+                "block h-[2px] rounded-full transition-[width,background-color] duration-150",
                 heading.level === 3 ? "w-2.5" : "w-4",
                 active ? "w-4 bg-foreground" : "bg-foreground/20 hover:bg-foreground/45"
               )}
             />
           )
         })}
-      </div>
+      </button>
     </aside>
   )
 }

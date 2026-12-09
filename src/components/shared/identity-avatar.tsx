@@ -37,7 +37,7 @@ export function IdentityAvatar({
         "flex shrink-0 items-center justify-center rounded-full font-semibold",
         sizeClass,
         kind === "agent"
-          ? "bg-[#e7f3f8] text-[#2383e2] dark:bg-[#1e3142] dark:text-[#79b8ff]"
+          ? "bg-accent-subtle text-accent-subtle-foreground"
           : kind === "group" || kind === "system"
             ? "bg-muted text-muted-foreground"
             : "bg-[#eaeae8] text-[#37352f] dark:bg-[#333333] dark:text-[#ebebea]",

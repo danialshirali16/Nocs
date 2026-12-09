@@ -229,6 +229,13 @@ function TreeRows({
                     event.preventDefault()
                     onContextItem(item, event.clientX, event.clientY)
                   }}
+                  onKeyDown={(event) => {
+                    if ((event.shiftKey && event.key === "F10") || event.key === "ContextMenu") {
+                      event.preventDefault()
+                      const rect = event.currentTarget.getBoundingClientRect()
+                      onContextItem(item, rect.left + 16, rect.bottom + 4)
+                    }
+                  }}
                 />
               }
             >
@@ -568,11 +575,30 @@ function SidebarContent({
     y: number
   } | null>(null)
   const treeMenuRef = React.useRef<HTMLDivElement>(null)
+  const treeMenuReturnFocusRef = React.useRef<HTMLElement | null>(null)
+
+  const closeTreeMenu = React.useCallback((restoreFocus = false) => {
+    setTreeMenu(null)
+    const prev = treeMenuReturnFocusRef.current
+    treeMenuReturnFocusRef.current = null
+    if (restoreFocus && prev && document.contains(prev)) {
+      requestAnimationFrame(() => prev.focus())
+    }
+  }, [])
 
   React.useEffect(() => {
     if (!treeMenu) return
+    requestAnimationFrame(() => {
+      treeMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    })
     function close(event: MouseEvent | KeyboardEvent) {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") {
+          event.preventDefault()
+          closeTreeMenu(true)
+        }
+        return
+      }
       if (
         event instanceof MouseEvent &&
         treeMenuRef.current &&
@@ -580,7 +606,7 @@ function SidebarContent({
       ) {
         return
       }
-      setTreeMenu(null)
+      closeTreeMenu(false)
     }
     window.addEventListener("mousedown", close)
     window.addEventListener("keydown", close)
@@ -588,7 +614,28 @@ function SidebarContent({
       window.removeEventListener("mousedown", close)
       window.removeEventListener("keydown", close)
     }
-  }, [treeMenu])
+  }, [treeMenu, closeTreeMenu])
+
+  function handleTreeMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(
+      treeMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+    )
+    if (items.length === 0) return
+    const current = items.indexOf(document.activeElement as HTMLElement)
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      items[(current + 1) % items.length]?.focus()
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      items[(current - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === "Home") {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === "End") {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    }
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -652,11 +699,11 @@ function SidebarContent({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-center justify-between px-3 pb-1 pt-3">
+        <div className="flex items-center justify-between px-3 pb-1 pt-2.5">
           <Link
             href={`/w/${activeSlug}`}
             onClick={closeMobile}
-            className="text-[11.5px] font-medium text-muted-foreground/90 transition-colors hover:text-foreground"
+            className="inline-flex min-h-6 items-center text-[11.5px] font-medium text-muted-foreground/90 transition-colors hover:text-foreground"
           >
             Documents
           </Link>
@@ -692,7 +739,12 @@ function SidebarContent({
             >
               <TreeRows
                 items={treeItems}
-                onContextItem={(item, x, y) => setTreeMenu({ item, x, y })}
+                onContextItem={(item, x, y) => {
+                  if (document.activeElement instanceof HTMLElement) {
+                    treeMenuReturnFocusRef.current = document.activeElement
+                  }
+                  setTreeMenu({ item, x, y })
+                }}
               />
             </Tree>
           )}
@@ -704,6 +756,7 @@ function SidebarContent({
           ref={treeMenuRef}
           role="menu"
           aria-label={`Actions for ${treeMenu.item.label}`}
+          onKeyDown={handleTreeMenuKeyDown}
           style={{
             position: "fixed",
             left: Math.min(
@@ -715,7 +768,7 @@ function SidebarContent({
               typeof window !== "undefined" ? window.innerHeight - 220 : treeMenu.y
             ),
           }}
-          className="z-50 w-48 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+          className="z-50 w-48 overscroll-contain rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <div className="truncate px-2 py-1 text-xs font-medium text-muted-foreground">
             {treeMenu.item.kind === "folder" ? "Folder" : "Document"}
