@@ -12,6 +12,7 @@ import {
   insertAudit,
   removeWorkspaceAdmin,
   setItemInherit,
+  setItemRequireApproval,
   type AclEntryRow,
   type ItemRow,
 } from "@/server/db/repo"
@@ -207,6 +208,30 @@ export function setInheritance(actor: Actor, itemId: string, inherit: boolean): 
     targetType: "item",
     targetId: item.id,
     detail: { inherit },
+  })
+}
+
+export function setApprovalPolicy(
+  actor: Actor,
+  itemId: string,
+  requireApproval: boolean
+): void {
+  if (actor.user.is_agent) {
+    throw new ForbiddenError("AI agents cannot change approval protection policy")
+  }
+  const item = getItem(itemId)
+  if (!item) throw new NotFoundError()
+  const ctx = loadAclContext(actor.userId, item.workspace_id)
+  requireManage(ctx, item.id)
+
+  setItemRequireApproval(item.id, requireApproval)
+  insertAudit({
+    actorUserId: actor.userId,
+    actorType: "user",
+    action: "policy.approval.set",
+    targetType: "item",
+    targetId: item.id,
+    detail: { requireApproval },
   })
 }
 

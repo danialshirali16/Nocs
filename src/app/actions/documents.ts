@@ -9,7 +9,9 @@ import {
   readDocument,
   restoreDocument,
   updateDocument,
+  type DocumentWriteResult,
 } from "@/server/documents/service"
+import type { EditEvidenceInput } from "@/server/evidence/service"
 import { isAppError } from "@/server/errors"
 
 type ActionResult<T> =
@@ -61,8 +63,11 @@ export async function saveDocumentAction(input: {
   documentId: string
   baseRevision: string
   markdown: string
+  title?: string
+  propose?: boolean
   idempotencyKey?: string
-}): Promise<ActionResult<{ revision: string; unchanged: boolean }>> {
+  evidence?: EditEvidenceInput
+}): Promise<ActionResult<DocumentWriteResult>> {
   try {
     const actor = await pageActor()
     const result = await updateDocument(actor, input)
@@ -78,7 +83,8 @@ export async function restoreVersionAction(input: {
   targetRevision: string
   baseRevision: string
   idempotencyKey?: string
-}): Promise<ActionResult<{ revision: string; unchanged: boolean }>> {
+  reason?: string
+}): Promise<ActionResult<DocumentWriteResult>> {
   try {
     const actor = await pageActor()
     const result = await restoreDocument(actor, input)

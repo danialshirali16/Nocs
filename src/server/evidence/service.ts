@@ -357,6 +357,13 @@ function toCitationRows(
   })
 }
 
+export function persistProposalCitations(
+  proposalId: string,
+  citations: PreparedCitation[]
+): void {
+  insertProposalCitations(toCitationRows({ proposalId }, citations))
+}
+
 /**
  * Persists prepared edit evidence for a committed document revision.
  * Intended to be called inside an active SQLite transaction.

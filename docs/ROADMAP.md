@@ -223,7 +223,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - Detect and flag when a cited internal source document's `current_revision` has advanced since the proposal was created, and label unverified/inferred agent claims explicitly.
   - **Done when:** Reviewers trace material edits to authorized sources only, unauthorized users never learn about restricted cited docs, and stale-source and inferred-claim flags trigger automatically.
 
-- [ ] **T14 · `[Engineering / Product]` Implement proposal-only approval policies for protected files & folders (Rank 11)**
+- [x] **T14 · `[Engineering / Product]` Implement proposal-only approval policies for protected files & folders (Rank 11)**
   - Build `T13 + T14 + T15` as one atomic `v0.3` slice (do not ship a bare diff queue without evidence verification).
   - Add opt-in folder/document protection (`require_approval`), a `proposals` table, and a dedicated `publishProposal()` path under `withKeyLock(workspaceId)` that re-checks `lastTouchRevision` and writes `Nocs-Proposal` and `Nocs-Approver` Git trailers on publication while keeping direct writes for draft folders.
   - Lock down the MCP contract upfront: explicitly decide and document whether protected `update_document` returns `{ status: "proposed", proposalId }` or introduces a dedicated `propose_update` tool so connected MCP clients do not break.

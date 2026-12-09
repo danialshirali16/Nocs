@@ -4,6 +4,7 @@ import path from "node:path"
 
 import { buildReviewDiffUrl, notifyAgentDocumentWrite } from "@/server/documents/webhook"
 import {
+  persistProposalCitations,
   persistRevisionEvidence,
   prepareEvidenceForWrite,
   type EditEvidenceInput,
@@ -18,7 +19,9 @@ import {
   getWriteRequest,
   getWorkspaceById,
   getWorkspaceBySlug,
+  insertAudit,
   insertItem,
+  insertProposal,
   insertWriteIntent,
   listChildren,
   listWorkspaces,
@@ -32,6 +35,7 @@ import {
   type WorkspaceRow,
 } from "@/server/db/repo"
 import {
+  canApproveProposals,
   effectiveAccess,
   effectiveEdit,
   effectiveManage,
@@ -39,8 +43,10 @@ import {
   loadAclContext,
   requireEdit,
   requireView,
+  resolveApprovalPolicy,
   visibleItems,
   ancestorsOf,
+  type ApprovalPolicy,
 } from "@/server/acl/resolve"
 import {
   authorFor,
@@ -138,7 +144,17 @@ export type RevisionView = {
   date: string
   subject: string
   restoreOf: string | null
+  proposalId: string | null
+  approverId: string | null
+  approverName: string | null
   current: boolean
+}
+
+export type DocumentWriteResult = {
+  status: "published" | "proposed"
+  revision: string
+  unchanged: boolean
+  proposalId?: string
 }
 
 function assertContent(markdown: string): string {
@@ -329,6 +345,8 @@ export function documentMeta(actor: Actor, documentId: string): {
   workspace: WorkspaceRow
   access: ReturnType<typeof effectiveAccess>
   revision: string | null
+  approvalPolicy: ApprovalPolicy
+  canApprove: boolean
 } {
   const item = getItem(documentId)
   if (!item || item.kind !== "document") throw new NotFoundError()
@@ -340,6 +358,8 @@ export function documentMeta(actor: Actor, documentId: string): {
     workspace: workspaceForItem(item),
     access: effectiveAccess(ctx, item.id),
     revision: doc?.current_revision ?? null,
+    approvalPolicy: resolveApprovalPolicy(ctx, item.id),
+    canApprove: canApproveProposals(ctx, item.id, Boolean(actor.user.is_agent)),
   }
 }
 
@@ -573,9 +593,11 @@ export async function updateDocument(
     baseRevision: string
     markdown: string
     idempotencyKey?: string
+    title?: string
+    propose?: boolean
     evidence?: EditEvidenceInput
   }
-): Promise<{ revision: string; unchanged: boolean }> {
+): Promise<DocumentWriteResult> {
   const item = getItem(input.documentId)
   if (!item || item.kind !== "document") throw new NotFoundError()
   const ctx = loadAclContext(actor.userId, item.workspace_id)
@@ -583,10 +605,23 @@ export async function updateDocument(
   const markdown = assertContent(input.markdown)
   const preparedEvidence = await prepareEvidenceForWrite(actor, item.workspace_id, input.evidence)
   const hash = contentHash(markdown)
+  const approvalPolicy = resolveApprovalPolicy(ctx, item.id)
+  const shouldPropose = approvalPolicy.required || Boolean(input.propose)
   const identity = requestIdentity(
     actor,
-    "update",
-    { documentId: item.id, baseRevision: input.baseRevision, hash },
+    shouldPropose ? "propose_update" : "update",
+    shouldPropose
+      ? {
+          documentId: item.id,
+          baseRevision: input.baseRevision,
+          hash,
+          propose: true,
+        }
+      : {
+          documentId: item.id,
+          baseRevision: input.baseRevision,
+          hash,
+        },
     input.idempotencyKey
   )
 
@@ -600,9 +635,77 @@ export async function updateDocument(
 
   return withKeyLock(item.workspace_id, async () => {
     const repo = await repoForItem(item)
+
+    if (shouldPropose) {
+      const current = (await lastTouchRevision(repo, item.path)) ?? ""
+      if (current !== input.baseRevision) {
+        throw new ConflictError(current || "unversioned")
+      }
+      const previous = await readWorkingFile(repo, item.path)
+      const committedContent = current ? await showFile(repo, current, item.path) : null
+      const doc = getDocument(item.id)
+      if (
+        previous === markdown &&
+        committedContent === markdown &&
+        doc?.current_revision === current &&
+        doc?.content_hash === hash
+      ) {
+        return { status: "published", revision: current, unchanged: true }
+      }
+
+      const proposalId = randomUUID()
+      const response: DocumentWriteResult = {
+        status: "proposed",
+        proposalId,
+        revision: current,
+        unchanged: false,
+      }
+      tx(() => {
+        insertProposal({
+          id: proposalId,
+          workspaceId: item.workspace_id,
+          itemId: item.id,
+          baseRevision: input.baseRevision,
+          proposedContent: markdown,
+          proposedHash: hash,
+          title: input.title?.trim() || `Proposed update to ${documentTitleFromName(item.name)}`,
+          reason: preparedEvidence?.reason ?? "",
+          assumptions: preparedEvidence?.assumptions ?? [],
+          verifyPoints: preparedEvidence?.verifyPoints ?? [],
+          proposerUserId: actor.userId,
+          proposerActorType: actor.user.is_agent ? "agent" : "user",
+          proposerSource: actor.source,
+          proposerTokenId: actor.tokenId ?? null,
+        })
+        if (preparedEvidence && preparedEvidence.citations.length > 0) {
+          persistProposalCitations(proposalId, preparedEvidence.citations)
+        }
+        beginWriteRequest(identity.scopeId, identity.key, identity.requestHash)
+        finishWriteRequest(identity.scopeId, identity.key, response)
+        insertAudit({
+          actorUserId: actor.userId,
+          actorType: actor.user.is_agent ? "agent" : "user",
+          action: "proposal.created",
+          targetType: "proposal",
+          targetId: proposalId,
+          detail: {
+            itemId: item.id,
+            baseRevision: input.baseRevision,
+            source: actor.source,
+            protectedByPolicy: approvalPolicy.required,
+          },
+        })
+      })
+      return response
+    }
+
     const existingCommit = await findCommitByRequest(repo, identity.requestId)
     if (existingCommit) {
-      const response = { revision: existingCommit.revision, unchanged: false }
+      const response: DocumentWriteResult = {
+        status: "published",
+        revision: existingCommit.revision,
+        unchanged: false,
+      }
       tx(() => {
         upsertDocument({
           itemId: item.id,
@@ -637,7 +740,7 @@ export async function updateDocument(
       doc?.current_revision === current &&
       doc?.content_hash === hash
     ) {
-      return { revision: current, unchanged: true }
+      return { status: "published", revision: current, unchanged: true }
     }
 
     const intentId = randomUUID()
@@ -683,7 +786,7 @@ export async function updateDocument(
       throw error
     }
 
-    const response = { revision, unchanged: false }
+    const response: DocumentWriteResult = { status: "published", revision, unchanged: false }
     tx(() => {
       upsertDocument({
         itemId: item.id,
@@ -739,8 +842,9 @@ export async function restoreDocument(
     targetRevision: string
     baseRevision: string
     idempotencyKey?: string
+    reason?: string
   }
-): Promise<{ revision: string; unchanged: boolean }> {
+): Promise<DocumentWriteResult> {
   const item = getItem(input.documentId)
   if (!item || item.kind !== "document") throw new NotFoundError()
   const ctx = loadAclContext(actor.userId, item.workspace_id)
@@ -756,13 +860,30 @@ export async function restoreDocument(
   const hash = contentHash(content)
   const doc = getDocument(item.id)
   if (doc && doc.content_hash === hash && (await lastTouchRevision(repo, item.path)) === input.baseRevision) {
-    return { revision: input.baseRevision, unchanged: true }
+    return { status: "published", revision: input.baseRevision, unchanged: true }
   }
+
+  const approvalPolicy = resolveApprovalPolicy(ctx, item.id)
+  const approverCanRestoreDirect = canApproveProposals(ctx, item.id, Boolean(actor.user.is_agent))
+  const shouldProposeRestore = approvalPolicy.required && !approverCanRestoreDirect
 
   const identity = requestIdentity(
     actor,
-    "restore",
-    { documentId: item.id, targetRevision: input.targetRevision, baseRevision: input.baseRevision, hash },
+    shouldProposeRestore ? "propose_restore" : "restore",
+    shouldProposeRestore
+      ? {
+          documentId: item.id,
+          targetRevision: input.targetRevision,
+          baseRevision: input.baseRevision,
+          hash,
+          propose: true,
+        }
+      : {
+          documentId: item.id,
+          targetRevision: input.targetRevision,
+          baseRevision: input.baseRevision,
+          hash,
+        },
     input.idempotencyKey
   )
   const stored = getWriteRequest(identity.scopeId, identity.key)
@@ -774,9 +895,65 @@ export async function restoreDocument(
   }
 
   return withKeyLock(item.workspace_id, async () => {
+    if (shouldProposeRestore) {
+      const current = (await lastTouchRevision(repo, item.path)) ?? ""
+      if (current !== input.baseRevision) throw new ConflictError(current || "unversioned")
+
+      const proposalId = randomUUID()
+      const response: DocumentWriteResult = {
+        status: "proposed",
+        proposalId,
+        revision: current,
+        unchanged: false,
+      }
+      tx(() => {
+        insertProposal({
+          id: proposalId,
+          workspaceId: item.workspace_id,
+          itemId: item.id,
+          baseRevision: input.baseRevision,
+          proposedContent: content,
+          proposedHash: hash,
+          title: `Restore ${input.targetRevision.slice(0, 8)} of ${documentTitleFromName(item.name)}`,
+          reason:
+            input.reason?.trim() ||
+            `Requested restore of revision ${input.targetRevision.slice(0, 8)}.`,
+          assumptions: [],
+          verifyPoints: [
+            `Verify restoring revision ${input.targetRevision.slice(0, 8)} does not drop required updates from newer revisions.`,
+          ],
+          proposerUserId: actor.userId,
+          proposerActorType: actor.user.is_agent ? "agent" : "user",
+          proposerSource: actor.source,
+          proposerTokenId: actor.tokenId ?? null,
+          restoreOf: input.targetRevision,
+        })
+        beginWriteRequest(identity.scopeId, identity.key, identity.requestHash)
+        finishWriteRequest(identity.scopeId, identity.key, response)
+        insertAudit({
+          actorUserId: actor.userId,
+          actorType: actor.user.is_agent ? "agent" : "user",
+          action: "proposal.created",
+          targetType: "proposal",
+          targetId: proposalId,
+          detail: {
+            itemId: item.id,
+            baseRevision: input.baseRevision,
+            restoreOf: input.targetRevision,
+            source: actor.source,
+          },
+        })
+      })
+      return response
+    }
+
     const existingCommit = await findCommitByRequest(repo, identity.requestId)
     if (existingCommit) {
-      const response = { revision: existingCommit.revision, unchanged: false }
+      const response: DocumentWriteResult = {
+        status: "published",
+        revision: existingCommit.revision,
+        unchanged: false,
+      }
       tx(() => {
         upsertDocument({
           itemId: item.id,
@@ -838,7 +1015,7 @@ export async function restoreDocument(
       throw error
     }
 
-    const response = { revision, unchanged: false }
+    const response: DocumentWriteResult = { status: "published", revision, unchanged: false }
     tx(() => {
       upsertDocument({
         itemId: item.id,
@@ -890,6 +1067,9 @@ function toRevisionView(revision: RevisionInfo, current: string | null): Revisio
     date: revision.date,
     subject: revision.subject,
     restoreOf: revision.trailers["Restore-Of"] ?? null,
+    proposalId: revision.trailers.Proposal ?? null,
+    approverId: revision.trailers.Approver ?? null,
+    approverName: revision.trailers["Approver-Name"] ?? null,
     current: revision.revision === current,
   }
 }

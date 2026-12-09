@@ -15,6 +15,7 @@ import {
 import {
   addAclRuleAction,
   removeAclRuleAction,
+  setApprovalPolicyAction,
   setInheritanceAction,
 } from "@/app/actions/access"
 import { IdentityAvatar } from "@/components/shared/identity-avatar"
@@ -42,6 +43,7 @@ import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type {
+  ApprovalPolicy,
   DecisionReason,
   EffectiveAccess,
   NewFileAccessPreview,
@@ -145,6 +147,7 @@ export function AccessPanel({
   isWorkspaceAdmin,
   inheritAcl,
   hasParent,
+  approvalPolicy,
   closeHref,
 }: {
   item: { id: string; name: string; folderLabel: string; kind: "folder" | "document" }
@@ -157,6 +160,7 @@ export function AccessPanel({
   isWorkspaceAdmin: boolean
   inheritAcl: boolean
   hasParent: boolean
+  approvalPolicy: ApprovalPolicy
   closeHref: string
 }) {
   const router = useRouter()
@@ -165,11 +169,14 @@ export function AccessPanel({
   const [effect, setEffect] = React.useState<"allow" | "deny">("allow")
   const [pendingInherit, setPendingInherit] = React.useState<boolean | null>(null)
   const [inheritPrompt, setInheritPrompt] = React.useState<boolean | null>(null)
+  const [pendingApproval, setPendingApproval] = React.useState<boolean | null>(null)
   const [pending, setPending] = React.useState(false)
   const [actionError, setActionError] = React.useState<string | null>(null)
   const [ruleError, setRuleError] = React.useState<string | null>(null)
 
   const inherit = pendingInherit ?? inheritAcl
+  const directApproval = pendingApproval ?? approvalPolicy.direct
+  const inheritedApproval = approvalPolicy.required && !approvalPolicy.direct
 
   async function addRule(event: React.FormEvent) {
     event.preventDefault()
@@ -242,6 +249,25 @@ export function AccessPanel({
     }
     setInheritPrompt(null)
     toast.success(next ? "Inheritance enabled" : "Inheritance turned off")
+    router.refresh()
+  }
+
+  async function changeApprovalPolicy(next: boolean) {
+    setPendingApproval(next)
+    setRuleError(null)
+    setPending(true)
+    const result = await setApprovalPolicyAction(item.id, next)
+    setPending(false)
+    setPendingApproval(null)
+    if (!result.ok) {
+      setRuleError(result.error.message)
+      return
+    }
+    toast.success(
+      next
+        ? "Approval required before publishing"
+        : "Direct publishing restored on this item"
+    )
     router.refresh()
   }
 
@@ -325,6 +351,40 @@ export function AccessPanel({
             {ruleError}
           </p>
         ) : null}
+
+        <section className="mt-5" aria-labelledby="approval-policy-heading">
+          <div className="rounded-lg border border-border bg-background px-3 py-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2
+                  id="approval-policy-heading"
+                  className="text-[13px] font-semibold text-foreground"
+                >
+                  Require approval
+                </h2>
+                <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
+                  Route edits from web and MCP into proposals until an independent human approver
+                  publishes them.
+                </p>
+              </div>
+              <Switch
+                checked={directApproval}
+                disabled={pending}
+                onCheckedChange={(checked) => void changeApprovalPolicy(Boolean(checked))}
+                aria-label="Require approval before publishing"
+              />
+            </div>
+            {inheritedApproval && approvalPolicy.sourceItemName ? (
+              <p className="mt-2 rounded-md border border-border/80 bg-secondary/50 px-2 py-1.5 text-[11.5px] leading-4 text-muted-foreground">
+                Protected by parent folder{" "}
+                <span className="font-medium text-foreground">
+                  {approvalPolicy.sourceItemName}
+                </span>
+                . Descendant items remain proposal-only even if ACL inheritance is off.
+              </p>
+            ) : null}
+          </div>
+        </section>
 
         {item.kind === "folder" && newFilePreview ? (
           <section className="mt-5" aria-labelledby="new-file-preview-heading">

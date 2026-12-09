@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache"
 
 import { pageActor } from "@/server/auth/current"
-import { addAclRule, removeAclRule, setInheritance, type AclRuleInput } from "@/server/acl/manage"
+import {
+  addAclRule,
+  removeAclRule,
+  setApprovalPolicy,
+  setInheritance,
+  type AclRuleInput,
+} from "@/server/acl/manage"
 import { isAppError } from "@/server/errors"
 
 type Result = { ok: true } | { ok: false; error: { code: string; message: string } }
@@ -43,6 +49,20 @@ export async function setInheritanceAction(itemId: string, inherit: boolean): Pr
   try {
     const actor = await pageActor()
     setInheritance(actor, itemId, inherit)
+    revalidatePath("/", "layout")
+    return { ok: true }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+export async function setApprovalPolicyAction(
+  itemId: string,
+  requireApproval: boolean
+): Promise<Result> {
+  try {
+    const actor = await pageActor()
+    setApprovalPolicy(actor, itemId, requireApproval)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {

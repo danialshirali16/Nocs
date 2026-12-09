@@ -484,6 +484,7 @@ export default async function HistoryPage({
                           workspaceSlug={ws.slug}
                           label="Restore"
                           compact
+                          requiresApproval={meta.approvalPolicy.required && !meta.canApprove}
                         />
                       ) : null}
                     </div>
@@ -513,6 +514,14 @@ export default async function HistoryPage({
                         size="sm"
                       />
                     </div>
+                    {selectedRevision.approverName ? (
+                      <p className="mt-1.5 text-xs text-muted-foreground">
+                        Approved by{" "}
+                        <span className="font-medium text-foreground">
+                          {selectedRevision.approverName}
+                        </span>
+                      </p>
+                    ) : null}
                     {selectedRevision.restoreOf ? (
                       <p className="mt-1.5 text-xs text-muted-foreground">
                         Restored from{" "}
@@ -537,6 +546,7 @@ export default async function HistoryPage({
                           baseRevision={current}
                           workspaceSlug={ws.slug}
                           label="Restore this version"
+                          requiresApproval={meta.approvalPolicy.required && !meta.canApprove}
                         />
                       ) : null}
                       <Button
@@ -594,6 +604,15 @@ export default async function HistoryPage({
                         ["Actor type", actorTypeLabel(selectedRevision.actorType) ?? "Person"],
                         ["Source", sourceLabel(actorSource(selectedRevision.source)) ?? "Unknown"],
                         ["Token", selectedRevision.tokenId ?? "—"],
+                        ["Proposal", selectedRevision.proposalId ?? "—"],
+                        [
+                          "Approver",
+                          selectedRevision.approverName
+                            ? selectedRevision.approverId
+                              ? `${selectedRevision.approverName} (${selectedRevision.approverId})`
+                              : selectedRevision.approverName
+                            : selectedRevision.approverId ?? "—",
+                        ],
                         ["Restored from", selectedRevision.restoreOf ?? "—"],
                       ]}
                     />

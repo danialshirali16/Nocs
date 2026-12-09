@@ -24,10 +24,14 @@ export default async function EditDocumentPage({
   if (!ws) notFound()
 
   let document: Awaited<ReturnType<typeof readDocument>> | null = null
+  let requireApproval = false
+  let approvalSourceName: string | null = null
   try {
     const meta = documentMeta(actor, docId)
     if (meta.item.workspace_id === ws.id && meta.access.edit.allowed) {
       document = await readDocument(actor, docId)
+      requireApproval = meta.approvalPolicy.required
+      approvalSourceName = meta.approvalPolicy.sourceItemName
     }
   } catch (error) {
     if (!isAppError(error)) throw error
@@ -60,6 +64,8 @@ export default async function EditDocumentPage({
       workspaceSlug={ws.slug}
       crumbs={crumbs}
       initialMode={query.mode === "visual" ? "visual" : "markdown"}
+      requireApproval={requireApproval}
+      approvalSourceName={approvalSourceName}
     />
   )
 }

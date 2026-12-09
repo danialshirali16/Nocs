@@ -228,6 +228,65 @@ export function canManage(ctx: AclContext, itemId: string): boolean {
   return effectiveManage(ctx, itemId).allowed
 }
 
+export type ApprovalPolicy = {
+  required: boolean
+  direct: boolean
+  sourceItemId: string | null
+  sourceItemName: string | null
+}
+
+/**
+ * Resolves whether proposal-only approval protection applies to an item.
+ * Protection on any ancestor folder protects all descendant items unconditionally.
+ */
+export function resolveApprovalPolicy(ctx: AclContext, itemId: string): ApprovalPolicy {
+  const start = ctx.items.get(itemId)
+  if (!start) {
+    return { required: false, direct: false, sourceItemId: null, sourceItemName: null }
+  }
+  const direct = start.require_approval === 1
+  if (direct) {
+    return {
+      required: true,
+      direct: true,
+      sourceItemId: start.id,
+      sourceItemName: start.name,
+    }
+  }
+  let parentId = start.parent_id
+  const visited = new Set<string>([start.id])
+  while (parentId && !visited.has(parentId)) {
+    visited.add(parentId)
+    const ancestor = ctx.items.get(parentId)
+    if (!ancestor) break
+    if (ancestor.require_approval === 1) {
+      return {
+        required: true,
+        direct: false,
+        sourceItemId: ancestor.id,
+        sourceItemName: ancestor.name,
+      }
+    }
+    parentId = ancestor.parent_id
+  }
+  return { required: false, direct: false, sourceItemId: null, sourceItemName: null }
+}
+
+/**
+ * Determines whether a human actor has authority to approve & publish proposals for an item.
+ * AI agents can never approve proposals; approvers must be able to view the item and either
+ * hold manage_access on it or be a workspace administrator.
+ */
+export function canApproveProposals(
+  ctx: AclContext,
+  itemId: string,
+  isAgent: boolean
+): boolean {
+  if (isAgent) return false
+  if (!effectiveView(ctx, itemId).allowed) return false
+  return ctx.isWorkspaceAdmin || effectiveManage(ctx, itemId).allowed
+}
+
 export function requireItem(ctx: AclContext, itemId: string): ItemRow {
   const item = ctx.items.get(itemId)
   if (!item) throw new NotFoundError()
@@ -347,6 +406,7 @@ export function previewNewFileAccess(
     path: folder.path ? `${folder.path}/new-document.md` : "new-document.md",
     path_key: folder.path_key ? `${folder.path_key}/new-document.md` : "new-document.md",
     inherit_acl: 1,
+    require_approval: 0,
     created_at: folder.created_at,
     updated_at: folder.updated_at,
   }

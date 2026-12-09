@@ -167,11 +167,23 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
     {
       title: "Update document",
       description:
-        "Replace a document's Markdown. Requires the write scope and edit permission. Pass the revision from read_document as baseRevision; on conflict, read the document again and retry. Retry the same request with an idempotencyKey after a dropped connection.",
+        "Replace a document's Markdown. Requires the write scope and edit permission. Pass the revision from read_document as baseRevision; on conflict, read the document again and retry. On draft folders this publishes directly (status: \"published\"); on protected folders/documents or when propose=true it creates a pending proposal without modifying canonical content or search (status: \"proposed\", with proposalId). Retry the same request with an idempotencyKey after a dropped connection.",
       inputSchema: z.object({
         documentId: z.string().describe("Document id"),
         baseRevision: z.string().min(1).describe("Revision the edit is based on"),
         markdown: z.string().describe("Full replacement Markdown"),
+        title: z
+          .string()
+          .min(1)
+          .max(200)
+          .optional()
+          .describe("Optional short title when the edit is routed into a proposal"),
+        propose: z
+          .boolean()
+          .optional()
+          .describe(
+            "When true, create a pending proposal even if the document is in an unprotected draft folder"
+          ),
         idempotencyKey: z
           .string()
           .min(1)
@@ -185,21 +197,29 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
           ),
       }),
       outputSchema: z.object({
+        status: z.enum(["published", "proposed"]),
         revision: z.string(),
+        proposalId: z.string().optional(),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
       scopeChallenge: requireScopes("write"),
     },
-    async ({ documentId, baseRevision, markdown, idempotencyKey, evidence }) =>
+    async ({ documentId, baseRevision, markdown, title, propose, idempotencyKey, evidence }) =>
       run(async () => {
         const updated = await updateDocument(actor, {
           documentId: assertUuid(documentId),
           baseRevision,
           markdown,
+          title,
+          propose,
           idempotencyKey,
           evidence,
         })
-        return { revision: updated.revision }
+        return {
+          status: updated.status,
+          revision: updated.revision,
+          ...(updated.proposalId ? { proposalId: updated.proposalId } : {}),
+        }
       })
   )
 

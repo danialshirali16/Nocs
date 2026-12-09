@@ -149,16 +149,24 @@ export function EditorShell({
   workspaceSlug,
   crumbs,
   initialMode = "markdown",
+  requireApproval = false,
+  approvalSourceName = null,
 }: {
   document: DocumentView
   workspaceSlug: string
   crumbs: TopBarCrumb[]
   initialMode?: "visual" | "markdown"
+  requireApproval?: boolean
+  approvalSourceName?: string | null
 }) {
   const router = useRouter()
   const { mod } = usePlatformKey()
   const [markdown, setMarkdown] = React.useState(document.content)
   const [savedMarkdown, setSavedMarkdown] = React.useState(document.content)
+  const [submittedProposal, setSubmittedProposal] = React.useState<{
+    id: string
+    markdown: string
+  } | null>(null)
   const [revision, setRevision] = React.useState(document.revision ?? "")
   const [draftBaseRevision, setDraftBaseRevision] = React.useState<string | null>(null)
   const [status, setStatus] = React.useState<SaveState>("idle")
@@ -208,7 +216,7 @@ export function EditorShell({
   const documentHref = `/w/${workspaceSlug}/d/${document.id}`
   const { hasHeading, headingText, body } = splitLeadingHeading(markdown)
   const title = headingText || document.title
-  const dirty = markdown !== savedMarkdown
+  const dirty = markdown !== savedMarkdown && markdown !== submittedProposal?.markdown
   const staleDraft = Boolean(draftBaseRevision && draftBaseRevision !== revision)
 
   React.useEffect(() => {
@@ -336,14 +344,24 @@ export function EditorShell({
       }
       attempt.current = null
       setRevision(result.revision)
-      setSavedMarkdown(markdown)
       setDraftBaseRevision(null)
       setConflictRevision(null)
-      setSavedAt(Date.now())
-      setStatus("saved")
-      setNotice(null)
       clearDrafts(document.id)
-      toast.success("Changes saved")
+      if (result.status === "proposed") {
+        setSubmittedProposal({ id: result.proposalId ?? "", markdown })
+        setStatus("idle")
+        setNotice(
+          "Proposal submitted for approval. The published document stays unchanged until an independent approver reviews it."
+        )
+        toast.success("Proposal submitted for approval")
+      } else {
+        setSubmittedProposal(null)
+        setSavedMarkdown(markdown)
+        setSavedAt(Date.now())
+        setStatus("saved")
+        setNotice(null)
+        toast.success("Changes saved")
+      }
       router.refresh()
     } catch {
       setStatus("error")
@@ -561,7 +579,7 @@ export function EditorShell({
               className="h-7 gap-1.5 rounded-[5px] bg-primary px-2.5 text-[13px] font-medium text-primary-foreground shadow-[0_1px_1px_rgba(0,0,0,0.06)] hover:bg-primary/90"
               onClick={() => void save()}
               disabled={status === "saving"}
-              aria-label="Save"
+              aria-label={requireApproval ? "Propose changes" : "Save"}
             >
               {status === "saving" ? (
                 <Loader2Icon className="size-3.5 animate-spin" />
@@ -569,9 +587,15 @@ export function EditorShell({
                 <SaveIcon className="size-3.5" />
               )}
               <span className="hidden sm:inline">
-                {status === "conflict" || staleDraft ? "Resolve" : "Save changes"}
+                {status === "conflict" || staleDraft
+                  ? "Resolve"
+                  : requireApproval
+                    ? "Propose changes"
+                    : "Save changes"}
               </span>
-              <span className="sr-only sm:hidden">Save</span>
+              <span className="sr-only sm:hidden">
+                {requireApproval ? "Propose changes" : "Save"}
+              </span>
             </Button>
           </>
         }
@@ -628,6 +652,20 @@ export function EditorShell({
               >
                 <AlertCircleIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
                 <span>{modeNotice}</span>
+              </div>
+            ) : null}
+
+            {requireApproval && !notice ? (
+              <div
+                role="status"
+                className="mt-4 flex items-start gap-2 rounded-[6px] border border-border bg-muted/70 px-3 py-2 text-[12.5px] leading-5 text-muted-foreground"
+              >
+                <AlertCircleIcon className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                <span>
+                  Approval required
+                  {approvalSourceName ? ` (${approvalSourceName})` : ""}. Submitting sends a
+                  proposal for independent human review without changing the published version.
+                </span>
               </div>
             ) : null}
 

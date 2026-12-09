@@ -14,6 +14,7 @@ import {
   explainAccess,
   loadAclContext,
   previewNewFileAccess,
+  resolveApprovalPolicy,
 } from "@/server/acl/resolve"
 import { getItem, getWorkspaceById, listGroups, listUsers } from "@/server/db/repo"
 import {
@@ -41,6 +42,7 @@ export async function AccessScreen({
   const workspace = getWorkspaceById(workspaceId)
   if (!workspace) notFound()
   const explanation = explainAccess(ctx, itemId)
+  const approvalPolicy = resolveApprovalPolicy(ctx, itemId)
   const users = listUsers()
     .filter((user) => user.active)
     .map((user) => ({
@@ -155,6 +157,7 @@ export async function AccessScreen({
       isWorkspaceAdmin={ctx.isWorkspaceAdmin}
       inheritAcl={item.inherit_acl === 1}
       hasParent={Boolean(item.parent_id)}
+      approvalPolicy={approvalPolicy}
       closeHref={closeHref}
     />
   )

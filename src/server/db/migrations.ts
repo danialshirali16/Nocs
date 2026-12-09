@@ -238,4 +238,12 @@ CREATE INDEX idx_citations_revision_evidence ON proposal_citations(revision_evid
 CREATE INDEX idx_citations_source_item ON proposal_citations(source_item_id);
 `,
   },
+  {
+    version: 3,
+    sql: `
+ALTER TABLE items ADD COLUMN require_approval INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE proposals ADD COLUMN restore_of TEXT;
+ALTER TABLE proposals ADD COLUMN verification_acknowledged_at TEXT;
+`,
+  },
 ]

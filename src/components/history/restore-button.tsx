@@ -6,6 +6,7 @@ import { RotateCcwIcon } from "lucide-react"
 
 import { restoreVersionAction } from "@/app/actions/documents"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +26,7 @@ export function RestoreButton({
   workspaceSlug,
   label = "Restore this version",
   compact = false,
+  requiresApproval = false,
 }: {
   documentId: string
   targetRevision: string
@@ -32,6 +34,7 @@ export function RestoreButton({
   workspaceSlug: string
   label?: string
   compact?: boolean
+  requiresApproval?: boolean
 }) {
   const router = useRouter()
   const [pending, setPending] = React.useState(false)
@@ -50,6 +53,12 @@ export function RestoreButton({
     setPending(false)
     if (!result.ok) {
       setError(result.error.message)
+      return
+    }
+    if (result.status === "proposed") {
+      setOpen(false)
+      toast.success("Restore submitted for approval")
+      router.refresh()
       return
     }
     try {
@@ -71,10 +80,15 @@ export function RestoreButton({
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-panel">
         <AlertDialogHeader>
-          <AlertDialogTitle>Restore this version? This creates a new revision.</AlertDialogTitle>
+          <AlertDialogTitle>
+            {requiresApproval
+              ? "Propose restoring this version?"
+              : "Restore this version? This creates a new revision."}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Restore revision while keeping the current version and full history intact. The restored
-            content becomes the new current revision.
+            {requiresApproval
+              ? "This document requires approval before publishing. Submitting creates a restore proposal without changing the published version until an independent approver publishes it."
+              : "Restore revision while keeping the current version and full history intact. The restored content becomes the new current revision."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error ? (
@@ -85,7 +99,13 @@ export function RestoreButton({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction onClick={() => void restore()} disabled={pending}>
-            {pending ? "Restoring…" : "Restore as new revision"}
+            {pending
+              ? requiresApproval
+                ? "Submitting…"
+                : "Restoring…"
+              : requiresApproval
+                ? "Submit restore proposal"
+                : "Restore as new revision"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

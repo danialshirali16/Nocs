@@ -33,6 +33,7 @@ export type ItemRow = {
   path: string
   path_key: string
   inherit_acl: number
+  require_approval: number
   created_at: string
   updated_at: string
 }
@@ -684,6 +685,8 @@ export type ProposalRow = {
   decision_note: string | null
   decided_at: string | null
   published_revision: string | null
+  restore_of: string | null
+  verification_acknowledged_at: string | null
   created_at: string
   updated_at: string
 }
@@ -735,6 +738,7 @@ export function insertProposal(input: {
   proposerActorType: string
   proposerSource: string
   proposerTokenId: string | null
+  restoreOf?: string | null
 }): void {
   const at = nowIso()
   getDb()
@@ -743,8 +747,8 @@ export function insertProposal(input: {
          id, workspace_id, item_id, base_revision, proposed_content, proposed_hash,
          status, title, reason, assumptions_json, verify_points_json,
          proposer_user_id, proposer_actor_type, proposer_source, proposer_token_id,
-         created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         restore_of, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       input.id,
@@ -761,8 +765,67 @@ export function insertProposal(input: {
       input.proposerActorType,
       input.proposerSource,
       input.proposerTokenId,
+      input.restoreOf ?? null,
       at,
       at
+    )
+}
+
+export function setItemRequireApproval(itemId: string, requireApproval: boolean): void {
+  getDb()
+    .prepare("UPDATE items SET require_approval = ?, updated_at = ? WHERE id = ?")
+    .run(requireApproval ? 1 : 0, nowIso(), itemId)
+}
+
+export function listWorkspaceProposals(
+  workspaceId: string,
+  status?: ProposalStatus
+): ProposalRow[] {
+  if (status) {
+    return all<ProposalRow>(
+      "SELECT * FROM proposals WHERE workspace_id = ? AND status = ? ORDER BY created_at DESC",
+      workspaceId,
+      status
+    )
+  }
+  return all<ProposalRow>(
+    "SELECT * FROM proposals WHERE workspace_id = ? ORDER BY created_at DESC",
+    workspaceId
+  )
+}
+
+export function updateProposalDecision(
+  id: string,
+  input: {
+    status: ProposalStatus
+    reviewerUserId: string
+    decisionNote?: string | null
+    publishedRevision?: string | null
+    verificationAcknowledgedAt?: string | null
+  }
+): void {
+  const at = nowIso()
+  getDb()
+    .prepare(
+      `UPDATE proposals
+       SET status = ?,
+           reviewer_user_id = ?,
+           decision_note = ?,
+           decided_at = ?,
+           published_revision = COALESCE(?, published_revision),
+           verification_acknowledged_at = COALESCE(?, verification_acknowledged_at),
+           updated_at = ?
+       WHERE id = ?`
+    )
+    .run(
+      input.status,
+      input.reviewerUserId,
+      input.decisionNote ?? null,
+      at,
+      input.publishedRevision ?? null,
+      input.verificationAcknowledgedAt ?? null,
+      at,
+      id
     )
 }
 
