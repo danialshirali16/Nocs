@@ -217,7 +217,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - **Pilot launch kit ready (`[ ]` remains open until external cohort results are logged):** [Qualification & IT Sign-Off](pilots/pilot-qualification-and-it-signoff.md) · [Outreach Playbook & Cohort Tracker](pilots/outreach-playbook-and-cohort-tracker.md) · [Cohort CSV](pilots/pilot-cohort-tracker.csv) · [Pilot Agreement & `v0.3` LOI](pilots/pilot-agreement-and-v03-loi.md).
   - **Done when:** Outcomes against the rollout gate are recorded for the first cohort, and at least **2 paid `v0.3` Business commitments/LOIs** validate building `T13–T15`.
 
-- [ ] **T13 · `[Engineering / Product]` Add ACL-filtered structured edit evidence metadata to proposals & revisions (Rank 10)**
+- [x] **T13 · `[Engineering / Product]` Add ACL-filtered structured edit evidence metadata to proposals & revisions (Rank 10)**
   - Add a `proposal_citations` table storing internal references strictly as `(source_item_id, source_revision)` — never cached titles, paths, or excerpts — alongside external source URLs, reason, assumptions, and reviewer verification points.
   - Resolve and filter all internal citations through `effectiveView` at read time so ACL changes or revocations immediately redact unauthorized source titles, paths, and excerpts.
   - Detect and flag when a cited internal source document's `current_revision` has advanced since the proposal was created, and label unverified/inferred agent claims explicitly.

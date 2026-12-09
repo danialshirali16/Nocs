@@ -248,6 +248,7 @@ test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click 
     arguments: { documentId: q3.id },
   })
   const readStructured = readResult.structuredContent as { markdown: string; revision: string }
+  const onboarding = dbItem("handbook/onboarding.md")
   const updatedMarkdown = `${readStructured.markdown}\n- T11b agent handoff line.\n`
 
   const updateResult = await client.callTool({
@@ -256,6 +257,15 @@ test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click 
       documentId: q3.id,
       baseRevision: readStructured.revision,
       markdown: updatedMarkdown,
+      evidence: {
+        reason: "Documented Q3 handoff step referenced in Onboarding.",
+        assumptions: ["Onboarding guide stays canonical for new team members."],
+        verifyPoints: ["Confirm handoff link opens Onboarding."],
+        citations: [
+          { kind: "internal", sourceItemId: onboarding.id },
+          { kind: "inferred", summary: "Assumed zero extra staging soak time." },
+        ],
+      },
     },
   })
   const agentRevision = (updateResult.structuredContent as { revision: string }).revision
@@ -277,10 +287,16 @@ test("T11b: agent edit surfaces Recent agent edits, reading banner, and 3-click 
     `/w/product/d/${q3.id}/history?revision=${agentRevision}`
   )
 
-  // Opening /history directly (without ?revision=) defaults straight to Changes diff when revisions >= 2.
+  // Opening /history directly (without ?revision=) defaults straight to Changes diff when revisions >= 2,
+  // and displays T13 ACL-filtered edit evidence (authorized citation + explicit Inferred · verify badge).
   await page.goto(`/w/product/d/${q3.id}/history`)
   const historyPanel = page.locator("aside")
   await expect(historyPanel.getByText("T11b agent handoff line.")).toBeVisible()
+  const evidenceRegion = historyPanel.getByRole("region", { name: "Edit evidence" })
+  await expect(evidenceRegion).toBeVisible()
+  await expect(evidenceRegion).toContainText("Documented Q3 handoff step referenced in Onboarding.")
+  await expect(evidenceRegion).toContainText("Onboarding")
+  await expect(evidenceRegion).toContainText("Inferred · verify")
 
   // Direct Review diff link from Recent agent edits also opens exact diff immediately.
   await page.goto("/w/product")

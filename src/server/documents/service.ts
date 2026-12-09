@@ -3,6 +3,11 @@ import { promises as fs } from "node:fs"
 import path from "node:path"
 
 import { buildReviewDiffUrl, notifyAgentDocumentWrite } from "@/server/documents/webhook"
+import {
+  persistRevisionEvidence,
+  prepareEvidenceForWrite,
+  type EditEvidenceInput,
+} from "@/server/evidence/service"
 import { config, workspaceRepoDir } from "@/server/config"
 import type { Actor } from "@/server/auth/actor"
 import {
@@ -393,6 +398,7 @@ export async function createDocument(
     filename: string
     markdown: string
     idempotencyKey?: string
+    evidence?: EditEvidenceInput
   }
 ): Promise<{ documentId: string; revision: string; title: string }> {
   const folder = getItem(input.folderId)
@@ -400,6 +406,7 @@ export async function createDocument(
   const ctx = loadAclContext(actor.userId, folder.workspace_id)
   requireEdit(ctx, folder.id)
   const markdown = assertContent(input.markdown)
+  const preparedEvidence = await prepareEvidenceForWrite(actor, folder.workspace_id, input.evidence)
   const { name, title } = normalizeName(input.filename, "document")
   const pathKey = pathKeyFor(folder.path, name)
   const fullPath = joinPath(folder.path, name)
@@ -524,6 +531,15 @@ export async function createDocument(
         title: titleFromMarkdown(markdown, title),
         content: markdown,
       })
+      if (preparedEvidence) {
+        persistRevisionEvidence({
+          workspaceId: folder.workspace_id,
+          itemId,
+          revision,
+          createdBy: actor.userId,
+          evidence: preparedEvidence,
+        })
+      }
       const response = { documentId: itemId, revision, title }
       finishWriteRequest(identity.scopeId, identity.key, response)
       deleteIntentsByRequest(identity.requestId)
@@ -557,6 +573,7 @@ export async function updateDocument(
     baseRevision: string
     markdown: string
     idempotencyKey?: string
+    evidence?: EditEvidenceInput
   }
 ): Promise<{ revision: string; unchanged: boolean }> {
   const item = getItem(input.documentId)
@@ -564,6 +581,7 @@ export async function updateDocument(
   const ctx = loadAclContext(actor.userId, item.workspace_id)
   requireEdit(ctx, item.id)
   const markdown = assertContent(input.markdown)
+  const preparedEvidence = await prepareEvidenceForWrite(actor, item.workspace_id, input.evidence)
   const hash = contentHash(markdown)
   const identity = requestIdentity(
     actor,
@@ -680,6 +698,15 @@ export async function updateDocument(
         title: titleFromMarkdown(markdown, documentTitleFromName(item.name)),
         content: markdown,
       })
+      if (preparedEvidence) {
+        persistRevisionEvidence({
+          workspaceId: item.workspace_id,
+          itemId: item.id,
+          revision,
+          createdBy: actor.userId,
+          evidence: preparedEvidence,
+        })
+      }
       finishWriteRequest(identity.scopeId, identity.key, response)
       deleteIntentsByRequest(identity.requestId)
     })

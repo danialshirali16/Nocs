@@ -10,6 +10,7 @@ import {
   searchDocuments,
   updateDocument,
 } from "@/server/documents/service"
+import { editEvidenceInputSchema } from "@/server/evidence/service"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -135,6 +136,11 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
           .max(200)
           .optional()
           .describe("Optional key so a retried request returns the original result"),
+        evidence: editEvidenceInputSchema
+          .optional()
+          .describe(
+            "Optional structured edit evidence (reason, assumptions, verification points, and ACL-checked internal/external/inferred citations)"
+          ),
       }),
       outputSchema: z.object({
         documentId: z.string(),
@@ -143,13 +149,14 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
       scopeChallenge: requireScopes("write"),
     },
-    async ({ folderId, filename, markdown, idempotencyKey }) =>
+    async ({ folderId, filename, markdown, idempotencyKey, evidence }) =>
       run(async () => {
         const created = await createDocument(actor, {
           folderId: assertUuid(folderId),
           filename,
           markdown,
           idempotencyKey,
+          evidence,
         })
         return { documentId: created.documentId, revision: created.revision }
       })
@@ -171,6 +178,11 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
           .max(200)
           .optional()
           .describe("Optional key so a retried request returns the original result"),
+        evidence: editEvidenceInputSchema
+          .optional()
+          .describe(
+            "Optional structured edit evidence (reason, assumptions, verification points, and ACL-checked internal/external/inferred citations)"
+          ),
       }),
       outputSchema: z.object({
         revision: z.string(),
@@ -178,13 +190,14 @@ export function buildMcpServer(authInfo: AuthInfo | undefined): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
       scopeChallenge: requireScopes("write"),
     },
-    async ({ documentId, baseRevision, markdown, idempotencyKey }) =>
+    async ({ documentId, baseRevision, markdown, idempotencyKey, evidence }) =>
       run(async () => {
         const updated = await updateDocument(actor, {
           documentId: assertUuid(documentId),
           baseRevision,
           markdown,
           idempotencyKey,
+          evidence,
         })
         return { revision: updated.revision }
       })

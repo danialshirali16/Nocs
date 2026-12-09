@@ -164,4 +164,78 @@ CREATE TABLE search_state (
 INSERT INTO search_state (id, generation) VALUES (1, 1);
 `,
   },
+  {
+    version: 2,
+    sql: `
+CREATE TABLE proposals (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  base_revision TEXT NOT NULL,
+  proposed_content TEXT NOT NULL,
+  proposed_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'declined', 'changes_requested', 'superseded')),
+  title TEXT NOT NULL DEFAULT '',
+  reason TEXT NOT NULL DEFAULT '',
+  assumptions_json TEXT NOT NULL DEFAULT '[]',
+  verify_points_json TEXT NOT NULL DEFAULT '[]',
+  proposer_user_id TEXT NOT NULL REFERENCES users(id),
+  proposer_actor_type TEXT NOT NULL,
+  proposer_source TEXT NOT NULL,
+  proposer_token_id TEXT,
+  reviewer_user_id TEXT REFERENCES users(id),
+  decision_note TEXT,
+  decided_at TEXT,
+  published_revision TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_proposals_workspace_status ON proposals(workspace_id, status, created_at DESC);
+CREATE INDEX idx_proposals_item_status ON proposals(item_id, status, created_at DESC);
+CREATE INDEX idx_proposals_published_rev ON proposals(item_id, published_revision);
+
+CREATE TABLE revision_evidence (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  revision TEXT NOT NULL,
+  proposal_id TEXT REFERENCES proposals(id) ON DELETE SET NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  assumptions_json TEXT NOT NULL DEFAULT '[]',
+  verify_points_json TEXT NOT NULL DEFAULT '[]',
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL,
+  UNIQUE (item_id, revision)
+);
+CREATE INDEX idx_revision_evidence_item ON revision_evidence(item_id, created_at DESC);
+
+CREATE TABLE proposal_citations (
+  id TEXT PRIMARY KEY,
+  proposal_id TEXT REFERENCES proposals(id) ON DELETE CASCADE,
+  revision_evidence_id TEXT REFERENCES revision_evidence(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  kind TEXT NOT NULL CHECK (kind IN ('internal', 'external', 'inferred')),
+  source_item_id TEXT,
+  source_revision TEXT,
+  external_url TEXT,
+  external_label TEXT,
+  claim_summary TEXT,
+  stance TEXT NOT NULL DEFAULT 'supports' CHECK (stance IN ('supports', 'conflicting', 'unverified')),
+  hunk_index INTEGER,
+  created_at TEXT NOT NULL,
+  CHECK (
+    (proposal_id IS NOT NULL AND revision_evidence_id IS NULL)
+    OR (proposal_id IS NULL AND revision_evidence_id IS NOT NULL)
+  ),
+  CHECK (
+    (kind = 'internal' AND source_item_id IS NOT NULL AND source_revision IS NOT NULL AND external_url IS NULL AND external_label IS NULL AND claim_summary IS NULL AND stance IN ('supports', 'conflicting'))
+    OR (kind = 'external' AND external_url IS NOT NULL AND source_item_id IS NULL AND source_revision IS NULL)
+    OR (kind = 'inferred' AND claim_summary IS NOT NULL AND source_item_id IS NULL AND source_revision IS NULL AND external_url IS NULL AND external_label IS NULL AND stance = 'unverified')
+  )
+);
+CREATE INDEX idx_citations_proposal ON proposal_citations(proposal_id, position);
+CREATE INDEX idx_citations_revision_evidence ON proposal_citations(revision_evidence_id, position);
+CREATE INDEX idx_citations_source_item ON proposal_citations(source_item_id);
+`,
+  },
 ]

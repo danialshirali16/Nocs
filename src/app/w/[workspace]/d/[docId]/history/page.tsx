@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { CompareControls } from "@/components/history/compare-controls"
 import { DiffView, diffStats } from "@/components/history/diff-view"
 import { RestoreButton } from "@/components/history/restore-button"
+import { RevisionEvidenceCard } from "@/components/history/revision-evidence-card"
 import { RevisionDetailTabs } from "@/components/history/revision-inspector"
 import { Markdown } from "@/components/documents/markdown"
 import { ReaderArticle, type LatestRevision } from "@/components/documents/reading-view"
@@ -31,6 +32,7 @@ import {
   readDocument,
   readDocumentAtRevision,
 } from "@/server/documents/service"
+import { getRevisionEvidence } from "@/server/evidence/service"
 import { isAppError } from "@/server/errors"
 import {
   displayDocumentTitle,
@@ -199,6 +201,7 @@ export default async function HistoryPage({
   }
 
   let selectedPreviewContent: string | null = null
+  let selectedEvidence: Awaited<ReturnType<typeof getRevisionEvidence>> = null
   if (!compareMode && selectedRevision) {
     try {
       selectedPreviewContent = await readDocumentAtRevision(
@@ -208,6 +211,11 @@ export default async function HistoryPage({
       )
     } catch {
       selectedPreviewContent = null
+    }
+    try {
+      selectedEvidence = await getRevisionEvidence(actor, docId, selectedRevision.revision)
+    } catch {
+      selectedEvidence = null
     }
   }
 
@@ -539,6 +547,13 @@ export default async function HistoryPage({
                         <GitCompareIcon /> Compare versions
                       </Button>
                     </div>
+
+                    {selectedEvidence ? (
+                      <RevisionEvidenceCard
+                        workspaceSlug={ws.slug}
+                        evidence={selectedEvidence}
+                      />
+                    ) : null}
 
                     <RevisionDetailTabs
                       key={`${selectedRevision.revision}-${Boolean(query.revision)}-${revisions.length >= 2}`}
