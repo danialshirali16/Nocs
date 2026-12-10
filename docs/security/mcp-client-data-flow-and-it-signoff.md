@@ -101,7 +101,7 @@ Verify the endpoint only exposes the four document tools (`search_documents`, `r
 
 ## 5. Recorded Live Qualification Evidence (8 December 2026)
 
-Executed `pnpm verify:mcp-qualify` ([scripts/qualify-mcp-draft-edit.ts](../../scripts/qualify-mcp-draft-edit.ts)) against a clean production build (`v0.2.0`):
+Executed `pnpm verify:mcp-qualify` ([scripts/verify/qualify-mcp-draft-edit.ts](../../scripts/verify/qualify-mcp-draft-edit.ts)) against a clean production build (`v0.2.0`):
 
 - **10 / 10 checks passed** ([mcp-qualification.json](../handoff-evidence/mcp-qualification.json)):
   1. Private instance `/api/health` reachable (`version: 0.2.0`).

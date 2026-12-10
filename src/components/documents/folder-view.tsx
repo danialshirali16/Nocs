@@ -46,6 +46,7 @@ function treeNodeToRow(
     downloadHref:
       node.kind === "document" ? `/api/documents/${node.id}/raw` : undefined,
     author: node.kind === "document" ? authors?.[node.path] : undefined,
+    presentation: node.presentation ?? null,
     locationLabel: parentLabel,
     locationHref: parentHref,
     children:
@@ -150,6 +151,7 @@ export function FolderListContent({
             downloadHref:
               child.kind === "document" ? `/api/documents/${child.id}/raw` : undefined,
             author: child.kind === "document" ? authors?.[child.path] : undefined,
+            presentation: child.presentation ?? null,
           }
         })
 
@@ -192,13 +194,13 @@ export function FolderListContent({
       {agentEditedDocs.length > 0 ? (
         <section
           aria-label="Recent agent edits"
-          className="mb-6 rounded-lg border border-border bg-muted/50 px-4 py-3"
+          className="mb-6 rounded-xl border border-primary/20 bg-accent-subtle/40 px-4 py-3"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BotIcon className="size-3.5 text-success" aria-hidden="true" />
+              <BotIcon className="size-3.5 text-primary" aria-hidden="true" />
               <h2 className="text-[13px] font-semibold text-foreground">Recent agent edits</h2>
-              <span className="rounded bg-success/12 px-1.5 py-0.5 text-[11px] font-medium text-success">
+              <span className="rounded-full bg-accent-subtle px-2 py-0.5 text-[11px] font-medium text-accent-subtle-foreground">
                 {agentEditedDocs.length}
               </span>
             </div>
@@ -238,7 +240,7 @@ export function FolderListContent({
                   </div>
                   <Link
                     href={diffHref}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-[5px] border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-accent"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-[12px] font-medium text-foreground shadow-2xs transition-colors hover:bg-accent"
                   >
                     <span>Review diff</span>
                     <ArrowUpRightIcon className="size-3 text-muted-foreground" aria-hidden="true" />
@@ -298,9 +300,9 @@ export function FolderView({
         actions={
           view.folder.canManage ? (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-7 gap-1.5 rounded-[5px] px-2 text-[13.5px] font-normal text-foreground/90 hover:bg-accent"
+              className="h-7.5 gap-1.5 rounded-full border-border bg-background px-3 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-accent"
               render={
                 <Link
                   href={`/w/${workspaceSlug}/f/${view.folder.id}/access`}

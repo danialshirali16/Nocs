@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { Loader2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -8,6 +9,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 export function LoginForm() {
+  const router = useRouter()
   const emailRef = React.useRef<HTMLInputElement>(null)
   const passwordRef = React.useRef<HTMLInputElement>(null)
   const [email, setEmail] = React.useState("")
@@ -59,7 +61,8 @@ export function LoginForm() {
         setError(payload?.error?.message ?? "Could not sign in with those details")
         return
       }
-      window.location.href = "/"
+      router.push("/")
+      router.refresh()
     } catch {
       setError("Could not reach the server. Try again.")
     } finally {

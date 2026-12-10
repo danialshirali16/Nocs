@@ -14,11 +14,16 @@ import {
   LockIcon,
   MoreHorizontalIcon,
   PencilIcon,
+  PinIcon,
   ShieldCheckIcon,
 } from "lucide-react"
 
+import { togglePinAction } from "@/app/actions/workspace-ux"
 import { IdentityAvatar } from "@/components/shared/identity-avatar"
+import { ItemIconBadge } from "@/components/shared/item-icon-badge"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
+import type { ItemPresentation } from "@/lib/presentation"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +44,7 @@ export type FolderRowAuthor = {
 }
 
 export function FolderRowItem({
+  itemId,
   title,
   href,
   kind,
@@ -49,6 +55,7 @@ export function FolderRowItem({
   accessHref,
   downloadHref,
   author,
+  presentation,
   locationLabel,
   locationHref,
   showLocationColumn = false,
@@ -58,6 +65,7 @@ export function FolderRowItem({
   onToggleExpand,
   childCount,
 }: {
+  itemId?: string
   title: string
   href: string
   kind: "folder" | "document"
@@ -68,6 +76,7 @@ export function FolderRowItem({
   accessHref?: string
   downloadHref?: string
   author?: FolderRowAuthor
+  presentation?: ItemPresentation | null
   locationLabel?: string
   locationHref?: string
   showLocationColumn?: boolean
@@ -192,11 +201,7 @@ export function FolderRowItem({
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[5px] py-0.5 text-[14px] font-medium text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span className="flex size-5 shrink-0 items-center justify-center">
-            {kind === "folder" ? (
-              <FolderIcon aria-hidden="true" className="size-4 text-muted-foreground/85" />
-            ) : (
-              <FileTextIcon aria-hidden="true" className="size-4 text-muted-foreground/80" />
-            )}
+            <ItemIconBadge presentation={presentation} kind={kind} size="sm" />
           </span>
           <span className="min-w-0 truncate text-left">
             <bdi>{title}</bdi>
@@ -350,6 +355,21 @@ export function FolderRowItem({
               <DropdownMenuItem render={<Link href={href} />}>
                 <ExternalLinkIcon /> Open
               </DropdownMenuItem>
+              {itemId ? (
+                <DropdownMenuItem
+                  onClick={async () => {
+                    const result = await togglePinAction({ itemId, pinned: true })
+                    if (!result.ok) {
+                      toast.error(result.error.message)
+                      return
+                    }
+                    toast.success("Pinned to sidebar")
+                    router.refresh()
+                  }}
+                >
+                  <PinIcon /> Pin to sidebar
+                </DropdownMenuItem>
+              ) : null}
               {editHref ? (
                 <DropdownMenuItem render={<Link href={editHref} />}>
                   <PencilIcon /> Edit
@@ -411,6 +431,25 @@ export function FolderRowItem({
           >
             <ExternalLinkIcon className="size-3.5 text-muted-foreground" /> Open
           </button>
+          {itemId ? (
+            <button
+              type="button"
+              role="menuitem"
+              className="flex w-full items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[13px] hover:bg-accent hover:text-accent-foreground"
+              onClick={async () => {
+                setContextPos(null)
+                const result = await togglePinAction({ itemId, pinned: true })
+                if (!result.ok) {
+                  toast.error(result.error.message)
+                  return
+                }
+                toast.success("Pinned to sidebar")
+                router.refresh()
+              }}
+            >
+              <PinIcon className="size-3.5 text-muted-foreground" /> Pin to sidebar
+            </button>
+          ) : null}
           {editHref ? (
             <button
               type="button"

@@ -2,32 +2,14 @@
 
 import { revalidatePath } from "next/cache"
 
+import { actionFailure, type ActionResult } from "@/app/actions/shared"
 import { pageActor } from "@/server/auth/current"
-import { isAppError } from "@/server/errors"
 import {
   declineProposal,
   publishProposal,
   requestChangesOnProposal,
   type PublishProposalResult,
 } from "@/server/proposals/service"
-
-type ActionResult<T> =
-  | ({ ok: true } & T)
-  | { ok: false; error: { code: string; message: string; [key: string]: unknown } }
-
-function failure(error: unknown): {
-  ok: false
-  error: { code: string; message: string; [key: string]: unknown }
-} {
-  if (isAppError(error)) {
-    return {
-      ok: false,
-      error: { code: error.code, message: error.message, ...(error.details ?? {}) },
-    }
-  }
-  console.error("[nocs:proposal]", error)
-  return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
-}
 
 export async function publishProposalAction(input: {
   proposalId: string
@@ -43,7 +25,7 @@ export async function publishProposalAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:proposal]", error)
   }
 }
 
@@ -57,7 +39,7 @@ export async function declineProposalAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:proposal]", error)
   }
 }
 
@@ -71,6 +53,6 @@ export async function requestChangesProposalAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:proposal]", error)
   }
 }

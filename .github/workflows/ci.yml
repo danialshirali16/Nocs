@@ -72,7 +72,7 @@ jobs:
             rm -rf "$TMP_MCP"
           }
           trap cleanup EXIT
-          NOCS_DATA_DIR="$TMP_MCP" pnpm exec tsx scripts/seed.ts --data "$TMP_MCP" --reset >/dev/null
+          NOCS_DATA_DIR="$TMP_MCP" pnpm exec tsx scripts/ops/seed.ts --data "$TMP_MCP" --reset >/dev/null
           NOCS_DATA_DIR="$TMP_MCP" NOCS_BASE_URL=http://localhost:3110 NOCS_APP_VERSION=0.2.2 ./node_modules/.bin/next start --port 3110 </dev/null >/dev/null 2>&1 &
           SRV_PID=$!
           for i in $(seq 1 60); do

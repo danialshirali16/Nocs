@@ -437,3 +437,92 @@ test("Visual editor: leave dialog fits cleanly, Turn into submenus open on hover
     expect(btnBox!.x + btnBox!.width).toBeLessThanOrEqual(dialogBox!.x + dialogBox!.width + 1)
   }
 })
+
+test("Redesign UX: Pin/Recents, inline click-to-edit (desktop vs mobile), optional cover/icon, Agent inbox, and global New", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 860 })
+  await login(page, "editor@nocs.local")
+
+  // 1. Global New pill creates a document from anywhere in the workspace.
+  const newBtn = page.getByRole("button", { name: "New", exact: true })
+  await expect(newBtn).toBeVisible()
+  await newBtn.click()
+  const globalFilename = uniqueName("global-new")
+  await page.getByLabel("File name").fill(globalFilename)
+  await page.getByLabel("Starting Markdown").fill("# Global New Runbook\n\nInitial line.\n")
+  await page.getByRole("button", { name: "Create document" }).click()
+  await page.waitForURL(/\/d\/[0-9a-f-]+\/edit$/)
+  const createdId = /\/d\/([0-9a-f-]+)\/edit$/.exec(page.url())?.[1]
+  expect(createdId).toBeTruthy()
+
+  // 2. Visit document, verify Pin to sidebar persists across reload, and Recents records it.
+  await page.goto(`/w/product/d/${createdId}`)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Global New Runbook")
+
+  const pinButton = page.getByRole("button", { name: "Pin document" })
+  await pinButton.click()
+  const pinnedRegion = page.getByRole("region", { name: "Pinned" })
+  await expect(pinnedRegion).toContainText("Global New Runbook")
+  await page.reload()
+  await expect(page.getByRole("region", { name: "Pinned" })).toContainText("Global New Runbook")
+
+  await page.getByRole("link", { name: "Recents" }).click()
+  await page.waitForURL("/w/product/recents")
+  await expect(page.getByRole("region", { name: "Recently viewed by you" })).toContainText(
+    "Global New Runbook"
+  )
+
+  // 3. Optional cover strip + page icon via Customize appearance keeps .md file untouched on disk.
+  await page.goto(`/w/product/d/${createdId}`)
+  await page.getByRole("button", { name: "More document actions" }).click()
+  await page.getByRole("menuitem", { name: "Customize appearance" }).click()
+  await page.getByRole("button", { name: "Mint geometry" }).click()
+  await page.getByRole("tab", { name: "Page icon" }).click()
+  await page.getByRole("button", { name: "Icon rocket" }).click()
+  await expect(page.getByRole("button", { name: "Icon rocket" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  )
+  await expect(page.getByRole("button", { name: "Emerald" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  )
+  await expect(page.getByRole("button", { name: "Icon folder" })).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  )
+  await page.getByRole("button", { name: "Done" }).click()
+  await expect(page.locator("[data-slot='document-cover']")).toBeVisible()
+
+  // 4. Desktop click-to-edit enters Visual mode inline and saves cleanly back to reading view.
+  await page.getByText("Initial line.").click()
+  const inlineVisual = page.getByLabel("Visual Markdown editor")
+  await expect(inlineVisual).toBeVisible()
+  await inlineVisual.click()
+  await page.keyboard.press("End")
+  await page.keyboard.type(" Inline edit saved.")
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText(/saved ·/)).toBeVisible()
+  await page.getByRole("button", { name: "Done editing" }).click()
+  await expect(page.getByText("Inline edit saved.")).toBeVisible()
+
+  // 5. Agent activity bell opens cleanly.
+  const bell = page.getByRole("button", { name: /Agent activity/ })
+  await expect(bell).toBeVisible()
+  await bell.click()
+  await expect(page.getByRole("dialog", { name: "Agent activity" })).toBeVisible()
+  await page.keyboard.press("Escape")
+
+  // 6. On mobile 390x844, tapping prose does NOT accidentally trigger inline edit, and zero overflow.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByText("Inline edit saved.").click()
+  await expect(page.getByLabel("Visual Markdown editor")).toHaveCount(0)
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  )
+  expect(hasOverflow).toBe(false)
+
+  // Clean up pin.
+  await page.getByRole("button", { name: "Unpin document" }).click()
+})

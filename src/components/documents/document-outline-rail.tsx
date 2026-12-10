@@ -53,7 +53,7 @@ export function DocumentOutlineRail({
           setOpen(false)
         }
       }}
-      className="pointer-events-none fixed right-3.5 top-28 z-20 hidden xl:flex xl:items-start"
+      className="pointer-events-none fixed right-3.5 top-36 z-20 hidden xl:flex xl:items-start"
     >
       {/* Floating Notion TOC popover revealed on hover or keyboard focus */}
       <div
@@ -80,7 +80,7 @@ export function DocumentOutlineRail({
                   "truncate rounded-[5px] px-2 py-1 text-[12.5px] leading-[1.35] transition-colors",
                   heading.level === 3 && "pl-4 text-[12px]",
                   active
-                    ? "bg-accent font-medium text-foreground"
+                    ? "bg-accent-subtle/80 font-medium text-accent-subtle-foreground"
                     : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                 )}
               >
@@ -108,7 +108,7 @@ export function DocumentOutlineRail({
               className={cn(
                 "block h-[2px] rounded-full transition-[width,background-color] duration-150",
                 heading.level === 3 ? "w-2.5" : "w-4",
-                active ? "w-4 bg-foreground" : "bg-foreground/20 hover:bg-foreground/45"
+                active ? "w-4 bg-primary" : "bg-foreground/20 hover:bg-foreground/45"
               )}
             />
           )

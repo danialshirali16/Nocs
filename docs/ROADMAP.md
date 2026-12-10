@@ -101,8 +101,8 @@ If a pilot fails because the customer’s repository must stay authoritative, br
 
 ## Product characteristics to preserve
 
-- **Portable source and history.** A successful content-changing save writes ordinary UTF-8 Markdown and an attributed Git revision. A rollback creates a new revision. Customers can keep and read their documents independently of the app. [Product brief](../product-brief.md#file-storage-and-web-editing)
-- **Customer-controlled deployment and access.** Keep core editing and search runnable without external SaaS or a model API. Enforce current access on every web and MCP path. Document the separate data path of a connected model. [Deployment brief](../product-brief.md#deployment-and-operations)
+- **Portable source and history.** A successful content-changing save writes ordinary UTF-8 Markdown and an attributed Git revision. A rollback creates a new revision. Customers can keep and read their documents independently of the app. [Product brief](specs/product-brief.md#file-storage-and-web-editing)
+- **Customer-controlled deployment and access.** Keep core editing and search runnable without external SaaS or a model API. Enforce current access on every web and MCP path. Document the separate data path of a connected model. [Deployment brief](specs/product-brief.md#deployment-and-operations)
 - **Usable browser review.** Preserve raw Markdown, readable preview, visual editing where it preserves the source, accessible controls, and clear save, conflict, and restore states. [Markdown support](../README.md#markdown-support-and-rtl)
 
 ## Release stages
@@ -144,7 +144,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
   - **Done when:** Restarting against a wiped FTS table automatically restores search, and simulated partial-write failures recover cleanly on retry and startup.
 
 - [x] **T04 · `[Ops / Reliability]` Write and rehearse the write-recovery & reindex runbook (Rank 3)**
-  - Document step-by-step operator procedures for inspecting pending `write_intents`, running `scripts/reindex.ts`, checking SQLite integrity, and verifying Git/DB alignment.
+  - Document step-by-step operator procedures for inspecting pending `write_intents`, running `scripts/ops/reindex.ts`, checking SQLite integrity, and verifying Git/DB alignment.
   - Rehearse the procedure end-to-end against a broken test dataset and record exact commands and expected output.
   - **Done when:** An operator can follow the written runbook to rebuild search and recover from a simulated interrupted write without reading application source code.
 
@@ -189,7 +189,7 @@ Task IDs track execution. Existing IDs (`T01`–`T31`) are preserved; pre-pilot 
 ### Pre-P1 · Pilot-Ready Release Hygiene, CI & Reviewer Handoff *(Target: `v0.2.1` before `T12`)*
 
 - [x] **T11a · `[Ops / Engineering / Legal]` Post-rename Docker re-verification, `LICENSE`, GitHub Actions CI, and `v0.2.1` tag (Rank 8.5)**
-  - Re-run `./scripts/docker-rehearse.sh` and the cleared-FTS container restart check on the renamed `nocs:0.2.1` image (`HEAD` is ahead of pre-rename `v0.2.0` tag).
+  - Re-run `./scripts/docker/docker-rehearse.sh` and the cleared-FTS container restart check on the renamed `nocs:0.2.1` image (`HEAD` is ahead of pre-rename `v0.2.0` tag).
   - Add a repository `LICENSE` file, review `"private"` in `package.json`, define the OSS-vs-commercial license boundary before building paid `v0.3` features, and perform early trademark/domain screening on **`Nocs`** (pulled forward from `T19` since the GitHub repo is already public).
   - Add `.github/workflows/ci.yml` running `typecheck`, `lint`, `test:all`, `verify:mcp`, and Docker build verification on PRs and pushes to `main`.
   - **Done when:** Green CI runs on GitHub, `LICENSE` and OSS/commercial boundaries are committed, `nocs:0.2.1` passes both live Docker rehearsals, and **`v0.2.1`** is tagged.

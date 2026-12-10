@@ -7,7 +7,7 @@ Status: implemented MVP
 
 Give one organization a self-hosted document workspace where people edit Markdown in a browser and agents edit the same files through MCP. The file on disk is the source of truth; the database is a rebuildable index; Git is the history; one authorization policy guards every path.
 
-The delivery contract is A1–A9 in `product-brief.md`.
+The delivery contract is A1–A9 in `docs/specs/product-brief.md`.
 
 ## Goals
 

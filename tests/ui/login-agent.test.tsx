@@ -1,8 +1,12 @@
 import { render, screen } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent"
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
 
 import { LoginForm } from "@/app/login/login-form"
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}))
 
 const agent = createAgent()
 

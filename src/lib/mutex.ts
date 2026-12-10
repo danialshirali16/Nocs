@@ -25,12 +25,13 @@ export async function withKeyLock<T>(key: string, fn: () => Promise<T> | T): Pro
   const current = new Promise<void>((resolve) => {
     release = resolve
   })
-  entry.tail = previous.then(() => current)
+  const next = previous.then(() => current)
+  entry.tail = next
   await previous
   try {
     return await fn()
   } finally {
     release()
-    if (entry.tail === current) map.delete(key)
+    if (entry.tail === next) map.delete(key)
   }
 }

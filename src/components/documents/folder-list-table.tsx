@@ -17,6 +17,7 @@ import {
   FolderRowItem,
   type FolderRowAuthor,
 } from "@/components/documents/folder-row-menu"
+import type { ItemPresentation } from "@/lib/presentation"
 import { cn } from "cn"
 
 export type FolderListRow = {
@@ -31,6 +32,7 @@ export type FolderListRow = {
   accessHref?: string
   downloadHref?: string
   author?: FolderRowAuthor
+  presentation?: ItemPresentation | null
   locationLabel?: string
   locationHref?: string
   children?: FolderListRow[]
@@ -414,10 +416,12 @@ export function FolderListTable({
             {pagedEntries.map(({ row, depth }) => (
               <FolderRowItem
                 key={`${activeTab}-${row.id}`}
+                itemId={row.id}
                 title={row.title}
                 href={row.href}
                 kind={row.kind}
                 updatedAt={row.updatedAt}
+                presentation={row.presentation}
                 canEdit={row.canEdit}
                 editHref={row.editHref}
                 historyHref={row.historyHref}

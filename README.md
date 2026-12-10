@@ -283,14 +283,22 @@ Acceptance evidence and the A1–A9 report are in `docs/HANDOFF.md`.
 src/app/                 routes, API handlers, server actions
 src/server/auth/         passwords, sessions, tokens, rate limiting
 src/server/acl/          one resolver plus delegated-management checks
-src/server/documents/    paths, Git wrapper, document service, reconciliation
+src/server/db/           SQLite client, migrations, and domain repositories (repos/)
+src/server/documents/    paths, Git wrapper, read/write/history/workspace-ux services, reconciliation
+src/server/evidence/     structured edit evidence, citations, and staleness checks
+src/server/proposals/    protected proposal workflows and approvals
 src/server/search/       FTS5 index and cursors
 src/server/mcp/          MCP auth, server factory, tool definitions
-src/components/          shell, documents, editor, history, access, admin, ui
-scripts/                 seed, reindex, backup, restore, bootstrap, MCP smoke
+src/hooks/               shared React hooks
+src/lib/                 shared display, Markdown, diff, and presentation utilities
+src/components/          shell, documents, editor (incl. tiptap/), history, access, admin, ui
+scripts/ops/             seed, reindex, backup, restore, bootstrap, diagnose, import/export
+scripts/docker/          container entrypoint, image release, Docker rehearsal
+scripts/verify/          MCP smoke, qualification, migration/recovery rehearsals, benchmark
 tests/                   Vitest server and jsdom UI suites
 e2e/                     Playwright acceptance flows
 docs/                    design notes and handoff evidence
+docs/specs/              design specs and product brief
 ```
 
 ## License

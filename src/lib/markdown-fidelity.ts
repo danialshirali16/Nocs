@@ -66,10 +66,11 @@ export function checkMarkdownFidelity(markdown: string): {
     const afterTree = mdast(serialized)
     const before = JSON.stringify(canonical(beforeTree))
     const after = JSON.stringify(canonical(afterTree))
-    if (before !== after) {
+    const hasYamlFrontmatter = /^---\s*\n[\s\S]*?\n---\s*(\n|$)/.test(markdown.trimStart())
+    if (before !== after || hasYamlFrontmatter) {
       const reasons = new Set<string>()
       collectFeatureReasons(beforeTree, reasons)
-      if (/^---\s*\n[\s\S]*?\n---\s*(\n|$)/.test(markdown.trimStart())) {
+      if (hasYamlFrontmatter) {
         reasons.add("YAML frontmatter")
       }
       const list = Array.from(reasons)

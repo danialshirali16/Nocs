@@ -166,6 +166,58 @@ export async function latestAuthorsByPath(
   return result
 }
 
+export type AgentCommitRecord = {
+  revision: string
+  path: string
+  authorName: string
+  actorType: string
+  source: string | null
+  date: string
+  subject: string
+}
+
+export async function recentAgentCommits(
+  repo: string,
+  allowedPaths: Set<string>,
+  limit = 15
+): Promise<AgentCommitRecord[]> {
+  if (allowedPaths.size === 0 || !(await hasHead(repo))) return []
+  const items: AgentCommitRecord[] = []
+  try {
+    const { stdout } = await runGit(repo, [
+      "log",
+      "-n",
+      "150",
+      "--format=%x1e%H%x1f%an%x1f%aI%x1f%s%x1f%(trailers:key=Nocs-Actor-Type,valueonly=true,separator= )%x1f%(trailers:key=Nocs-Source,valueonly=true,separator= )%x1f",
+      "--name-only",
+    ])
+    for (const record of stdout.split("\x1e")) {
+      if (!record.trim()) continue
+      const parts = record.split("\x1f")
+      if (parts.length < 7) continue
+      const revision = parts[0]?.trim() || ""
+      const authorName = parts[1]?.trim() || ""
+      const date = parts[2]?.trim() || ""
+      const subject = parts[3]?.trim() || ""
+      const actorType = parts[4]?.trim() || ""
+      const source = parts[5]?.trim() || null
+      if (actorType !== "agent") continue
+      const files = parts[6]
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+      for (const file of files) {
+        if (!allowedPaths.has(file)) continue
+        items.push({ revision, path: file, authorName, actorType, source, date, subject })
+        if (items.length >= limit) return items
+      }
+    }
+  } catch {
+    // Non-fatal: inbox gracefully renders empty if git log is unavailable.
+  }
+  return items
+}
+
 export async function diffFile(
   repo: string,
   from: string | null,

@@ -113,7 +113,7 @@ Capture a point-in-time snapshot of the current broken state so recovery is alwa
 
 ### Step 5 — Run reconciliation and full search reindex (`reindex`)
 
-`scripts/reindex.ts` runs `reconcileAll()`, which:
+`scripts/ops/reindex.ts` runs `reconcileAll()`, which:
 1. Deletes orphaned `.nocs-tmp-*` atomic-write temp files.
 2. Commits any dirty `.md` working-tree files (preserving the original verified actor, `Nocs-Actor-Type`, `Nocs-Source`, `Nocs-Token`, and `Nocs-Request` trailers when a matching `write_intent` exists, or recording `source=recovery` for external disk files).
 3. Repairs missing `items` (reusing the original document UUID from `write_intents` or Git trailers) and aligns `documents.current_revision` and `documents.content_hash` with Git `HEAD`.
@@ -224,7 +224,7 @@ done
 If `PRAGMA integrity_check` returns anything other than `ok`:
 
 1. Keep the app stopped and preserve the damaged `NOCS_DATA_DIR` in a separate quarantine folder.
-2. Restore the latest known-good backup onto a clean volume using `scripts/restore.ts`:
+2. Restore the latest known-good backup onto a clean volume using `scripts/ops/restore.ts`:
    ```bash
    docker compose run --rm --no-deps --entrypoint pnpm \
      -e NOCS_DATA_DIR=/data -v "$PWD/latest-good-backup:/backup" nocs \

@@ -1,333 +1,29 @@
 "use client"
 
 import * as React from "react"
-import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react"
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  BoldIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  Code2Icon,
-  CopyIcon,
-  GripVerticalIcon,
-  Heading1Icon,
-  Heading2Icon,
-  Heading3Icon,
-  ItalicIcon,
-  Link2Icon,
-  ListIcon,
-  ListOrderedIcon,
-  ListTodoIcon,
-  MinusIcon,
-  PilcrowIcon,
-  PlusIcon,
-  QuoteIcon,
-  RefreshCwIcon,
-  RemoveFormattingIcon,
-  SquareCodeIcon,
-  StrikethroughIcon,
-  Table2Icon,
-  Trash2Icon,
-  TypeIcon,
-} from "lucide-react"
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react"
+import { GripVerticalIcon, PlusIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { BlockActionsMenu } from "@/components/editor/tiptap/block-actions-menu"
+import { SelectionBubbleToolbar } from "@/components/editor/tiptap/bubble-toolbar"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+  SLASH_COMMANDS,
+  collectTopLevelBlocks,
+  detectBubble,
+  detectSlash,
+  type BlockCommand,
+  type BubbleState,
+  type DragState,
+  type HoveredBlock,
+  type SlashState,
+} from "@/components/editor/tiptap/commands"
+import { EditorLinkDialog } from "@/components/editor/tiptap/link-dialog"
+import { SlashCommandMenu } from "@/components/editor/tiptap/slash-menu"
 import { editorExtensions } from "@/lib/editor-extensions"
 import { cn } from "cn"
 
 export type TiptapEditorHandle = {
   focusStart: () => void
-}
-
-type BlockCommand = {
-  id: string
-  title: string
-  description: string
-  keywords: string[]
-  icon: React.ReactNode
-  isActive?: (editor: Editor) => boolean
-  run: (editor: Editor) => void
-}
-
-const TURN_INTO_ITEMS: BlockCommand[] = [
-  {
-    id: "text",
-    title: "Text",
-    description: "Plain paragraph text",
-    keywords: ["text", "paragraph", "normal", "p"],
-    icon: <TypeIcon className="size-3.5" />,
-    isActive: (editor) =>
-      editor.isActive("paragraph") &&
-      !editor.isActive("bulletList") &&
-      !editor.isActive("orderedList") &&
-      !editor.isActive("taskList") &&
-      !editor.isActive("blockquote"),
-    run: (editor) => editor.chain().focus().setParagraph().run(),
-  },
-  {
-    id: "h1",
-    title: "Heading 1",
-    description: "Large section heading",
-    keywords: ["h1", "heading", "title", "big"],
-    icon: <Heading1Icon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("heading", { level: 1 }),
-    run: (editor) => editor.chain().focus().setHeading({ level: 1 }).run(),
-  },
-  {
-    id: "h2",
-    title: "Heading 2",
-    description: "Medium section heading",
-    keywords: ["h2", "heading", "section"],
-    icon: <Heading2Icon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("heading", { level: 2 }),
-    run: (editor) => editor.chain().focus().setHeading({ level: 2 }).run(),
-  },
-  {
-    id: "h3",
-    title: "Heading 3",
-    description: "Small subsection heading",
-    keywords: ["h3", "heading", "sub"],
-    icon: <Heading3Icon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("heading", { level: 3 }),
-    run: (editor) => editor.chain().focus().setHeading({ level: 3 }).run(),
-  },
-  {
-    id: "bullet",
-    title: "Bulleted list",
-    description: "Create a simple bulleted list",
-    keywords: ["bullet", "list", "ul", "unordered"],
-    icon: <ListIcon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("bulletList"),
-    run: (editor) => editor.chain().focus().toggleBulletList().run(),
-  },
-  {
-    id: "ordered",
-    title: "Numbered list",
-    description: "Create a numbered sequence",
-    keywords: ["number", "ordered", "ol", "list"],
-    icon: <ListOrderedIcon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("orderedList"),
-    run: (editor) => editor.chain().focus().toggleOrderedList().run(),
-  },
-  {
-    id: "todo",
-    title: "To-do list",
-    description: "Track tasks with checkboxes",
-    keywords: ["todo", "task", "check", "checkbox"],
-    icon: <ListTodoIcon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("taskList"),
-    run: (editor) => editor.chain().focus().toggleTaskList().run(),
-  },
-  {
-    id: "code",
-    title: "Code",
-    description: "Write formatted source code",
-    keywords: ["code", "fence", "snippet", "pre"],
-    icon: <SquareCodeIcon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("codeBlock"),
-    run: (editor) => editor.chain().focus().toggleCodeBlock().run(),
-  },
-  {
-    id: "quote",
-    title: "Quote",
-    description: "Highlight a quote or callout",
-    keywords: ["quote", "blockquote", "callout"],
-    icon: <QuoteIcon className="size-3.5" />,
-    isActive: (editor) => editor.isActive("blockquote"),
-    run: (editor) => editor.chain().focus().toggleBlockquote().run(),
-  },
-]
-
-const SLASH_COMMANDS: BlockCommand[] = [
-  ...TURN_INTO_ITEMS.filter((item) => item.id !== "text"),
-  {
-    id: "table",
-    title: "Table",
-    description: "Insert a structured 3×3 table",
-    keywords: ["table", "grid", "columns"],
-    icon: <Table2Icon className="size-3.5" />,
-    run: (editor) =>
-      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
-  },
-  {
-    id: "divider",
-    title: "Divider",
-    description: "Visually separate sections",
-    keywords: ["divider", "hr", "line", "rule"],
-    icon: <MinusIcon className="size-3.5" />,
-    run: (editor) => editor.chain().focus().setHorizontalRule().run(),
-  },
-]
-
-type SlashState = {
-  query: string
-  from: number
-  to: number
-  left: number
-  top: number
-}
-
-type BubbleState = {
-  left: number
-  top: number
-}
-
-type HoveredBlock = {
-  pos: number
-  nodeSize: number
-  top: number
-  height: number
-  label: string
-  words: number
-  chars: number
-}
-
-type MeasuredTopBlock = HoveredBlock & {
-  endPos: number
-  index: number
-  bottom: number
-  rectTop: number
-  rectBottom: number
-}
-
-type DragState = {
-  sourcePos: number
-  sourceEndPos: number
-  sourceTop: number
-  sourceHeight: number
-  targetPos: number
-  indicatorTop: number
-  isNoOp: boolean
-}
-
-function collectTopLevelBlocks(editor: Editor, containerRect: DOMRect): MeasuredTopBlock[] {
-  const blocks: MeasuredTopBlock[] = []
-  const domChildren = Array.from(editor.view.dom.children)
-  let index = 0
-  editor.state.doc.forEach((node, offset) => {
-    const rawDom = editor.view.nodeDOM(offset)
-    const el =
-      rawDom instanceof HTMLElement
-        ? rawDom
-        : (domChildren[index] as HTMLElement | undefined)
-    if (el) {
-      const rect = el.getBoundingClientRect()
-      const text = node.textContent.trim()
-      blocks.push({
-        pos: offset,
-        endPos: offset + node.nodeSize,
-        nodeSize: node.nodeSize,
-        index,
-        top: rect.top - containerRect.top,
-        bottom: rect.bottom - containerRect.top,
-        height: rect.height,
-        rectTop: rect.top,
-        rectBottom: rect.bottom,
-        label: blockTypeLabel(node.type.name, node.attrs),
-        words: text ? text.split(/\s+/).length : 0,
-        chars: node.textContent.length,
-      })
-    }
-    index += 1
-  })
-  return blocks
-}
-
-function blockTypeLabel(name: string, attrs?: Record<string, unknown>): string {
-  if (name === "heading") {
-    const level = typeof attrs?.level === "number" ? attrs.level : 2
-    return `Heading ${level}`
-  }
-  if (name === "bulletList") return "Bulleted list"
-  if (name === "orderedList") return "Numbered list"
-  if (name === "taskList") return "To-do list"
-  if (name === "blockquote") return "Quote"
-  if (name === "codeBlock") return "Code"
-  if (name === "table") return "Table"
-  if (name === "horizontalRule") return "Divider"
-  return "Text"
-}
-
-function activeBlockLabel(state: {
-  h1?: boolean
-  h2?: boolean
-  h3?: boolean
-  bulletList?: boolean
-  orderedList?: boolean
-  taskList?: boolean
-  blockquote?: boolean
-  codeBlock?: boolean
-} | null): string {
-  if (state?.h1) return "Heading 1"
-  if (state?.h2) return "Heading 2"
-  if (state?.h3) return "Heading 3"
-  if (state?.bulletList) return "Bulleted list"
-  if (state?.orderedList) return "Numbered list"
-  if (state?.taskList) return "To-do list"
-  if (state?.blockquote) return "Quote"
-  if (state?.codeBlock) return "Code"
-  return "Normal Text"
-}
-
-function detectSlash(editor: Editor): SlashState | null {
-  const { selection } = editor.state
-  if (!selection.empty) return null
-  if (editor.isActive("codeBlock")) return null
-  const { $from } = selection
-  const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc")
-  const match = /(?:^|\s)\/([^\s/]*)$/.exec(textBefore)
-  if (!match) return null
-  const query = match[1] ?? ""
-  const slashLength = query.length + 1
-  const from = selection.from - slashLength
-  const to = selection.from
-  try {
-    const coords = editor.view.coordsAtPos(selection.from)
-    return {
-      query,
-      from,
-      to,
-      left: Math.min(coords.left, Math.max(16, window.innerWidth - 280)),
-      top: Math.min(coords.bottom + 6, Math.max(16, window.innerHeight - 320)),
-    }
-  } catch {
-    return null
-  }
-}
-
-function detectBubble(editor: Editor): BubbleState | null {
-  const { selection } = editor.state
-  if (selection.empty) return null
-  if (editor.isActive("codeBlock")) return null
-  const text = editor.state.doc.textBetween(selection.from, selection.to).trim()
-  if (!text) return null
-  try {
-    const start = editor.view.coordsAtPos(selection.from)
-    const end = editor.view.coordsAtPos(selection.to)
-    const left = Math.min(
-      Math.max(start.left, 16),
-      Math.max(16, window.innerWidth - 240)
-    )
-    const below = end.bottom + 8
-    const top =
-      below + 140 < window.innerHeight
-        ? below
-        : Math.max(56, Math.min(start.top, end.top) - 116)
-    return { left, top }
-  } catch {
-    return null
-  }
 }
 
 export const TiptapEditor = React.forwardRef<
@@ -363,6 +59,8 @@ export const TiptapEditor = React.forwardRef<
   const dragCleanupRef = React.useRef<(() => void) | null>(null)
   const turnIntoCloseTimerRef = React.useRef<number | null>(null)
   const blockTurnIntoCloseTimerRef = React.useRef<number | null>(null)
+  const initialSerializedRef = React.useRef<string | null>(null)
+  const userEditedRef = React.useRef(false)
 
   const clearTurnIntoCloseTimer = React.useCallback(() => {
     if (turnIntoCloseTimerRef.current !== null) {
@@ -517,8 +215,23 @@ export const TiptapEditor = React.forwardRef<
         return false
       },
     },
-    onUpdate: ({ editor: instance }) => {
-      onChange(instance.getMarkdown())
+    onCreate: ({ editor: instance }) => {
+      initialSerializedRef.current = instance.getMarkdown()
+    },
+    onUpdate: ({ editor: instance, transaction }) => {
+      if (transaction.docChanged) {
+        const nextMarkdown = instance.getMarkdown()
+        if (
+          !userEditedRef.current &&
+          (transaction.getMeta("addToHistory") === false ||
+            nextMarkdown === initialSerializedRef.current)
+        ) {
+          initialSerializedRef.current = nextMarkdown
+        } else {
+          userEditedRef.current = true
+          onChange(nextMarkdown)
+        }
+      }
       const nextSlash = detectSlash(instance)
       setSlash(nextSlash)
       setSlashIndex(0)
@@ -883,20 +596,7 @@ export const TiptapEditor = React.forwardRef<
   }
 
   const activeBlock = blockMenu?.block ?? hoveredBlock
-  const actionQuery = blockActionQuery.trim().toLowerCase()
-  const showTurnIntoAction = !actionQuery || "turn into".includes(actionQuery)
-  const showMoveUpAction = !actionQuery || "move up".includes(actionQuery)
-  const showMoveDownAction = !actionQuery || "move down".includes(actionQuery)
-  const showDuplicateAction = !actionQuery || "duplicate".includes(actionQuery)
-  const showDeleteAction = !actionQuery || "delete".includes(actionQuery)
   const blockMoveTargets = blockMenu ? getAdjacentBlockTargets(blockMenu.block.pos) : null
-  const matchingTurnInto = actionQuery
-    ? TURN_INTO_ITEMS.filter(
-        (item) =>
-          item.title.toLowerCase().includes(actionQuery) ||
-          item.keywords.some((kw) => kw.includes(actionQuery))
-      )
-    : []
   const bubbleFlipLeft =
     bubble !== null && typeof window !== "undefined" && bubble.left + 204 + 212 > window.innerWidth
   const blockMenuFlipLeft =
@@ -989,427 +689,71 @@ export const TiptapEditor = React.forwardRef<
 
       <EditorContent editor={editor} className="reading relative z-10 max-w-none pb-28" />
 
-      {/* Notion-style Floating Selection Menu with hover-activated 'Turn into' Flyout */}
       {bubble ? (
-        <div
-          role="toolbar"
-          aria-label="Selection formatting"
-          style={{ left: bubble.left, top: bubble.top }}
-          onMouseDown={(event) => event.preventDefault()}
-          className="fixed z-40 w-[204px] rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
-        >
-          {/* Turn into trigger (opens on hover, click, or ArrowRight) */}
-          <div
-            className="relative"
-            onMouseEnter={openBubbleTurnInto}
-            onMouseLeave={scheduleCloseBubbleTurnInto}
-          >
-            <button
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={turnIntoOpen}
-              onClick={() => {
-                clearTurnIntoCloseTimer()
-                setTurnIntoOpen((value) => !value)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowRight") {
-                  event.preventDefault()
-                  openBubbleTurnInto()
-                } else if (event.key === "ArrowLeft" || event.key === "Escape") {
-                  closeBubbleTurnIntoImmediately()
-                }
-              }}
-              className={cn(
-                "flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-accent",
-                turnIntoOpen && "bg-accent"
-              )}
-            >
-              <PilcrowIcon className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate">{activeBlockLabel(state)}</span>
-              <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            </button>
-
-            {turnIntoOpen ? (
-              <div
-                className={cn(
-                  "absolute top-0 z-50",
-                  bubbleFlipLeft ? "right-full pr-1.5" : "left-full pl-1.5"
-                )}
-              >
-                <div
-                  role="menu"
-                  aria-label="Turn into"
-                  className="nocs-scroll max-h-80 w-[200px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
-                >
-                  {TURN_INTO_ITEMS.map((item) => {
-                    const active = item.isActive?.(editor) ?? false
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          item.run(editor)
-                          closeBubbleTurnIntoImmediately()
-                        }}
-                        className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-                      >
-                        <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                          {item.icon}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                        {active ? <CheckIcon className="size-3.5 shrink-0 text-foreground" /> : null}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="my-1.5 h-px bg-border/80" />
-
-          {/* Inline formatting grid matching Notion's compact icon row */}
-          <div className="grid grid-cols-6 gap-0.5" onMouseEnter={closeBubbleTurnIntoImmediately}>
-            <button
-              type="button"
-              aria-label="Bold selection"
-              title="Bold (⌘B)"
-              onClick={() => chain().toggleBold().run()}
-              className={cn(
-                "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.bold && "bg-accent-subtle text-accent-subtle-foreground"
-              )}
-            >
-              <BoldIcon className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Italic selection"
-              title="Italic (⌘I)"
-              onClick={() => chain().toggleItalic().run()}
-              className={cn(
-                "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.italic && "bg-accent-subtle text-accent-subtle-foreground"
-              )}
-            >
-              <ItalicIcon className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Strikethrough selection"
-              title="Strikethrough"
-              onClick={() => chain().toggleStrike().run()}
-              className={cn(
-                "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.strike && "bg-accent-subtle text-accent-subtle-foreground"
-              )}
-            >
-              <StrikethroughIcon className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Code selection"
-              title="Inline code"
-              onClick={() => chain().toggleCode().run()}
-              className={cn(
-                "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.code && "bg-accent-subtle text-accent-subtle-foreground"
-              )}
-            >
-              <Code2Icon className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Link selection"
-              title="Link"
-              onClick={openLinkDialog}
-              className={cn(
-                "inline-flex h-7 items-center justify-center rounded-[5px] text-foreground/85 transition-colors hover:bg-accent",
-                state?.link && "bg-accent-subtle text-accent-subtle-foreground"
-              )}
-            >
-              <Link2Icon className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Clear formatting"
-              title="Clear formatting"
-              onClick={() => chain().unsetAllMarks().run()}
-              className="inline-flex h-7 items-center justify-center rounded-[5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <RemoveFormattingIcon className="size-3.5" />
-            </button>
-          </div>
-        </div>
+        <SelectionBubbleToolbar
+          editor={editor}
+          bubble={bubble}
+          state={state}
+          turnIntoOpen={turnIntoOpen}
+          bubbleFlipLeft={bubbleFlipLeft}
+          onOpenTurnInto={openBubbleTurnInto}
+          onScheduleCloseTurnInto={scheduleCloseBubbleTurnInto}
+          onCloseTurnIntoImmediately={closeBubbleTurnIntoImmediately}
+          onToggleTurnInto={() => {
+            clearTurnIntoCloseTimer()
+            setTurnIntoOpen((value) => !value)
+          }}
+          onOpenLinkDialog={openLinkDialog}
+        />
       ) : null}
 
-      {/* Notion-style Searchable Block Handle Menu */}
       {blockMenu ? (
-        <div
-          ref={blockMenuRef}
-          role="menu"
-          aria-label="Block actions menu"
-          style={{ left: blockMenu.left, top: blockMenu.top }}
-          className="fixed z-50 w-[236px] rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
-        >
-          <input
-            type="text"
-            value={blockActionQuery}
-            onChange={(event) => setBlockActionQuery(event.target.value)}
-            placeholder="Search actions…"
-            aria-label="Search block actions"
-            autoFocus
-            className="h-7 w-full rounded-[6px] border border-primary/70 bg-background px-2 text-[13px] text-foreground outline-none ring-2 ring-primary/20 placeholder:text-muted-foreground"
-          />
-
-          <div className="px-2 pb-1 pt-2 text-[11.5px] font-medium text-muted-foreground">
-            {blockMenu.block.label}
-          </div>
-
-          <div className="space-y-0.5">
-            {showTurnIntoAction ? (
-              <div
-                className="relative"
-                onMouseEnter={openBlockTurnInto}
-                onMouseLeave={scheduleCloseBlockTurnInto}
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  aria-haspopup="menu"
-                  aria-expanded={blockTurnIntoOpen}
-                  onClick={() => {
-                    clearBlockTurnIntoCloseTimer()
-                    setBlockTurnIntoOpen((value) => !value)
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowRight") {
-                      event.preventDefault()
-                      openBlockTurnInto()
-                    } else if (event.key === "ArrowLeft") {
-                      event.preventDefault()
-                      closeBlockTurnIntoImmediately()
-                    }
-                  }}
-                  className={cn(
-                    "flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent",
-                    blockTurnIntoOpen && "bg-accent"
-                  )}
-                >
-                  <RefreshCwIcon className="size-3.5 text-muted-foreground" />
-                  <span className="min-w-0 flex-1">Turn into</span>
-                  <ChevronRightIcon className="size-3.5 text-muted-foreground" />
-                </button>
-                {blockTurnIntoOpen ? (
-                  <div
-                    className={cn(
-                      "absolute top-0 z-50",
-                      blockMenuFlipLeft ? "right-full pr-1.5" : "left-full pl-1.5"
-                    )}
-                  >
-                    <div
-                      role="menu"
-                      aria-label="Turn block into"
-                      className="nocs-scroll max-h-72 w-[196px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
-                    >
-                      {TURN_INTO_ITEMS.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            selectBlockText(blockMenu.block)
-                            item.run(editor)
-                            setBlockMenu(null)
-                            closeBlockTurnIntoImmediately()
-                          }}
-                          className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-                        >
-                          <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                            {item.icon}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {matchingTurnInto.map((item) => (
-              <button
-                key={`quick-${item.id}`}
-                type="button"
-                role="menuitem"
-                onMouseEnter={closeBlockTurnIntoImmediately}
-                onClick={() => {
-                  selectBlockText(blockMenu.block)
-                  item.run(editor)
-                  setBlockMenu(null)
-                }}
-                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-              >
-                <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                  {item.icon}
-                </span>
-                <span className="min-w-0 flex-1 truncate">Turn into {item.title}</span>
-              </button>
-            ))}
-
-            {showMoveUpAction ? (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={blockMoveTargets?.prevPos === null}
-                onMouseEnter={closeBlockTurnIntoImmediately}
-                onClick={() => {
-                  if (blockMoveTargets?.prevPos !== null && blockMoveTargets !== null) {
-                    moveTopLevelBlock(blockMenu.block.pos, blockMoveTargets.prevPos)
-                    setBlockMenu(null)
-                    setHoveredBlock(null)
-                  }
-                }}
-                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-45"
-              >
-                <ArrowUpIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                <span className="min-w-0 flex-1">Move up</span>
-              </button>
-            ) : null}
-
-            {showMoveDownAction ? (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={blockMoveTargets?.nextEndPos === null}
-                onMouseEnter={closeBlockTurnIntoImmediately}
-                onClick={() => {
-                  if (blockMoveTargets?.nextEndPos !== null && blockMoveTargets !== null) {
-                    moveTopLevelBlock(blockMenu.block.pos, blockMoveTargets.nextEndPos)
-                    setBlockMenu(null)
-                    setHoveredBlock(null)
-                  }
-                }}
-                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-45"
-              >
-                <ArrowDownIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                <span className="min-w-0 flex-1">Move down</span>
-              </button>
-            ) : null}
-
-            {showDuplicateAction ? (
-              <button
-                type="button"
-                role="menuitem"
-                onMouseEnter={closeBlockTurnIntoImmediately}
-                onClick={() => duplicateBlock(blockMenu.block)}
-                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-accent"
-              >
-                <CopyIcon className="size-3.5 text-muted-foreground" />
-                <span className="min-w-0 flex-1">Duplicate</span>
-              </button>
-            ) : null}
-
-            {showDeleteAction ? (
-              <button
-                type="button"
-                role="menuitem"
-                onMouseEnter={closeBlockTurnIntoImmediately}
-                onClick={() => deleteBlock(blockMenu.block)}
-                className="flex h-7 w-full items-center gap-2 rounded-[5px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Trash2Icon className="size-3.5 text-muted-foreground" />
-                <span className="min-w-0 flex-1">Delete</span>
-                <span className="text-[11px] text-muted-foreground">Del</span>
-              </button>
-            ) : null}
-          </div>
-
-          <div className="mt-1.5 border-t border-border/80 px-2 pb-0.5 pt-1.5 text-[11.5px] text-muted-foreground">
-            {blockMenu.block.words} {blockMenu.block.words === 1 ? "word" : "words"},{" "}
-            {blockMenu.block.chars} {blockMenu.block.chars === 1 ? "character" : "characters"}
-          </div>
-        </div>
+        <BlockActionsMenu
+          menuRef={blockMenuRef}
+          editor={editor}
+          block={blockMenu.block}
+          left={blockMenu.left}
+          top={blockMenu.top}
+          query={blockActionQuery}
+          onQueryChange={setBlockActionQuery}
+          turnIntoOpen={blockTurnIntoOpen}
+          flipLeft={blockMenuFlipLeft}
+          moveTargets={blockMoveTargets}
+          onOpenTurnInto={openBlockTurnInto}
+          onScheduleCloseTurnInto={scheduleCloseBlockTurnInto}
+          onCloseTurnIntoImmediately={closeBlockTurnIntoImmediately}
+          onToggleTurnInto={() => {
+            clearBlockTurnIntoCloseTimer()
+            setBlockTurnIntoOpen((value) => !value)
+          }}
+          onSelectBlockText={selectBlockText}
+          onMoveBlock={(sourcePos, targetPos) => {
+            moveTopLevelBlock(sourcePos, targetPos)
+            setHoveredBlock(null)
+          }}
+          onDuplicateBlock={duplicateBlock}
+          onDeleteBlock={deleteBlock}
+          onCloseMenu={() => setBlockMenu(null)}
+        />
       ) : null}
 
-      {/* Notion-style Slash Command Menu */}
       {slash ? (
-        <div
-          role="listbox"
-          aria-label="Slash commands"
-          style={{ left: slash.left, top: slash.top }}
-          onMouseDown={(event) => event.preventDefault()}
-          className="nocs-scroll fixed z-50 max-h-72 w-[256px] overscroll-contain overflow-y-auto rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_8px_28px_rgba(15,15,15,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48)]"
-        >
-          <p className="px-2 py-1 text-[11.5px] font-medium text-muted-foreground">
-            Basic blocks
-          </p>
-          {filteredCommands.length === 0 ? (
-            <p className="px-2 py-3 text-xs text-muted-foreground">No matching blocks</p>
-          ) : (
-            filteredCommands.map((cmd, index) => {
-              const active = index === Math.min(slashIndex, filteredCommands.length - 1)
-              return (
-                <button
-                  key={cmd.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onPointerMove={() => setSlashIndex(index)}
-                  onClick={() => executeSlash(cmd)}
-                  className={cn(
-                    "flex w-full items-center gap-2.5 rounded-[6px] px-2 py-1.5 text-left transition-colors",
-                    active ? "bg-accent text-foreground" : "hover:bg-accent/70"
-                  )}
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-[5px] border border-border/90 bg-background text-muted-foreground">
-                    {cmd.icon}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium leading-4 text-foreground">
-                      {cmd.title}
-                    </span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
-                      {cmd.description}
-                    </span>
-                  </span>
-                </button>
-              )
-            })
-          )}
-        </div>
+        <SlashCommandMenu
+          slash={slash}
+          commands={filteredCommands}
+          activeIndex={slashIndex}
+          onSelectIndex={setSlashIndex}
+          onExecute={executeSlash}
+        />
       ) : null}
 
-      <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
-        <DialogContent className="bg-panel sm:max-w-sm">
-          <form onSubmit={applyLink} className="flex flex-col gap-4">
-            <DialogHeader>
-              <DialogTitle>Edit link</DialogTitle>
-              <DialogDescription>
-                Enter a URL to link the selected text, or leave empty to remove the link.
-              </DialogDescription>
-            </DialogHeader>
-            <Field name="link-url">
-              <FieldLabel>URL</FieldLabel>
-              <Input
-                type="url"
-                value={linkUrl}
-                onValueChange={setLinkUrl}
-                placeholder="https://example.com"
-                autoFocus
-              />
-            </Field>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setLinkOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit">Apply</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <EditorLinkDialog
+        open={linkOpen}
+        onOpenChange={setLinkOpen}
+        url={linkUrl}
+        onUrlChange={setLinkUrl}
+        onSubmit={applyLink}
+      />
     </div>
   )
 })

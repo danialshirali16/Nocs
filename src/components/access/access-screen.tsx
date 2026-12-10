@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { AccessPanel } from "@/components/access/access-panel"
+import { DocumentCoverBanner } from "@/components/documents/document-presentation"
 import { FolderListContent } from "@/components/documents/folder-view"
 import { ReaderArticle, type LatestRevision } from "@/components/documents/reading-view"
 import { ReaderScrollMemory } from "@/components/documents/reader-scroll-memory"
@@ -20,9 +21,11 @@ import { getItem, getWorkspaceById, listGroups, listUsers } from "@/server/db/re
 import {
   documentHistory,
   folderDocumentAuthors,
+  getDocumentPresentation,
   listFolder,
   readDocument,
 } from "@/server/documents/service"
+import type { ItemPresentation } from "@/lib/presentation"
 import { displayDocumentTitle } from "@/lib/display"
 
 export async function AccessScreen({
@@ -57,6 +60,7 @@ export async function AccessScreen({
   const newFilePreview = isDocument ? undefined : previewNewFileAccess(workspaceId, itemId)
   let document: Awaited<ReturnType<typeof readDocument>> | null = null
   let latest: LatestRevision | null = null
+  let presentation: ItemPresentation | null = null
   let folderView: Awaited<ReturnType<typeof listFolder>> | null = null
   let folderAuthors: Record<
     string,
@@ -67,6 +71,7 @@ export async function AccessScreen({
   if (isDocument && canView) {
     try {
       document = await readDocument(actor, itemId)
+      presentation = getDocumentPresentation(actor, itemId)
       const history = await documentHistory(actor, itemId)
       const revision = history.revisions[0]
       if (revision) {
@@ -193,8 +198,9 @@ export async function AccessScreen({
             documentId={document.id}
             className="nocs-scroll hidden min-w-0 flex-1 overflow-y-auto lg:block"
           >
-            <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-14">
-              <ReaderArticle document={document} latest={latest} />
+            <DocumentCoverBanner presentation={presentation} />
+            <div className="mx-auto w-full max-w-[788px] px-6 pb-28 pt-10 sm:px-10 md:pt-12">
+              <ReaderArticle document={document} latest={latest} presentation={presentation} />
             </div>
           </ReaderScrollMemory>
           <aside className="flex min-h-0 w-full shrink-0 flex-col border-border/80 bg-background lg:w-[392px] lg:border-l">

@@ -246,4 +246,43 @@ ALTER TABLE proposals ADD COLUMN restore_of TEXT;
 ALTER TABLE proposals ADD COLUMN verification_acknowledged_at TEXT;
 `,
   },
+  {
+    version: 4,
+    sql: `
+CREATE TABLE user_pins (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  pinned_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_id)
+);
+CREATE INDEX idx_user_pins_user_ws ON user_pins(user_id, workspace_id, pinned_at DESC);
+
+CREATE TABLE user_recent_views (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  viewed_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_id)
+);
+CREATE INDEX idx_user_recent_views_user_ws ON user_recent_views(user_id, workspace_id, viewed_at DESC);
+
+CREATE TABLE item_presentation (
+  item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+  cover_preset TEXT,
+  icon_kind TEXT CHECK (icon_kind IN ('lucide', 'emoji')),
+  icon_value TEXT,
+  icon_color TEXT,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE user_inbox_reads (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  last_seen_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, workspace_id)
+);
+`,
+  },
 ]

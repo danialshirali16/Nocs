@@ -12,6 +12,7 @@ export default async function LoginPage() {
     process.env.NOCS_DEMO_MODE === "1" || process.env.NOCS_DEMO_MODE === "true"
   return (
     <main className="flex min-h-dvh flex-col bg-background">
+      <div aria-hidden="true" className="nocs-cover-mint-triangles h-2 w-full shrink-0 border-b border-border/60" />
       <div className="flex flex-1 items-center justify-center px-5 py-12">
         <div className="w-full max-w-[360px]">
           <div className="flex items-center gap-2.5">

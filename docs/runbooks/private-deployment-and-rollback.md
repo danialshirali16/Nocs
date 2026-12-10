@@ -21,14 +21,14 @@ Pin every installation to an explicit immutable image tag (`NOCS_VERSION`) rathe
 ### Option A — Build locally on the deployment host
 
 ```bash
-./scripts/release-image.sh 0.2.0
+./scripts/docker/release-image.sh 0.2.0
 ```
 
 ### Option B — Build on a release machine and transfer an air-gapped archive
 
 ```bash
 # On build machine:
-./scripts/release-image.sh 0.2.0 --save dist/nocs-0.2.0.tar.gz
+./scripts/docker/release-image.sh 0.2.0 --save dist/nocs-0.2.0.tar.gz
 
 # Copy dist/nocs-0.2.0.tar.gz and dist/nocs-0.2.0.tar.gz.sha256 to the target host, then verify and load:
 shasum -a 256 -c nocs-0.2.0.tar.gz.sha256
@@ -84,7 +84,7 @@ Backups contain private Markdown files, Git history, user accounts, password has
   ```bash
   sudo install -d -m 0700 -o 10001 -g 10001 /var/backups/nocs
   ```
-- `scripts/backup.ts` enforces `0700` on the backup directory and `workspaces/`, and `0600` on `nocs.db` and `manifest.json`.
+- `scripts/ops/backup.ts` enforces `0700` on the backup directory and `workspaces/`, and `0600` on `nocs.db` and `manifest.json`.
 - Sync backups off-host to encrypted, access-controlled storage (e.g., encrypted S3/Restic/Borg repository) readable only by the backup operator.
 
 ### Consistent backup procedure (zero data loss for the snapshot)
@@ -145,7 +145,7 @@ curl -sf https://docs.example.com/api/health
 ### Upgrade to a new version (`vX.Y.Z`)
 
 1. **Pre-upgrade backup:** Complete [Section 4](#4-restricted-backup-storage-and-backup-procedure) and record the backup path (`BACKUP_DIR`) and current `NOCS_VERSION`.
-2. **Load or build the new versioned image** (`./scripts/release-image.sh X.Y.Z` or `docker load`).
+2. **Load or build the new versioned image** (`./scripts/docker/release-image.sh X.Y.Z` or `docker load`).
 3. **Update `.env`:** Set `NOCS_VERSION=X.Y.Z` (keep `NOCS_SEED_DEMO=0`).
 4. **Deploy the new container:**
    ```bash
@@ -177,7 +177,7 @@ curl -sf https://docs.example.com/api/health
 
 ### Automated clean-instance backup & restore rehearsal (`pnpm verify:recovery`)
 
-Executed via [scripts/rehearse-backup-restore.ts](../../scripts/rehearse-backup-restore.ts) against the production `next build` output:
+Executed via [scripts/verify/rehearse-backup-restore.ts](../../scripts/verify/rehearse-backup-restore.ts) against the production `next build` output:
 
 | Check | Measured result |
 | --- | --- |
@@ -192,4 +192,4 @@ Executed via [scripts/rehearse-backup-restore.ts](../../scripts/rehearse-backup-
 ### Docker configuration & container rehearsal script
 
 - Validated both standalone `docker-compose.yml` and the Caddy HTTPS overlay (`NOCS_DOMAIN=docs.example.com docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml config --quiet`) with exit code `0`.
-- Full containerized clean-install, upgrade (`0.2.0-rc1` → `0.2.0`), rollback (`0.2.0` → `0.2.0-rc1` onto a clean volume), and restricted backup/restore rehearsal is automated in [scripts/docker-rehearse.sh](../../scripts/docker-rehearse.sh) (run on a host with a running Docker daemon before tagging `v0.2.0` in T11).
+- Full containerized clean-install, upgrade (`0.2.0-rc1` → `0.2.0`), rollback (`0.2.0` → `0.2.0-rc1` onto a clean volume), and restricted backup/restore rehearsal is automated in [scripts/docker/docker-rehearse.sh](../../scripts/docker/docker-rehearse.sh) (run on a host with a running Docker daemon before tagging `v0.2.0` in T11).

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
+import { actionFailure, type ActionResult } from "@/app/actions/shared"
 import { pageActor } from "@/server/auth/current"
 import {
   createDocument,
@@ -12,22 +13,6 @@ import {
   type DocumentWriteResult,
 } from "@/server/documents/service"
 import type { EditEvidenceInput } from "@/server/evidence/service"
-import { isAppError } from "@/server/errors"
-
-type ActionResult<T> =
-  | ({ ok: true } & T)
-  | { ok: false; error: { code: string; message: string; [key: string]: unknown } }
-
-function failure(error: unknown): { ok: false; error: { code: string; message: string; [key: string]: unknown } } {
-  if (isAppError(error)) {
-    return {
-      ok: false,
-      error: { code: error.code, message: error.message, ...(error.details ?? {}) },
-    }
-  }
-  console.error("[nocs:action]", error)
-  return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
-}
 
 export async function createDocumentAction(input: {
   folderId: string
@@ -41,7 +26,7 @@ export async function createDocumentAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:action]", error)
   }
 }
 
@@ -55,7 +40,7 @@ export async function createFolderAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, id: folder.id, path: folder.path }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:action]", error)
   }
 }
 
@@ -74,7 +59,7 @@ export async function saveDocumentAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:action]", error)
   }
 }
 
@@ -91,7 +76,7 @@ export async function restoreVersionAction(input: {
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:action]", error)
   }
 }
 
@@ -108,6 +93,6 @@ export async function loadDocumentForEditAction(documentId: string): Promise<
       title: document.title,
     }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:action]", error)
   }
 }

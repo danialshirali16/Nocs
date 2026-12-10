@@ -52,10 +52,10 @@ COPY --from=build --chown=nocs:nocs /app/tsconfig.json ./tsconfig.json
 COPY --from=build --chown=nocs:nocs /app/next.config.ts ./next.config.ts
 COPY --from=build --chown=nocs:nocs /app/scripts ./scripts
 COPY --from=build --chown=nocs:nocs /app/src ./src
-RUN chmod +x /app/scripts/docker-entrypoint.sh
+RUN chmod +x /app/scripts/docker/docker-entrypoint.sh
 
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["/app/scripts/docker-entrypoint.sh", "pnpm", "start"]
+CMD ["/app/scripts/docker/docker-entrypoint.sh", "pnpm", "start"]

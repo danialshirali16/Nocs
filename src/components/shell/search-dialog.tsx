@@ -3,12 +3,14 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { SearchIcon } from "lucide-react"
+import { ClockIcon, PinIcon, SearchIcon } from "lucide-react"
 
+import { ItemIconBadge } from "@/components/shared/item-icon-badge"
 import {
   SearchResultRowContent,
   type SearchResultItem,
 } from "@/components/shell/search-result-row"
+import type { ShellPinnedItem, ShellTreeNode } from "@/components/shell/shell-types"
 import {
   Dialog,
   DialogContent,
@@ -17,6 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Kbd } from "@/components/ui/kbd"
+import { resolveDocumentTitle } from "@/lib/display"
+import type { ItemPresentation } from "@/lib/presentation"
 import { cn } from "cn"
 
 type SearchState =
@@ -25,16 +29,53 @@ type SearchState =
   | { status: "ready"; results: SearchResultItem[]; count?: number }
   | { status: "error"; message: string }
 
+type QuickJumpItem = {
+  id: string
+  kind: "folder" | "document"
+  title: string
+  href: string
+  group: "Pinned" | "Documents"
+  presentation?: ItemPresentation | null
+}
+
+function collectQuickDocs(
+  slug: string,
+  nodes: ShellTreeNode[] | undefined,
+  pinnedIds: Set<string>,
+  out: QuickJumpItem[]
+): void {
+  if (!nodes || out.length >= 6) return
+  for (const node of nodes) {
+    if (out.length >= 6) return
+    if (node.kind === "document" && !pinnedIds.has(node.id)) {
+      out.push({
+        id: node.id,
+        kind: "document",
+        title: resolveDocumentTitle(node.title, node.name),
+        href: `/w/${slug}/d/${node.id}`,
+        group: "Documents",
+        presentation: node.presentation,
+      })
+    } else if (node.children) {
+      collectQuickDocs(slug, node.children, pinnedIds, out)
+    }
+  }
+}
+
 export function SearchDialog({
   open,
   onOpenChange,
   workspaceSlug,
   workspaceName,
+  pins = [],
+  root,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   workspaceSlug: string
   workspaceName: string
+  pins?: ShellPinnedItem[]
+  root?: ShellTreeNode
 }) {
   const router = useRouter()
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -43,6 +84,21 @@ export function SearchDialog({
   const [state, setState] = React.useState<SearchState>({ status: "idle" })
   const [active, setActive] = React.useState(0)
   const [retry, setRetry] = React.useState(0)
+
+  const quickItems = React.useMemo(() => {
+    const pinnedQuick: QuickJumpItem[] = pins.slice(0, 5).map((pin) => ({
+      id: pin.id,
+      kind: pin.kind,
+      title: pin.title,
+      href: pin.href,
+      group: "Pinned",
+      presentation: pin.presentation,
+    }))
+    const pinnedIds = new Set(pinnedQuick.map((item) => item.id))
+    const docsQuick: QuickJumpItem[] = []
+    collectQuickDocs(workspaceSlug, root?.children, pinnedIds, docsQuick)
+    return [...pinnedQuick, ...docsQuick]
+  }, [pins, root, workspaceSlug])
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
@@ -123,17 +179,35 @@ export function SearchDialog({
   }
 
   React.useEffect(() => {
-    if (!open || state.status !== "ready") return
-    document.getElementById(`search-result-${active}`)?.scrollIntoView({ block: "nearest" })
+    if (!open) return
+    if (state.status === "ready") {
+      document.getElementById(`search-result-${active}`)?.scrollIntoView({ block: "nearest" })
+    } else if (state.status === "idle") {
+      document.getElementById(`quick-jump-${active}`)?.scrollIntoView({ block: "nearest" })
+    }
   }, [active, open, state.status])
 
-  function openResult(result: SearchResultItem) {
+  function openHref(href: string) {
     returnFocusRef.current = null
     handleOpenChange(false)
-    router.push(`/w/${workspaceSlug}/d/${result.documentId}`)
+    router.push(href)
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (state.status === "idle" && quickItems.length > 0) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault()
+        setActive((index) => (index + 1) % quickItems.length)
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault()
+        setActive((index) => (index - 1 + quickItems.length) % quickItems.length)
+      } else if (event.key === "Enter") {
+        event.preventDefault()
+        const target = quickItems[Math.min(active, quickItems.length - 1)]
+        if (target) openHref(target.href)
+      }
+      return
+    }
     if (state.status !== "ready") return
     if (event.key === "ArrowDown") {
       event.preventDefault()
@@ -146,19 +220,26 @@ export function SearchDialog({
     } else if (event.key === "Enter" && state.results.length > 0) {
       event.preventDefault()
       const result = state.results[Math.min(active, state.results.length - 1)]
-      if (result) openResult(result)
+      if (result) openHref(`/w/${workspaceSlug}/d/${result.documentId}`)
     }
   }
 
   const trimmed = query.trim()
   const results = state.status === "ready" ? state.results : []
-  const activeId = results.length > 0 ? `search-result-${active}` : undefined
+  const activeId =
+    state.status === "ready" && results.length > 0
+      ? `search-result-${active}`
+      : state.status === "idle" && quickItems.length > 0
+        ? `quick-jump-${active}`
+        : undefined
   const fullSearchHref = `/search?workspace=${encodeURIComponent(workspaceSlug)}&q=${encodeURIComponent(trimmed)}`
+  const pinnedQuick = quickItems.filter((item) => item.group === "Pinned")
+  const docsQuick = quickItems.filter((item) => item.group === "Documents")
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="top-[10%] translate-y-0 gap-0 overflow-hidden rounded-[12px] border border-border bg-popover p-0 shadow-[0_12px_36px_rgba(15,15,15,0.14)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.5)] sm:max-w-[600px]"
+        className="top-[10%] translate-y-0 gap-0 overflow-hidden rounded-[14px] border border-border bg-popover p-0 shadow-[0_14px_40px_rgba(15,15,15,0.14)] dark:shadow-[0_18px_48px_rgba(0,0,0,0.55)] sm:max-w-[600px]"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
@@ -169,7 +250,7 @@ export function SearchDialog({
         </DialogHeader>
 
         <div className="flex h-12 items-center gap-2.5 border-b border-border px-3.5">
-          <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
           <input
             ref={inputRef}
             value={query}
@@ -194,13 +275,98 @@ export function SearchDialog({
           className="nocs-scroll max-h-[min(58vh,480px)] min-h-[84px] overscroll-contain overflow-y-auto p-1.5"
         >
           {state.status === "idle" ? (
-            <div className="px-3 py-8 text-center text-[13px] leading-6 text-muted-foreground">
-              <p>
-                Search titles and document content in{" "}
-                <span className="font-medium text-foreground">{workspaceName}</span>.
-              </p>
-              <p className="text-xs">Results always follow your current access.</p>
-            </div>
+            quickItems.length > 0 ? (
+              <div className="space-y-2 py-1">
+                {pinnedQuick.length > 0 ? (
+                  <div>
+                    <p className="flex items-center gap-1.5 px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
+                      <PinIcon className="size-3" aria-hidden="true" />
+                      Pinned
+                    </p>
+                    {pinnedQuick.map((item) => {
+                      const index = quickItems.indexOf(item)
+                      const selected = index === active
+                      return (
+                        <button
+                          key={`pin-${item.id}`}
+                          id={`quick-jump-${index}`}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onClick={() => openHref(item.href)}
+                          onPointerMove={() => setActive(index)}
+                          className={cn(
+                            "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] outline-none transition-colors",
+                            selected
+                              ? "bg-accent-subtle/80 text-accent-subtle-foreground"
+                              : "text-foreground hover:bg-accent/60"
+                          )}
+                        >
+                          <ItemIconBadge
+                            presentation={item.presentation}
+                            kind={item.kind}
+                            size="xs"
+                          />
+                          <span dir="auto" className="min-w-0 flex-1 truncate font-medium">
+                            {item.title}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {item.kind === "folder" ? "Folder" : "Pinned"}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                ) : null}
+
+                {docsQuick.length > 0 ? (
+                  <div>
+                    <p className="flex items-center gap-1.5 px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
+                      <ClockIcon className="size-3" aria-hidden="true" />
+                      Quick jump
+                    </p>
+                    {docsQuick.map((item) => {
+                      const index = quickItems.indexOf(item)
+                      const selected = index === active
+                      return (
+                        <button
+                          key={`doc-${item.id}`}
+                          id={`quick-jump-${index}`}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onClick={() => openHref(item.href)}
+                          onPointerMove={() => setActive(index)}
+                          className={cn(
+                            "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] outline-none transition-colors",
+                            selected
+                              ? "bg-accent-subtle/80 text-accent-subtle-foreground"
+                              : "text-foreground hover:bg-accent/60"
+                          )}
+                        >
+                          <ItemIconBadge
+                            presentation={item.presentation}
+                            kind={item.kind}
+                            size="xs"
+                          />
+                          <span dir="auto" className="min-w-0 flex-1 truncate">
+                            {item.title}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="px-3 py-8 text-center text-[13px] leading-6 text-muted-foreground">
+                <p>
+                  Search titles and document content in{" "}
+                  <span className="font-medium text-foreground">{workspaceName}</span>.
+                </p>
+                <p className="text-xs">Results always follow your current access.</p>
+              </div>
+            )
           ) : null}
 
           {state.status === "loading" ? (
@@ -246,11 +412,11 @@ export function SearchDialog({
                 type="button"
                 role="option"
                 aria-selected={selected}
-                onClick={() => openResult(result)}
+                onClick={() => openHref(`/w/${workspaceSlug}/d/${result.documentId}`)}
                 onPointerMove={() => setActive(index)}
                 className={cn(
-                  "group flex w-full items-start gap-2.5 rounded-[6px] px-2.5 py-2 text-left outline-none transition-colors",
-                  selected ? "bg-accent text-foreground" : "hover:bg-accent/60"
+                  "group flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left outline-none transition-colors",
+                  selected ? "bg-accent-subtle/75 text-foreground" : "hover:bg-accent/60"
                 )}
               >
                 <SearchResultRowContent result={result} query={query} selected={selected} />

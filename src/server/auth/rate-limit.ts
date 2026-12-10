@@ -33,11 +33,20 @@ export function assertLoginAllowed(key: string): void {
   }
 }
 
+function pruneExpired(map: Map<string, Entry>, now: number): void {
+  if (map.size < 500) return
+  for (const [key, entry] of map) {
+    if (now >= entry.resetAt) map.delete(key)
+  }
+}
+
 export function recordLoginFailure(key: string): void {
   const now = Date.now()
-  const entry = attempts().get(key)
+  const map = attempts()
+  pruneExpired(map, now)
+  const entry = map.get(key)
   if (!entry || now >= entry.resetAt) {
-    attempts().set(key, {
+    map.set(key, {
       count: 1,
       resetAt: now + config.loginWindowMinutes * 60_000,
     })

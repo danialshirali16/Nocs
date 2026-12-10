@@ -1,7 +1,7 @@
 # Handoff Report — Nocs MVP
 
 Date: 2026-12-06
-Contract: `product-brief.md`, `agent-prompt.md` (A1–A9)
+Contract: `docs/specs/product-brief.md`, `docs/specs/agent-prompt.md` (A1–A9)
 
 ## Outcome
 
@@ -61,5 +61,5 @@ Evidence captured locally: `docs/handoff-evidence/mcp-smoke.json`. Playwright tr
 - `src/app/api/mcp/route.ts` + `src/server/mcp/` — Streamable HTTP endpoint, auth, tools.
 - `src/components/editor/` — raw/visual/preview editor with the fidelity gate.
 - `src/components/access/` — direct/inherited/effective access UI.
-- `scripts/{seed,reindex,backup,restore,bootstrap,mcp-smoke}.ts`.
+- `scripts/ops/{seed,reindex,backup,restore,bootstrap}.ts`, `scripts/verify/mcp-smoke.ts`.
 - `Dockerfile`, `docker-compose.yml`, `README.md`, `DESIGN.md`, `docs/specs/2026-12-06-nocs-design.md`.

@@ -17,9 +17,8 @@ const eslintConfig = defineConfig([
     // These effects hydrate React state from browser storage, cookies, or matchMedia,
     // which is the intended use of an effect (subscribe to an external system).
     files: [
-      "src/components/use-theme.ts",
-      "src/hooks/use-mobile.ts",
-      "src/components/editor/editor-shell.tsx",
+      "src/hooks/use-theme.ts",
+      "src/components/editor/document-editor-core.tsx",
     ],
     rules: { "react-hooks/set-state-in-effect": "off" },
   },

@@ -4,9 +4,10 @@ import * as React from "react"
 import {
   DownloadIcon,
   FileTextIcon,
+  ImageIcon,
   InfoIcon,
   LinkIcon,
-  MoreHorizontalIcon,
+  MoreVerticalIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { toast } from "@/components/ui/toast"
 import { formatDateTime } from "@/lib/display"
+import { cn } from "cn"
 
 function actorLabel(actorType: string | null): string {
   if (actorType === "agent") return "AI agent"
@@ -51,6 +53,9 @@ export function DocumentActionsMenu({
   source,
   date,
   downloadHref,
+  canEdit = false,
+  onCustomize,
+  triggerClassName,
 }: {
   filename: string
   path: string
@@ -60,6 +65,9 @@ export function DocumentActionsMenu({
   source: string | null
   date: string | null
   downloadHref: string
+  canEdit?: boolean
+  onCustomize?: () => void
+  triggerClassName?: string
 }) {
   const [detailsOpen, setDetailsOpen] = React.useState(false)
 
@@ -72,15 +80,18 @@ export function DocumentActionsMenu({
               type="button"
               variant="ghost"
               size="icon-xs"
-              className="size-7 rounded-[5px] text-foreground/80 hover:bg-accent hover:text-foreground"
+              className={cn(
+                "size-7 rounded-[5px] text-foreground/80 hover:bg-accent hover:text-foreground",
+                triggerClassName
+              )}
               aria-label="More document actions"
               title="More actions"
             />
           }
         >
-          <MoreHorizontalIcon />
+          <MoreVerticalIcon className="size-3.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Document</DropdownMenuLabel>
             <DropdownMenuItem
@@ -95,6 +106,11 @@ export function DocumentActionsMenu({
             >
               <LinkIcon /> Copy link
             </DropdownMenuItem>
+            {canEdit && onCustomize ? (
+              <DropdownMenuItem onClick={onCustomize}>
+                <ImageIcon /> Customize appearance
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem render={<a href={downloadHref} download />}>
               <DownloadIcon /> Download Markdown
             </DropdownMenuItem>
@@ -119,7 +135,7 @@ export function DocumentActionsMenu({
               File and revision information. Everyday views stay focused on the content.
             </DialogDescription>
           </DialogHeader>
-          <dl className="divide-y divide-border rounded-md border border-border">
+          <dl className="divide-y divide-border rounded-lg border border-border">
             {[
               ["File", filename],
               ["Path", path || "Workspace root"],

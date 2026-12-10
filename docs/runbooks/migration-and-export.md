@@ -97,7 +97,7 @@ What `export:markdown` guarantees:
 
 ## 4. Recorded rehearsal log (8 December 2026)
 
-Executed end-to-end via `pnpm verify:migration` ([scripts/rehearse-migration.ts](../../scripts/rehearse-migration.ts)) against [docs/sample-runbooks/platform-runbooks](../sample-runbooks/platform-runbooks):
+Executed end-to-end via `pnpm verify:migration` ([scripts/verify/rehearse-migration.ts](../../scripts/verify/rehearse-migration.ts)) against [docs/sample-runbooks/platform-runbooks](../sample-runbooks/platform-runbooks):
 
 | Step | Verified result |
 | --- | --- |

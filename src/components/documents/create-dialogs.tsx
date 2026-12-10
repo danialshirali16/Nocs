@@ -78,7 +78,7 @@ export function CreateDialogs({
       <Button
         variant="outline"
         size="sm"
-        className="h-8 gap-1.5 rounded-[6px] border-border bg-background px-2.5 text-[13px] font-medium text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.02)] hover:bg-accent"
+        className="h-8 gap-1.5 rounded-full border-border bg-background px-3 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-accent"
         onClick={() => {
           setError(null)
           setFolderOpen(true)
@@ -90,7 +90,7 @@ export function CreateDialogs({
       </Button>
       <Button
         size="sm"
-        className="h-8 gap-1.5 rounded-[6px] bg-primary px-3 text-[13px] font-medium text-primary-foreground shadow-[0_1px_1px_rgba(0,0,0,0.06)] hover:bg-primary/90"
+        className="h-8 gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground shadow-[0_1px_2px_rgba(17,122,70,0.2)] hover:bg-primary/90"
         onClick={() => {
           setError(null)
           setDocOpen(true)

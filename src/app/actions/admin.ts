@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
+import { actionFailure, type ActionResult } from "@/app/actions/shared"
 import { pageActor } from "@/server/auth/current"
 import {
   changeGroupMembership,
@@ -14,17 +15,6 @@ import {
   revokeApiToken,
 } from "@/server/admin"
 import { assignWorkspaceAdmin, unassignWorkspaceAdmin } from "@/server/acl/manage"
-import { isAppError } from "@/server/errors"
-
-type Result<T = Record<string, unknown>> =
-  | ({ ok: true } & T)
-  | { ok: false; error: { code: string; message: string } }
-
-function failure(error: unknown): { ok: false; error: { code: string; message: string } } {
-  if (isAppError(error)) return { ok: false, error: { code: error.code, message: error.message } }
-  console.error("[nocs:admin]", error)
-  return { ok: false, error: { code: "internal_error", message: "Something went wrong" } }
-}
 
 export async function createUserAction(input: {
   email: string
@@ -32,47 +22,53 @@ export async function createUserAction(input: {
   password?: string
   isAdmin?: boolean
   isAgent?: boolean
-}): Promise<Result<{ id: string }>> {
+}): Promise<ActionResult<{ id: string }>> {
   try {
     const actor = await pageActor()
     const id = await createAccount(actor, input)
     revalidatePath("/", "layout")
     return { ok: true, id }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
-export async function setUserActiveAction(userId: string, active: boolean): Promise<Result> {
+export async function setUserActiveAction(
+  userId: string,
+  active: boolean
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     deactivateAccount(actor, userId, active)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
-export async function promoteUserAction(userId: string, isAdmin: boolean): Promise<Result> {
+export async function promoteUserAction(
+  userId: string,
+  isAdmin: boolean
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     promoteAccount(actor, userId, isAdmin)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
-export async function createGroupAction(name: string): Promise<Result<{ id: string }>> {
+export async function createGroupAction(name: string): Promise<ActionResult<{ id: string }>> {
   try {
     const actor = await pageActor()
     const id = createTeamGroup(actor, name)
     revalidatePath("/", "layout")
     return { ok: true, id }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
@@ -80,56 +76,56 @@ export async function setMembershipAction(
   groupId: string,
   userId: string,
   member: boolean
-): Promise<Result> {
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     changeGroupMembership(actor, groupId, userId, member)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
 export async function createWorkspaceAction(
   name: string,
   adminUserIds: string[]
-): Promise<Result<{ id: string; slug: string }>> {
+): Promise<ActionResult<{ id: string; slug: string }>> {
   try {
     const actor = await pageActor()
     const result = await createTeamWorkspace(actor, { name, adminUserIds })
     revalidatePath("/", "layout")
     return { ok: true, ...result }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
 export async function assignWorkspaceAdminAction(
   workspaceId: string,
   userId: string
-): Promise<Result> {
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     assignWorkspaceAdmin(actor, workspaceId, userId)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
 export async function unassignWorkspaceAdminAction(
   workspaceId: string,
   userId: string
-): Promise<Result> {
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     unassignWorkspaceAdmin(actor, workspaceId, userId)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
@@ -140,7 +136,7 @@ export async function mintTokenAction(input: {
   days: number
   draftFolderId?: string
 }): Promise<
-  Result<{
+  ActionResult<{
     token: string
     id: string
     scope: "read" | "write"
@@ -161,17 +157,19 @@ export async function mintTokenAction(input: {
       ...(result.draftFolderId ? { draftFolderId: result.draftFolderId } : {}),
     }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }
 
-export async function revokeTokenAction(tokenId: string): Promise<Result> {
+export async function revokeTokenAction(
+  tokenId: string
+): Promise<ActionResult<Record<string, unknown>>> {
   try {
     const actor = await pageActor()
     revokeApiToken(actor, tokenId)
     revalidatePath("/", "layout")
     return { ok: true }
   } catch (error) {
-    return failure(error)
+    return actionFailure("[nocs:admin]", error)
   }
 }

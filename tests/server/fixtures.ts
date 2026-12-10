@@ -16,7 +16,7 @@ export function seedDemoData(): void {
   closeDb()
   execFileSync(
     "pnpm",
-    ["exec", "tsx", "scripts/seed.ts", "--data", ".test-data", "--reset"],
+    ["exec", "tsx", "scripts/ops/seed.ts", "--data", ".test-data", "--reset"],
     {
       cwd: process.cwd(),
       env: { ...process.env, NOCS_DATA_DIR: path.resolve(".test-data") },

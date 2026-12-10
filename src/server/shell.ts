@@ -4,15 +4,58 @@ import { notFound } from "next/navigation"
 import { actorFromUser } from "@/server/auth/actor"
 import { requirePageUser } from "@/server/auth/current"
 import { getWorkspaceBySlug, isWorkspaceAdmin } from "@/server/db/repo"
-import { listVisibleWorkspaces, workspaceTree } from "@/server/documents/service"
-import type { ShellTreeNode, ShellUser, ShellWorkspace } from "@/components/shell/app-shell"
+import {
+  listPinnedItems,
+  listVisibleWorkspaces,
+  workspaceAgentActivity,
+  workspaceTree,
+  type TreeNode,
+} from "@/server/documents/service"
+import type {
+  ShellAgentActivity,
+  ShellEditableFolder,
+  ShellPinnedItem,
+  ShellTreeNode,
+  ShellUser,
+  ShellWorkspace,
+} from "@/components/shell/shell-types"
 
 export type ShellData = {
   user: ShellUser
   workspaces: ShellWorkspace[]
   workspace: { id: string; name: string; slug: string }
   root: ShellTreeNode
+  pins: ShellPinnedItem[]
+  agentActivity: ShellAgentActivity
+  editableFolders: ShellEditableFolder[]
   isWorkspaceAdmin: boolean
+}
+
+function collectEditableFolders(
+  root: TreeNode,
+  workspaceName: string
+): ShellEditableFolder[] {
+  const folders: ShellEditableFolder[] = []
+  if (root.canEdit) {
+    folders.push({ id: root.id, label: `${workspaceName} (root)`, path: "" })
+  }
+  const walk = (nodes: TreeNode[] | undefined) => {
+    if (!nodes) return
+    for (const node of nodes) {
+      if (node.kind === "folder") {
+        if (node.canEdit) {
+          folders.push({
+            id: node.id,
+            label: node.path.replaceAll("/", " › "),
+            path: node.path,
+          })
+        }
+        walk(node.children)
+      }
+    }
+  }
+  walk(root.children)
+  return folders
 }
 
 export async function loadShell(workspaceSlug: string): Promise<ShellData> {
@@ -30,6 +73,10 @@ export async function loadShell(workspaceSlug: string): Promise<ShellData> {
   } catch {
     notFound()
   }
+  const pins = listPinnedItems(actor, workspace.id, workspace.slug)
+  const agentActivity = await workspaceAgentActivity(actor, workspace.id, workspace.slug, 15)
+  const editableFolders = collectEditableFolders(tree.root, workspace.name)
+
   return {
     user: {
       id: user.id,
@@ -46,8 +93,14 @@ export async function loadShell(workspaceSlug: string): Promise<ShellData> {
       name: tree.root.name,
       path: tree.root.path,
       title: tree.root.title,
+      canEdit: tree.root.canEdit,
+      canManage: tree.root.canManage,
+      presentation: tree.root.presentation,
       children: tree.root.children,
     },
+    pins,
+    agentActivity,
+    editableFolders,
     isWorkspaceAdmin: isWorkspaceAdmin(workspace.id, user.id),
   }
 }

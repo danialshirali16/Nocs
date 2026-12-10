@@ -2,11 +2,17 @@ import { notFound } from "next/navigation"
 
 import { EditorShell } from "@/components/editor/editor-shell"
 import type { TopBarCrumb } from "@/components/shell/page-top-bar"
+import { displayDocumentTitle } from "@/lib/display"
+import type { ItemPresentation } from "@/lib/presentation"
 import { pageActor } from "@/server/auth/current"
 import { getWorkspaceBySlug } from "@/server/db/repo"
-import { documentMeta, listFolder, readDocument } from "@/server/documents/service"
+import {
+  documentMeta,
+  getDocumentPresentation,
+  listFolder,
+  readDocument,
+} from "@/server/documents/service"
 import { isAppError } from "@/server/errors"
-import { displayDocumentTitle } from "@/lib/display"
 
 export const dynamic = "force-dynamic"
 
@@ -38,6 +44,13 @@ export default async function EditDocumentPage({
   }
   if (!document) notFound()
 
+  let presentation: ItemPresentation | null = null
+  try {
+    presentation = getDocumentPresentation(actor, docId)
+  } catch {
+    presentation = null
+  }
+
   const folderCrumbs: TopBarCrumb[] = []
   if (document.parentId) {
     try {
@@ -66,6 +79,7 @@ export default async function EditDocumentPage({
       initialMode={query.mode === "visual" ? "visual" : "markdown"}
       requireApproval={requireApproval}
       approvalSourceName={approvalSourceName}
+      initialPresentation={presentation}
     />
   )
 }

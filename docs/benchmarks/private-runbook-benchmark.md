@@ -1,7 +1,7 @@
 # Private Runbook Workflow Benchmark (T10 · Rank 1)
 
 **Date:** 8 December 2026 *(Updated in `T11b`/`T11c` with live Docker competitor runs)*  
-**Benchmark Harness:** `pnpm benchmark:runbook` (`scripts/benchmark-runbook-workflow.ts`) + live Docker Compose runs  
+**Benchmark Harness:** `pnpm benchmark:runbook` (`scripts/verify/benchmark-runbook-workflow.ts`) + live Docker Compose runs  
 **Machine-Readable Evidence:** [`docs/handoff-evidence/t10-benchmark.json`](../handoff-evidence/t10-benchmark.json) · [`docs/handoff-evidence/t11c-competitor-docker.json`](../handoff-evidence/t11c-competitor-docker.json) · [`docs/handoff-evidence/v0.2.1-t11a-gate.md`](../handoff-evidence/v0.2.1-t11a-gate.md)  
 **Sample Dataset:** [`docs/sample-runbooks/platform-runbooks/`](../sample-runbooks/platform-runbooks/) (`README.md`, `oncall-triage.md`, `database-failover.md`, `incident-escalation.md` — 4 UTF-8 Markdown files containing 10 valid relative internal links)
 

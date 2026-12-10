@@ -102,8 +102,12 @@ export default async function TokensPage() {
       <AppShell
         user={shell.user}
         workspaces={shell.workspaces}
+        workspaceId={shell.workspace.id}
         activeSlug={shell.workspace.slug}
         root={shell.root}
+        pins={shell.pins}
+        agentActivity={shell.agentActivity}
+        editableFolders={shell.editableFolders}
       >
         <div className="flex h-full min-h-0 flex-col bg-background">
           <PageTopBar
